@@ -33,7 +33,7 @@ export default {
         console.error("Error creating Deal: ", error);
         return {
           success: false,
-          error: error.message,
+          error: "server_error",
         };
       }
 
@@ -43,7 +43,7 @@ export default {
         console.error("Error getting sendTo data: ", sendToError);
         return {
           success: false,
-          error: sendToError.message
+          error: "server_error"
         }
       }
 
@@ -53,7 +53,7 @@ export default {
         console.error("Error getting userData data: ", userError);
         return {
           success: false,
-          error: userError.message
+          error: "server_error"
         }
       }
 
@@ -80,7 +80,7 @@ export default {
         console.error("Error sending email: ", resendError);
         return {
           success: false,
-          error: resendError
+          error: "server_error"
         }
       }
 

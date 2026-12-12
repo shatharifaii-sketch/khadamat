@@ -126,7 +126,7 @@ Deno.serve(async (req: Request) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error,
+        error: "server_error",
       }),
       {
         status: 400,

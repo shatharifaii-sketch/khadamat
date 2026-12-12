@@ -83,7 +83,11 @@
         "get_extra_service": "احصل على خدمة إضافية",
         "drawer": {
             "close": "إلغاء"
-        }
+        },
+        "payment_past_due_title": "فشلت عملية الدفع الأخيرة",
+        "payment_past_due_description": "حدّث طريقة الدفع قبل {{date}} لتبقى خدماتك منشورة.",
+        "update_payment_method": "تحديث طريقة الدفع",
+        "extra_service_not_eligible": "متاح بعد استخدام جميع خدماتك المتاحة ({{used}}/{{total}})."
     },
     "transactions": {
             "title": "الدفعات السابقة",

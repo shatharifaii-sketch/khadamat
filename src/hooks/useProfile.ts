@@ -1,6 +1,7 @@
 
 import { useQuery, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { EdgeFunctionError, edgeErrorMessage, invokeEdge } from '@/lib/edgeFunctions';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -185,17 +186,10 @@ export const useProfile = () => {
     mutationFn: async () => {
       if (!user) throw new Error('User must be authenticated');
 
-      const { data, error } = await supabase.functions.invoke('delete-user-profile', {
-        method: 'POST',
-        body: JSON.stringify({ user_id: user.id })
-      });
+      const { error } = await invokeEdge('delete-user-profile', { user_id: user.id });
 
       if (error) {
-        throw new Error(t(error.message));
-      }
-
-      if (!data.success && data.error) {
-        throw new Error(t(data.error));
+        throw new EdgeFunctionError(error);
       }
 
       await supabase.auth.signOut();
@@ -230,12 +224,12 @@ export const useProfile = () => {
 
       toast.success('تم التحقق من البريد الألكتروني');
 
-      const response = await supabase.functions.invoke('confirm-new-email', { body: JSON.stringify({ email, user_id }) });
+      const { error: confirmError } = await invokeEdge('confirm-new-email', { email, user_id });
 
-      if (!response.data.success) {
-        toast.error(t("unknown_validation_error"));
-        console.error('Error verifying OTP:', response.data.error);
-        return { error: response.data.error };
+      if (confirmError) {
+        toast.error(edgeErrorMessage(confirmError === 'server_error' ? 'unknown_validation_error' : confirmError));
+        console.error('Error confirming new email:', confirmError);
+        return { error: confirmError };
       }
 
       return 'OTP verified successfully';

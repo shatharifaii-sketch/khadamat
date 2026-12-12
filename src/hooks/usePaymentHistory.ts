@@ -1,6 +1,7 @@
 
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { billingTables } from '@/lib/billing';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 
@@ -58,7 +59,7 @@ export const usePaymentHistory = () => {
       if (!user) return [];
       
       const { data, error } = await supabase
-        .from('subscription_transactions')
+        .from(billingTables.transactions)
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });

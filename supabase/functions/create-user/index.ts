@@ -10,7 +10,10 @@ import { withSupabase } from "@supabase/server";
 // Use publishable for Client-facing, key-validated endpoints
 // Use secret for Server-to-server, internal calls
 export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, ctx) => {
+  // Internal only: called by verify-phone-whatsapp-otp with the secret key.
+  // Never allow the publishable key here, or anyone could create
+  // pre-verified accounts.
+  fetch: withSupabase({ auth: ["secret"] }, async (req, ctx) => {
     if (req.method !== "POST") {
       return new Response(
         JSON.stringify({
@@ -63,7 +66,7 @@ export default {
       return Response.json(
         {
           success: false,
-          error: error instanceof Error ? error.message : String(error),
+          error: "server_error",
         },
         { status: 500 },
       );

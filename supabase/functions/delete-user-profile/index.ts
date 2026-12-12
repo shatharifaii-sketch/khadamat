@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
+import { requireUser, jsonError } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const supabase = createClient(
@@ -114,7 +115,15 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const auth = await requireUser(req, corsHeaders);
+    if (auth.response) return auth.response;
+
     const { user_id } = await req.json();
+
+    // Users may only delete their own account.
+    if (user_id && user_id !== auth.user.id) {
+      return jsonError(403, "forbidden", corsHeaders);
+    }
 
     if (!user_id) {
       return new Response(JSON.stringify({
@@ -154,9 +163,10 @@ Deno.serve(async (req: Request) => {
     const { error } = await supabase.auth.admin.deleteUser(user_id);
 
     if (error) {
+      console.error("delete-user-profile deleteUser error: ", error.message);
       return new Response(JSON.stringify({
         success: false,
-        error: error.message
+        error: "server_error"
       }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

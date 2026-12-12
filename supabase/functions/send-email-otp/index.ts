@@ -5,7 +5,8 @@
 // Setup type definitions for built-in Supabase Runtime APIs
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
-import { Resend } from "npm:resend@latest";
+import { Resend } from "npm:resend@6";
+import { checkAndRecordOtpSend } from "../_shared/rate-limit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,11 +44,12 @@ async function sendWelcomeEmail(email: string, name: string, otp: string) {
   };
 }
 
-async function generateEmailLinks(email: string, password: string, supabase: any) {
+// The account already exists (register-user creates it first). No password is
+// passed: it is only set by complete-signup, together with the code.
+async function generateEmailLinks(email: string, supabase: any) {
   const { data, error } = await supabase.auth.admin.generateLink({
     type: "signup",
     email,
-    password,
   });
 
   if (error) {
@@ -75,9 +77,27 @@ export default {
   fetch: withSupabase({ auth: ["secret"] }, async (req, ctx) => {
     const { supabaseAdmin } = ctx;
     try {
-      const { email, password, name } = await req.json();
+      const { email: rawEmail, name, client_ip } = await req.json();
+      const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
 
-      const linkResponse = await generateEmailLinks(email, password, supabaseAdmin);
+      if (!email || !email.includes("@")) {
+        return Response.json({ success: false, error: "invalid_email" }, { status: 400 });
+      }
+
+      // Limit how often a code can be emailed to one address / from one IP.
+      // Callers (sign-user-in, register-user) pass the end user's IP.
+      const limit = await checkAndRecordOtpSend({
+        table: "email_otp_requests",
+        column: "email",
+        identifier: email,
+        ip: typeof client_ip === "string" ? client_ip : null,
+      });
+
+      if (!limit.ok) {
+        return Response.json({ success: false, error: limit.error, retry_after: limit.retryAfterSeconds });
+      }
+
+      const linkResponse = await generateEmailLinks(email, supabaseAdmin);
 
       if (!linkResponse.success) {
         return new Response(
@@ -104,7 +124,7 @@ export default {
         return new Response(
           JSON.stringify({
             success: false,
-            error: emailResponse.error,
+            error: "email_error",
           }),
           {
             headers: {

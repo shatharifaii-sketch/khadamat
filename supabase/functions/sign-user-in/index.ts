@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "@supabase/functions-js/edge-runtime.d.ts";
+import { getClientIp } from "../_shared/rate-limit.ts";
 import { withSupabase } from "@supabase/server";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -40,7 +41,9 @@ export default {
     }
 
     try {
-      const { email, password } = await req.json();
+      // The password isn't needed here: login itself happens in the app, and a
+      // new password is only saved by complete-signup.
+      const { email } = await req.json();
 
       const { data: checkData, error: checkError } =
         await supabase.functions.invoke("check-if-user-exists", {
@@ -79,7 +82,7 @@ export default {
         const { data, error } = await supabase.functions.invoke("send-email-otp", {
           body: {
             email,
-            password,
+            client_ip: getClientIp(req),
             name: username ?? "Khedemtak User"
           }
         });
@@ -115,7 +118,6 @@ export default {
         })
       }
 
-      console.log("EMAIL: ", email, "PASSWORD: ", password)
 
       return Response.json({
         success: true,

@@ -1,12 +1,9 @@
-import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation } from "@tanstack/react-query";
 import { Subscription } from "./useSubscription";
 import { toast } from "sonner";
-
-interface CheckoutSession {
-  url: string;
-}
+import { billingFunction, billingTables, subscriptionWithTierSelect } from "@/lib/billing";
+import { EdgeFunctionError, edgeErrorMessage, invokeEdge } from "@/lib/edgeFunctions";
 
 interface StripeActions {
   createCheckoutSession: ({
@@ -50,155 +47,89 @@ interface StripeActions {
   isCreateExtraCheckoutSessionError: boolean;
   isCreateExtraCheckoutSessionSuccess: boolean;
 }
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const isEligibleForExtraProduct = async (user_id: string) => {
-  const { data: activeSubscription, error: activeSubscriptionError } = await supabase
-        .from('subscriptions')
-        .select(`*, 
-          subscription_tier:subscriptions_tier_id_fkey (
-            id,
-            title,
-            allowed_services,
-            price_monthly_title,
-            price_yearly_title,
-            price_monthly_value,
-            price_yearly_value,
-            class_name,
-            badge_class_name,
-            free_trial_period_text,
-            notes
-          )`)
-        .eq('user_id', user_id)
-        .eq('status', 'active')
-        .maybeSingle();
+function openInNewTab(url: unknown) {
+  if (typeof url === "string" && url) {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}
 
-      if (activeSubscriptionError && activeSubscriptionError.code !== 'PGRST116') {
-        console.error('Error fetching subscription:', activeSubscriptionError);
-        throw activeSubscriptionError;
-      }
-
-      const { count: pendingServicesCount, error: pendingServicesCountError } = await supabase.from("services").select("*", { count: 'exact', head: true }).eq("user_id", user_id);
-
-      if (pendingServicesCountError && pendingServicesCountError.code !== 'PGRST116') {
-        console.error('Error pending services data:', pendingServicesCountError);
-      }
-
-      return pendingServicesCount < activeSubscription.services_used
+function showError(error: unknown) {
+  if (error instanceof EdgeFunctionError) {
+    toast.error(
+      edgeErrorMessage(error.code, {
+        used: error.details?.used_services,
+        total: error.details?.allowed_services,
+      }),
+    );
+  } else {
+    toast.error(edgeErrorMessage("unknown_error_occurred"));
+  }
 }
 
 const createStripeCheckoutSession = async ({
   priceId,
-  userId,
   email,
 }: {
   priceId: string;
   userId: string;
   email: string;
 }) => {
-  if (!priceId) return;
-  if (!userId) return;
-
-  const lang = localStorage.getItem("language") || "en";
+  if (!priceId) return null;
 
   if (!email || email.length < 3) {
-    toast.warning(lang == "ar" ? "لا يوجد بريد الكتروني!" : "No email found!", {
-      description:
-        lang == "ar"
-          ? "الايميل مطلوب لبدء اللإشتراك!"
-          : "An email is required for a subscription!",
-    });
-    return { error: "no_email" };
+    throw new EdgeFunctionError("no_email");
   }
 
-  const { data, response, error } = await supabase.functions.invoke(
-    "create-checkout-session",
-    {
-      body: JSON.stringify({
-        priceId,
-        userId: userId,
-        email: email,
-      }),
-    },
+  // The server takes the user from the login session, not from the body.
+  const { data, error, details } = await invokeEdge<{ sessionUrl: string }>(
+    billingFunction("create-checkout-session"),
+    { priceId, email },
   );
 
-  if (error && !response.ok) {
-    console.log(error);
+  if (error) throw new EdgeFunctionError(error, details);
 
-    return error;
-  }
-
-  if (data.error && !data.success && (typeof data.error == "string" && data.error == "no_email")) {
-        toast.warning(
-          lang == "ar" ? "لا يوجد بريد الكتروني!" : "No email found!",
-          {
-            description:
-              lang == "ar"
-                ? "الايميل مطلوب لبدء اللإشتراك!"
-                : "An email is required for a subscription!",
-          },
-        );
-
-        return;
-  }
-
-  return data.sessionUrl;
+  return data?.sessionUrl ?? null;
 };
 
 const verifyStripeSessionId = async (sessionId: string) => {
-  const { data, error } = await supabase.functions.invoke(
-    "verify-stripe-checkout-session-id",
-    {
-      body: JSON.stringify({ sessionId }),
-    },
-  );
+  const { data, error, details } = await invokeEdge<{
+    subscription?: { metadata?: { user_id?: string } };
+  }>(billingFunction("verify-stripe-checkout-session-id"), { sessionId });
 
-  if (error) {
-    console.log(error);
-    return error;
+  if (error) throw new EdgeFunctionError(error, details);
+
+  const userId = data?.subscription?.metadata?.user_id;
+  if (!userId) return null;
+
+  // The webhook may still be saving the subscription when the user lands
+  // here, so try a few times before giving up.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { data: userSub, error: userSubError } = await supabase
+      .from(billingTables.subscriptions)
+      .select(subscriptionWithTierSelect)
+      .eq("user_id", userId)
+      .eq("status", "active")
+      .maybeSingle();
+
+    if (userSubError) throw userSubError;
+    if (userSub) return userSub as unknown as Subscription;
+
+    await wait(1500);
   }
 
-  const { data: userSub, error: userSubError } = await supabase
-    .from("subscriptions")
-    .select(
-      `*, 
-          subscription_tier:subscriptions_tier_id_fkey (
-            id,
-            title,
-            allowed_services,
-            price_monthly_title,
-            price_yearly_title,
-            price_monthly_value,
-            price_yearly_value,
-            class_name,
-            badge_class_name,
-            free_trial_period_text,
-            notes
-          )`,
-    )
-    .eq("user_id", data.subscription.metadata.user_id)
-    .eq("status", "active")
-    .maybeSingle();
-
-  if (userSubError) {
-    console.log(error);
-    return error;
-  }
-
-  return userSub as Subscription;
+  return null;
 };
 
-const verifyExtraStripeSessionId = async (
-  sessionId: string,
-): Promise<boolean> => {
-  const { data, error } = await supabase.functions.invoke(
-    "verify-extra-stripe-checkout-session-id",
-    {
-      body: JSON.stringify({ sessionId }),
-    },
+const verifyExtraStripeSessionId = async (sessionId: string): Promise<boolean> => {
+  const { error } = await invokeEdge(
+    billingFunction("verify-extra-stripe-checkout-session-id"),
+    { sessionId },
   );
 
   if (error) {
-    console.error(error);
+    console.error("Extra product verification failed: ", error);
     return false;
   }
 
@@ -206,23 +137,17 @@ const verifyExtraStripeSessionId = async (
 };
 
 const getBillingPortalSession = async (customerId: string) => {
-  const { data, error } = await supabase.functions.invoke(
-    "stripe-billing-portal",
-    {
-      body: JSON.stringify({ customerId }),
-    },
+  const { data, error, details } = await invokeEdge<{ url: string }>(
+    billingFunction("stripe-billing-portal"),
+    { customerId },
   );
 
-  if (error) {
-    console.log(error);
-    return error;
-  }
+  if (error) throw new EdgeFunctionError(error, details);
 
-  return data.url;
+  return data?.url ?? null;
 };
 
 const createExtraStripeCheckoutSession = async ({
-  userId,
   email,
   name,
 }: {
@@ -230,31 +155,15 @@ const createExtraStripeCheckoutSession = async ({
   email: string;
   name: string;
 }) => {
-  const lang = localStorage.getItem("language") || "en"
-
-  if (!(await isEligibleForExtraProduct(userId))) {
-    throw new Error(lang === "en" ? "Not eligible for extra product" : "غير مؤهل للحصول على خدمات إضافية")
-  }
-
-  const { data, error } = await supabase.functions.invoke(
-    "create-extra-product-checkout-session",
-    {
-      body: {
-        userId: userId,
-        email: email,
-        name: name,
-      },
-    },
+  // The server checks that every service slot is in use before allowing it.
+  const { data, error, details } = await invokeEdge<{ sessionUrl: string }>(
+    billingFunction("create-extra-product-checkout-session"),
+    { email, name },
   );
 
-  if (error && !data.success) {
-    console.log(error);
-    return error;
-  }
+  if (error) throw new EdgeFunctionError(error, details);
 
-  console.log("SESSION DATA: ", data)
-
-  return data.sessionUrl;
+  return data?.sessionUrl ?? null;
 };
 
 const useStripe = (): StripeActions => {
@@ -266,13 +175,8 @@ const useStripe = (): StripeActions => {
   } = useMutation({
     mutationKey: ["create-checkout-session"],
     mutationFn: createStripeCheckoutSession,
-    onSuccess: (sessionUrl) => {
-      if (sessionUrl.error) return;
-      window.open(sessionUrl, "_blank", "noopener,noreferrer");
-    },
-    onError: (error) => {
-      console.log(error);
-    },
+    onSuccess: openInNewTab,
+    onError: showError,
   });
 
   const {
@@ -283,12 +187,7 @@ const useStripe = (): StripeActions => {
   } = useMutation({
     mutationKey: ["verify-session"],
     mutationFn: verifyStripeSessionId,
-    onSuccess: (data) => {
-      console.log(data);
-    },
-    onError: (error) => {
-      console.log(error);
-    },
+    onError: (error) => console.error(error),
   });
 
   const {
@@ -299,13 +198,8 @@ const useStripe = (): StripeActions => {
   } = useMutation({
     mutationKey: ["create-billing-portal-session"],
     mutationFn: getBillingPortalSession,
-    onSuccess: (portalUrl) => {
-      console.log(portalUrl);
-      window.open(portalUrl, "_blank", "noopener,noreferrer");
-    },
-    onError: (error) => {
-      console.log(error);
-    },
+    onSuccess: openInNewTab,
+    onError: showError,
   });
 
   const {
@@ -316,14 +210,8 @@ const useStripe = (): StripeActions => {
   } = useMutation({
     mutationKey: ["create-extra-checkout-session"],
     mutationFn: createExtraStripeCheckoutSession,
-    onSuccess: (sessionUrl) => {
-      console.log(sessionUrl);
-      window.open(sessionUrl, "_blank", "noopener,noreferrer");
-    },
-    onError: (error) => {
-      console.log(error);
-      toast.warning(error.message)
-    },
+    onSuccess: openInNewTab,
+    onError: showError,
   });
 
   const {
@@ -334,12 +222,7 @@ const useStripe = (): StripeActions => {
   } = useMutation({
     mutationKey: ["verify-extra-session"],
     mutationFn: verifyExtraStripeSessionId,
-    onSuccess: (data) => {
-      console.log(data);
-    },
-    onError: (error) => {
-      console.log(error);
-    },
+    onError: (error) => console.error(error),
   });
 
   return {

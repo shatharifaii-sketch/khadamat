@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: contactSubError
+          error: "server_error"
         }),
         {
           status: 400,
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: error
+          error: "email_error"
         }),
         {
           status: 400,
@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

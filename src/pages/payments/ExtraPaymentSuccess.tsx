@@ -30,9 +30,7 @@ const ExtraServicePaymentSuccess = () => {
       try {
         const state = await verifyExtraSession(sessionId);
 
-        if (state) {
-          setState('success');
-        }
+        setState(state ? 'success' : 'error');
       } catch {
         setState('error');
       }

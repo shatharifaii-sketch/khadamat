@@ -5,61 +5,6 @@ enabled = true
 
 [functions.send-contact-email]
 verify_jwt = false
-[functions.send-welcome-email]
-enabled = true
-verify_jwt = true
-import_map = "./functions/send-welcome-email/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/send-welcome-email/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/send-welcome-email/*.html" ]
-
-[functions.send-welcome-email-dev]
-enabled = true
-verify_jwt = true
-import_map = "./functions/send-welcome-email-dev/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/send-welcome-email-dev/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/send-welcome-email-dev/*.html" ]
-
-[functions.billPs-auth]
-enabled = true
-verify_jwt = true
-import_map = "./functions/billPs-auth/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/billPs-auth/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/billPs-auth/*.html" ]
-
-[functions.create-subscription]
-enabled = true
-verify_jwt = true
-import_map = "./functions/create-subscription/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/create-subscription/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/create-subscription/*.html" ]
-
-[functions.pay-for-subscription]
-enabled = true
-verify_jwt = true
-import_map = "./functions/pay-for-subscription/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/pay-for-subscription/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/pay-for-subscription/*.html" ]
-
 [functions.check-subscriptions]
 enabled = true
 verify_jwt = true
@@ -192,9 +137,18 @@ entrypoint = "./functions/send-password-change-email/index.ts"
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/send-password-change-email/*.html" ]
 
+[functions.stripe-webhook]
+enabled = true
+# Stripe calls this without a Supabase JWT; requests are verified with the
+# Stripe signing secret instead.
+verify_jwt = false
+import_map = "./functions/stripe-webhook/deno.json"
+entrypoint = "./functions/stripe-webhook/index.ts"
+
 [functions.stripe-webhook-dev]
 enabled = true
-verify_jwt = true
+# Same as stripe-webhook: verified with the Stripe signing secret.
+verify_jwt = false
 import_map = "./functions/stripe-webhook-dev/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
@@ -400,28 +354,6 @@ entrypoint = "./functions/delete-user-profile/index.ts"
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/delete-user-profile/*.html" ]
 
-[functions.send-register-whatsapp-message]
-enabled = true
-verify_jwt = true
-import_map = "./functions/send-register-whatsapp-message/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/send-register-whatsapp-message/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/send-register-whatsapp-message/*.html" ]
-
-[functions.send-otp-with-whatsapp]
-enabled = true
-verify_jwt = true
-import_map = "./functions/send-otp-with-whatsapp/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/send-otp-with-whatsapp/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/send-otp-with-whatsapp/*.html" ]
-
 [functions.verify-phone-whatsapp-otp]
 enabled = true
 verify_jwt = true
@@ -432,17 +364,6 @@ entrypoint = "./functions/verify-phone-whatsapp-otp/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/verify-phone-whatsapp-otp/*.html" ]
-
-[functions.hello-world]
-enabled = true
-verify_jwt = false
-import_map = "./functions/hello-world/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/hello-world/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/hello-world/*.html" ]
 
 [functions.register-with-whatsapp-otp]
 enabled = true
@@ -455,17 +376,6 @@ entrypoint = "./functions/register-with-whatsapp-otp/index.ts"
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/register-with-whatsapp-otp/*.html" ]
 
-[functions.whatsapp-inbound-messages-and-statuses]
-enabled = true
-verify_jwt = false
-import_map = "./functions/whatsapp-inbound-messages-and-statuses/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/whatsapp-inbound-messages-and-statuses/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/whatsapp-inbound-messages-and-statuses/*.html" ]
-
 [functions.check-if-user-exists]
 enabled = true
 verify_jwt = false
@@ -476,17 +386,6 @@ entrypoint = "./functions/check-if-user-exists/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/check-if-user-exists/*.html" ]
-
-[functions.handle-otp]
-enabled = true
-verify_jwt = false
-import_map = "./functions/handle-otp/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/handle-otp/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/handle-otp/*.html" ]
 
 [functions.handle-phone-otp]
 enabled = true
@@ -552,17 +451,6 @@ entrypoint = "./functions/accept-reservation/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/accept-reservation/*.html" ]
-
-[functions.reject-reservation]
-enabled = true
-verify_jwt = true
-import_map = "./functions/reject-reservation/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
-entrypoint = "./functions/reject-reservation/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/reject-reservation/*.html" ]
 
 [functions.delete-reservation]
 enabled = true
@@ -662,6 +550,13 @@ entrypoint = "./functions/create-user/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/create-user/*.html" ]
+
+[functions.complete-signup]
+enabled = true
+# Called by the app with the publishable key (checked in the function).
+verify_jwt = false
+import_map = "./functions/complete-signup/deno.json"
+entrypoint = "./functions/complete-signup/index.ts"
 
 [functions.sign-user-in]
 enabled = true

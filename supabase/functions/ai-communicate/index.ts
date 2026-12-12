@@ -89,11 +89,12 @@ Guidelines:
     }
     )
   } catch (error) {
+    console.error("ai-communicate error: ", error instanceof Error ? error.message : error);
     return new Response(
       JSON.stringify({
         response: null,
         success: false,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

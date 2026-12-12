@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client"
+import { billingTables } from '@/lib/billing';
 import { Json } from "@/integrations/supabase/types";
 import { useSuspenseQuery } from "@tanstack/react-query"
 
@@ -30,7 +31,7 @@ export const useSubscriptionTiers = () => {
         queryKey: ['subscription-tiers'],
         queryFn: async () => {
             const { data, error } = await supabase
-            .from('subscription_tiers')
+            .from(billingTables.tiers)
             .select('*');
 
             if (error) {
@@ -58,7 +59,7 @@ export const useSubscriptionTierData = (tierId: string) => {
         queryKey: ['subscription-tiers', tierId],
         queryFn: async () => {
             const { data, error } = await supabase
-            .from('subscription_tiers')
+            .from(billingTables.tiers)
             .select('*')
             .eq('id', tierId)
             .maybeSingle();

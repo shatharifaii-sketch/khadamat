@@ -99,6 +99,10 @@ function ResendVerificationEmail({
 
       if (res.data == "otp_sent") {
         toast.success(t("otp_sent"));
+      } else if (res.error) {
+        // e.g. too_many_requests when the hourly limit is reached
+        const code = Object.values(res.error as Record<string, unknown>).find(Boolean);
+        toast.error(t(String(code), { defaultValue: t("code_verification.resend_failed") }));
       }
 
       startCooldown();
@@ -177,11 +181,15 @@ const CodeVerification = () => {
 
     try {
       setAttempts((prev) => prev + 1);
-      const { error } = await verifyOtp(state.email, code);
+      const { error } = await verifyOtp(state.email, code, state.password);
 
       if (error) {
         setError(
-          error instanceof Error ? error.message : JSON.stringify(error),
+          typeof error === "string"
+            ? t(error, { defaultValue: t("unknown_error") })
+            : error instanceof Error
+            ? error.message
+            : JSON.stringify(error),
         );
         return;
       }

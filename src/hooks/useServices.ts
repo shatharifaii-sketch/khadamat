@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { billingTables } from '@/lib/billing';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { PublicService } from './usePublicServices';
@@ -168,7 +169,7 @@ export const useServices = () => {
       }
       
       const { data: subscription, error: subError } = await supabase
-        .from('subscriptions')
+        .from(billingTables.subscriptions)
         .select('services_allowed, services_used')
         .eq('user_id', user?.id)
         .eq('status', 'active')
@@ -262,7 +263,7 @@ export const useServices = () => {
       // Update services_used count to reflect actual service count
       console.log('Updating services_used count...');
       const { error: updateError } = await supabase
-        .from('subscriptions')
+        .from(billingTables.subscriptions)
         .update({ 
           services_used: currentServiceCount + 1,
           updated_at: new Date().toISOString()

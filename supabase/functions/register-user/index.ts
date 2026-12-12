@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { getClientIp } from "../_shared/rate-limit.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validatePassword } from "../_shared/password.ts";
 
@@ -145,7 +146,7 @@ Deno.serve(async (req: Request) => {
         {
           body: {
             email,
-            password,
+            client_ip: getClientIp(req),
             name,
           },
         },
@@ -168,11 +169,19 @@ Deno.serve(async (req: Request) => {
           error: data.error,
         });
       }
+
+      // The account already exists: a new code was sent, don't create it again.
+      return Response.json({ success: true, error: null });
     }
+
+    // Created with a random password nobody knows. The password the user
+    // chose is saved by complete-signup once they enter the emailed code, so
+    // a stranger who signs up with someone else's email gains nothing.
+    const placeholderPassword = crypto.randomUUID() + crypto.randomUUID();
 
     const { data, error } = await supabase.auth.admin.createUser({
       email,
-      password,
+      password: placeholderPassword,
       user_metadata: {
         full_name: name,
       },
@@ -183,7 +192,7 @@ Deno.serve(async (req: Request) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: error,
+          error: error.code ?? "server_error",
         }),
         {
           headers: {
@@ -198,7 +207,7 @@ Deno.serve(async (req: Request) => {
       await supabase.functions.invoke("send-email-otp", {
         body: {
           email,
-          password,
+          client_ip: getClientIp(req),
           name,
         },
       });
@@ -238,7 +247,7 @@ Deno.serve(async (req: Request) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

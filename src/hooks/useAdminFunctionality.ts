@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { billingFunction, billingTables } from "@/lib/billing";
+import { EdgeFunctionError, invokeEdge } from "@/lib/edgeFunctions";
 import {
   useMutation,
   useQuery,
@@ -698,32 +700,28 @@ export const useAdminFunctionality = () => {
 
       console.log("Creating user...");
 
-      const { data, error } = await supabase.functions.invoke(
+      // Admin rights are checked on the server from the login session.
+      const { data, error: errorCode } = await invokeEdge<{ user: { id: string } }>(
         "admin-create-user",
         {
-          body: {
-            email: formData.email,
-            password: formData.password,
-            phone: formData.phone,
-            is_admin: admin,
-            full_name: formData.full_name,
-            admin: formData.is_admin,
-            verify_email: formData.verify_email,
-            verify_phone: formData.verify_phone,
-          },
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone,
+          full_name: formData.full_name,
+          admin: formData.is_admin,
+          verify_email: formData.verify_email,
+          verify_phone: formData.verify_phone,
         },
       );
 
-      const { success, user, error: userError } = data;
-
-      if (userError || error) {
-        console.log(userError);
-        const errorCode =
-          typeof userError === "string" ? userError : userError?.code;
-
-        toast.error(t(errorMessages[errorCode ?? ""] ?? "user_creation_error"));
-        throw userError ?? error;
+      if (errorCode) {
+        console.error("Error creating user:", errorCode);
+        toast.error(t(errorMessages[errorCode] ?? errorCode, { defaultValue: t("user_creation_error") }));
+        throw new EdgeFunctionError(errorCode);
       }
+
+      const user = data?.user;
+      if (!user) throw new EdgeFunctionError("user_creation_error");
 
       if (
         formData.verify_email &&
@@ -775,14 +773,12 @@ export const useAdminFunctionality = () => {
         throw new Error("Only admins can delete users");
       }
 
-      const { error } = await supabase.functions.invoke("admin-delete-user", {
-        body: {
-          id,
-          is_admin: admin,
-        },
-      });
+      const { error: errorCode } = await invokeEdge("admin-delete-user", { id });
 
-      if (error) throw error;
+      if (errorCode) {
+        toast.error(t(errorMessages[errorCode] ?? errorCode, { defaultValue: t("error_deleting_user") }));
+        throw new EdgeFunctionError(errorCode);
+      }
 
       return;
     },
@@ -863,34 +859,20 @@ export const useAdminFunctionality = () => {
         formData.phone ||
         formData.is_admin !== undefined
       ) {
-        const { data, error } = await supabase.functions.invoke(
-          "admin-update-user",
-          {
-            body: {
-              id: formData.id,
-              email: formData.email,
-              password: formData.password,
-              phone: formData.phone,
-              is_admin: admin,
-              admin: formData.is_admin,
-              full_name: formData.full_name,
-              verify_email: formData.verify_email,
-              verify_phone: formData.verify_phone,
-            },
-          },
-        );
+        const { error: errorCode } = await invokeEdge("admin-update-user", {
+          id: formData.id,
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone,
+          admin: formData.is_admin,
+          full_name: formData.full_name,
+          verify_email: formData.verify_email,
+          verify_phone: formData.verify_phone,
+        });
 
-        const { success, error: updateError } = data;
-
-        if (updateError || error) {
-          const errorCode =
-            typeof updateError === "string" ? updateError : updateError?.code;
-
-          toast.error(
-            t(errorMessages[errorCode ?? ""] ?? "user_creation_error"),
-          );
-
-          throw updateError ?? error;
+        if (errorCode) {
+          toast.error(t(errorMessages[errorCode] ?? errorCode, { defaultValue: t("error_updating_user") }));
+          throw new EdgeFunctionError(errorCode);
         }
 
         if (formData.email && formData.password && formData.verify_email) {
@@ -993,7 +975,7 @@ export const useAdminFunctionality = () => {
       const curresntUsed = servicesUsedData ?? 0;
 
       const { error: subError } = await supabase
-        .from("subscriptions")
+        .from(billingTables.subscriptions)
         .update({
           services_used: Math.max(curresntUsed - 1, 0),
         })
@@ -1183,14 +1165,14 @@ export const useAdminFunctionality = () => {
       if (!admin) {
         throw new Error("Only admins can delete users");
       }
-      const { data: couponData, error: couponError } =
-        await supabase.functions.invoke("create-coupons-with-stripe", {
-          body: JSON.stringify({ formData }),
-        });
+      const { data: couponData, error: couponError } = await invokeEdge<{
+        coupon: { id: string };
+        promotionCode: { id: string };
+      }>(billingFunction("create-coupons-with-stripe"), { formData });
 
-      if (couponError) {
-        console.log("Error creating coupon:", couponError);
-        throw couponError;
+      if (couponError || !couponData) {
+        console.error("Error creating coupon:", couponError);
+        throw new EdgeFunctionError(couponError ?? "server_error");
       }
 
       const { data, error } = await supabase
@@ -1297,7 +1279,7 @@ export const useAdminFunctionality = () => {
     }
 
     const { count, error } = await supabase
-      .from("subscriptions")
+      .from(billingTables.subscriptions)
       .select("id", { count: "exact", head: true })
       .eq("user_id", id)
       .eq("status", "active");

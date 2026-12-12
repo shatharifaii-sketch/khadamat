@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
+import { requireAdmin } from "../_shared/auth.ts";
 import Stripe from "npm:stripe";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_TEST_SEC_KEY")!);
@@ -30,6 +31,10 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Admin rights come from the caller's JWT + user_roles, never the body.
+    const auth = await requireAdmin(req, corsHeaders);
+    if (auth.response) return auth.response;
+
     const { formData } = await req.json();
 
     const percent = formData.discount_percentage ? Number(formData.discount_percentage) : null;
@@ -93,7 +98,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

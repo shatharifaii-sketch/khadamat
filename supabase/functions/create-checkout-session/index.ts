@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { requireUser, jsonError } from "../_shared/auth.ts";
 import Stripe from "npm:stripe";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -33,7 +34,7 @@ async function getCustomerIdFromDB(user_id: string) {
   }
 
   return {
-    custoemrId: stripe_customer_id,
+    customerId: stripe_customer_id,
     name: full_name
   }
 }
@@ -55,7 +56,45 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const { priceId, userId, email, subscriptionTierId } = await req.json();
+    const auth = await requireUser(req, corsHeaders);
+    if (auth.response) return auth.response;
+
+    const {
+      priceId,
+      userId: requestedUserId,
+      email: requestedEmail,
+    } = await req.json();
+
+    // The checkout is always for the signed-in user.
+    if (requestedUserId && requestedUserId !== auth.user.id) {
+      return jsonError(403, "forbidden", corsHeaders);
+    }
+
+    const userId = auth.user.id;
+    const email = auth.user.email ?? requestedEmail;
+
+    // Only allow prices that belong to one of our subscription tiers, and take
+    // the tier id from the database rather than the request.
+    if (typeof priceId !== "string" || !/^price_[A-Za-z0-9]+$/.test(priceId)) {
+      return jsonError(400, "invalid_price", corsHeaders);
+    }
+
+    const { data: tier, error: tierError } = await supabase
+      .from("subscription_tiers")
+      .select("id")
+      .or(`stripe_monthly_price_id.eq.${priceId},stripe_yearly_price_id.eq.${priceId}`)
+      .maybeSingle();
+
+    if (tierError) {
+      console.error("tier lookup error: ", tierError);
+      return jsonError(500, "server_error", corsHeaders);
+    }
+
+    if (!tier) {
+      return jsonError(400, "invalid_price", corsHeaders);
+    }
+
+    const subscriptionTierId = tier.id;
 
     if (!email || email.length < 3) {
       return new Response(
@@ -160,7 +199,7 @@ Deno.serve(async (req: Request) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

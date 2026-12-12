@@ -7,6 +7,8 @@ import { useCoupon } from './useCoupon';
 import { useState } from 'react';
 import { usePaymentLogic } from './usePaymentLogic';
 import { useTranslation } from 'react-i18next';
+import { billingFunction, billingTables, subscriptionWithTierSelect } from '@/lib/billing';
+import { EdgeFunctionError, edgeErrorMessage, invokeEdge } from '@/lib/edgeFunctions';
 
 export interface Subscription {
   id: string;
@@ -46,6 +48,9 @@ export interface Subscription {
     notes: string[];
   }
   stripe_customer_id: string;
+  /** Set while a failed renewal payment is in its 7-day grace period. */
+  past_due_since?: string | null;
+  grace_ends_at?: string | null;
 }
 
 type CancelSubscriptionInput = {
@@ -76,20 +81,17 @@ async function cancelSubscription({
   name,
   stripe_sub_id
 }: CancelSubscriptionInput) {
-  const { data, error } = await supabase.functions.invoke(
-    'cancel-subscription', {
-    body: JSON.stringify({
-      sub_id,
-      email,
-      name,
-      stripe_sub_id
-    })
-  }
-  )
+  // The server checks that this subscription belongs to the signed-in user.
+  const { data, error, details } = await invokeEdge(billingFunction('cancel-subscription'), {
+    sub_id,
+    email,
+    name,
+    stripe_sub_id
+  });
 
   if (error) {
-    console.log(error);
-    throw error;
+    console.error('Error cancelling subscription:', error);
+    throw new EdgeFunctionError(error, details);
   }
 
   return {
@@ -113,21 +115,8 @@ export const useSubscription = () => {
       if (!user) return null;
 
       const { data, error } = await supabase
-        .from('subscriptions')
-        .select(`*, 
-          subscription_tier:subscriptions_tier_id_fkey (
-            id,
-            title,
-            allowed_services,
-            price_monthly_title,
-            price_yearly_title,
-            price_monthly_value,
-            price_yearly_value,
-            class_name,
-badge_class_name,
-free_trial_period_text,
-notes
-          )`)
+        .from(billingTables.subscriptions)
+        .select(subscriptionWithTierSelect)
         .eq('user_id', user.id)
         .eq('status', 'active')
         .maybeSingle();
@@ -137,7 +126,7 @@ notes
         throw error;
       }
 
-      return data as Subscription | null;
+      return data as unknown as Subscription | null;
     },
   });
 
@@ -146,22 +135,9 @@ notes
     queryFn: async () => {
       if (!user) return null;
 
-      const { data: activeSubscription, error: activeSubscriptionError } = await supabase
-        .from('subscriptions')
-        .select(`*, 
-          subscription_tier:subscriptions_tier_id_fkey (
-            id,
-            title,
-            allowed_services,
-            price_monthly_title,
-            price_yearly_title,
-            price_monthly_value,
-            price_yearly_value,
-            class_name,
-            badge_class_name,
-            free_trial_period_text,
-            notes
-          )`)
+      const { data: activeSubscriptionData, error: activeSubscriptionError } = await supabase
+        .from(billingTables.subscriptions)
+        .select(subscriptionWithTierSelect)
         .eq('user_id', user.id)
         .eq('status', 'active')
         .maybeSingle();
@@ -171,22 +147,11 @@ notes
         throw activeSubscriptionError;
       }
 
+      const activeSubscription = activeSubscriptionData as unknown as Subscription | null;
+
       const { data: inactiveSubscriptions, error: inactiveSubscriptionsError } = await supabase
-        .from('subscriptions')
-        .select(`*, 
-          subscription_tier:subscriptions_tier_id_fkey (
-            id,
-            title,
-            allowed_services,
-            price_monthly_title,
-            price_yearly_title,
-            price_monthly_value,
-            price_yearly_value,
-            class_name,
-badge_class_name,
-free_trial_period_text,
-notes
-          )`)
+        .from(billingTables.subscriptions)
+        .select(subscriptionWithTierSelect)
         .eq('user_id', user.id)
         .eq('status', 'inactive');
 
@@ -211,15 +176,27 @@ notes
         console.error('Error pending services data:', pendingServicesCountError);
       }
 
+      const extraProductsCount = userExtraProducts?.extra_products_count || 0;
+      const usedServices = pendingServicesCount ?? 0;
+      const totalServiceSlots = activeSubscription
+        ? (activeSubscription.services_allowed ?? 0) + extraProductsCount
+        : 0;
+
       return {
         activeSubscription,
         inactiveSubscriptions,
-        extraProductsCount: userExtraProducts?.extra_products_count || 0,
-        isEligibleForExtraProduct: pendingServicesCount < activeSubscription?.services_used
-      } as {
+        extraProductsCount,
+        usedServices,
+        totalServiceSlots,
+        // Same rule as the server: an extra slot can be bought once every
+        // slot (plan + earlier extras) is in use.
+        isEligibleForExtraProduct: !!activeSubscription && usedServices >= totalServiceSlots,
+      } as unknown as {
         activeSubscription: Subscription;
         inactiveSubscriptions: Subscription[];
         extraProductsCount: number;
+        usedServices: number;
+        totalServiceSlots: number;
         isEligibleForExtraProduct: boolean;
       };
     },
@@ -434,7 +411,11 @@ notes
     },
     onError(error: unknown) {
       console.error('Error deactivating subscription:', error);
-      toast.error(t("subscription_deactivation_error") || ('حدث خطاء في انهاء الاشتراك: ' + (error instanceof Error ? error.message : "Unknown error")));
+      if (error instanceof EdgeFunctionError && error.code !== 'server_error') {
+        toast.error(edgeErrorMessage(error.code));
+      } else {
+        toast.error(t("subscription_deactivation_error"));
+      }
     },
   })
 

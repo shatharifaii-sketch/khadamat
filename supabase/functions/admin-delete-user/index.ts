@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
+import { requireAdmin } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 
@@ -34,7 +35,11 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { id, is_admin } = await req.json();
+    // Admin rights come from the caller's JWT + user_roles, never the body.
+    const auth = await requireAdmin(req, corsHeaders);
+    if (auth.response) return auth.response;
+
+    const { id } = await req.json();
 
     if (!id) {
       return new Response(
@@ -44,22 +49,6 @@ Deno.serve(async (req) => {
         }),
         {
           status: 400,
-          headers: {
-            ...corsHeaders,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-    }
-
-    if (!is_admin) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          user: null,
-          error: "unauthorized",
-        }),
-        {
           headers: {
             ...corsHeaders,
             "Content-Type": "application/json",

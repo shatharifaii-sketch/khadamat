@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { User, Session, FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeEdge } from "@/lib/edgeFunctions";
 import AppLoading from "@/components/AppLoading";
 import { AuthResult, CODE_ALIASES, FIELD_FOR_CODE, FieldErrors, mapAuthError } from "@/types/auth";
 
@@ -26,6 +27,7 @@ interface AuthContextType {
   verifyOtp: (
     email: string,
     token: string,
+    password?: string,
   ) => Promise<{ error?: unknown; data?: unknown }>;
   resendOtp: (phone: string) => Promise<{ error?: unknown; success?: boolean }>;
   verifyPhoneOtp: (
@@ -273,7 +275,38 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return;
   };
 
-  const verifyOtp = async (email: string, token: string) => {
+  const verifyOtp = async (email: string, token: string, password?: string) => {
+    // Email sign-up: the server checks the code and saves the password in one
+    // step (see the complete-signup function), then returns a session.
+    if (password) {
+      const { data, error } = await supabase.functions.invoke("complete-signup", {
+        body: { email, token, password },
+      });
+
+      if (error || !data?.success) {
+        let code = data?.error;
+        if (!code && error instanceof FunctionsHttpError) {
+          try {
+            code = (await error.context.json())?.error;
+          } catch {
+            // keep the generic error below
+          }
+        }
+        console.error("Error completing sign-up:", code ?? error);
+        return { error: code ?? "invalid_or_expired_code" };
+      }
+
+      if (data.session) {
+        const { error: sessionError } = await supabase.auth.setSession(data.session);
+        if (sessionError) return { error: sessionError };
+      } else {
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInError) return { error: signInError };
+      }
+
+      return { data: "OTP verified successfully" };
+    }
+
     const { error } = await supabase.auth.verifyOtp({
       email,
       token,
@@ -289,22 +322,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const resendOtp = async (phone: string) => {
-    const { data, error } = await supabase.functions.invoke('handle-phone-otp', {
-        body: JSON.stringify({
-          phone,
-          lang
-        })
-      })
+    // Rate limited on the server (1 code per minute, 5 per hour).
+    const { error } = await invokeEdge('handle-phone-otp', { phone, lang });
 
-      if (error) {
-        console.error('Sign in error:', error);
-        return error;
-      }
+    if (error) {
+      console.error('Error sending code:', error);
+      return { success: false, error };
+    }
 
-      return {
-        success: data.success,
-        error: data.error,
-      };
+    return { success: true, error: null };
   };
 
   const verifyPhoneOtp = async (
