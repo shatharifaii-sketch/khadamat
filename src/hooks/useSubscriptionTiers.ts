@@ -13,7 +13,7 @@ export type SubscriptionTierType = {
  free_trial_period_text: string;
  id: string;
  notes: Json;
- notes_english: Json | null;
+ notes_english: Json;
  price_monthly_title: string | null;
  price_monthly_value: number | null;
  price_yearly_title: string | null;
