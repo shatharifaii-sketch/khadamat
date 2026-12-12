@@ -1,7 +1,8 @@
 import { Subscription, useSubscription } from '@/hooks/useSubscription';
 import { act, Suspense, useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card';
-import { ArrowLeft, ArrowRight, Clock, Star, TrendingUp } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Clock, Star, TrendingUp } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Badge } from '../ui/badge';
 import { Separator } from '../ui/separator';
 import { Button } from '../ui/button';
@@ -32,7 +33,11 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
     const [openDeactivateModal, setOpenDeactivateModal] = useState<boolean>(false);
     const [currency, setCurrency] = useState<string>('ILS');
 
-    const { activeSubscription, inactiveSubscriptions, extraProductsCount, isEligibleForExtraProduct } = getUserSubscriptions.data;
+    const { activeSubscription, inactiveSubscriptions, usedServices, totalServiceSlots, isEligibleForExtraProduct } = getUserSubscriptions.data;
+    const locale = lang === "ar" ? "ar" : 'en';
+    const graceEndsAt = activeSubscription?.is_payment_pastdue && activeSubscription.grace_ends_at
+        ? new Date(activeSubscription.grace_ends_at).toLocaleDateString(locale)
+        : null;
 
     const isPayable = activeSubscription ? new Date() > new Date(activeSubscription.next_payment_date) && !activeSubscription.is_in_trial : false;
 
@@ -125,7 +130,7 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                                                     </div>
                                                 )
                                             }
-                                            <span className='text-sm flex items-center gap-2 justify-start px-2'><span className='text-primary'>{activeSubscription.services_used}/{activeSubscription.services_allowed}</span> {t("subscriptions.services_used")}</span>
+                                            <span className='text-sm flex items-center gap-2 justify-start px-2'><span className='text-primary'>{usedServices}/{totalServiceSlots}</span> {t("subscriptions.services_used")}</span>
                                         </div>
                                         <Separator />
                                         <div className='flex flex-col text-sm'>
@@ -148,6 +153,17 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent className='flex flex-col gap-5'>
+                                    {
+                                        graceEndsAt && (
+                                            <Alert variant='destructive' className='text-start'>
+                                                <AlertTriangle className='h-4 w-4' />
+                                                <AlertTitle>{t("subscriptions.payment_past_due_title")}</AlertTitle>
+                                                <AlertDescription>
+                                                    {t("subscriptions.payment_past_due_description", { date: graceEndsAt })}
+                                                </AlertDescription>
+                                            </Alert>
+                                        )
+                                    }
                                     <div className='flex flex-col gap-2'>
                                         <p>
                                             {t("subscriptions.next_payment_date")} <Badge variant='secondary' className='text-sm'>{new Date(activeSubscription.next_payment_date).toLocaleDateString(lang === "ar" ? "ar" : 'en')}</Badge>
@@ -162,7 +178,7 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                                             className='flex-1'
                                             disabled={isCreatingBillingPortalSession}
                                         >
-                                            {t("subscriptions.billing_portal")}
+                                            {graceEndsAt ? t("subscriptions.update_payment_method") : t("subscriptions.billing_portal")}
                                         </Button>
                                         <Button
                                             onClick={() => {
@@ -173,10 +189,17 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                                                 })
                                             }}
                                             className='flex-1 mt-1'
-                                            disabled={isCreatingExtraCheckoutSessionPending || activeSubscription.services_used < (activeSubscription.services_allowed + extraProductsCount) || !isEligibleForExtraProduct}
+                                            disabled={isCreatingExtraCheckoutSessionPending || !isEligibleForExtraProduct}
                                         >
                                             {t("subscriptions.get_extra_service")}
                                         </Button>
+                                        {
+                                            !isEligibleForExtraProduct && (
+                                                <p className='text-xs text-muted-foreground mt-1 text-start'>
+                                                    {t("subscriptions.extra_service_not_eligible", { used: usedServices, total: totalServiceSlots })}
+                                                </p>
+                                            )
+                                        }
                                         {/* <Button
                                             onClick={() => setOpenPaymentModal(true)} className='flex-1 mt-3'
                                             disabled={true}

@@ -80,11 +80,12 @@ Deno.serve(async (req) => {
       }
     );
   } catch (error) {
+    console.error("get-user-roles error: ", error instanceof Error ? error.message : error);
     return new Response(
       JSON.stringify({
         success: false,
         user: null,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

@@ -23,7 +23,7 @@ export default {
 
     if (error) {
         console.error("error updating", error.message);
-        return { success: false, error: error.message }
+        return { success: false, error: "server_error" }
     }
 
     const { data: dealData, error: dealError } = await supabase.from("conversation_deals").select("conversation_id, client_id, provider_id, service_id, price, currency").maybeSingle();
@@ -32,7 +32,7 @@ export default {
       console.error("Error getting deal data: ", dealError);
         return {
           success: false,
-          error: dealError.message
+          error: "server_error"
         }
     }
 
@@ -42,7 +42,7 @@ export default {
         console.error("Error getting sendTo data: ", sendToError);
         return {
           success: false,
-          error: sendToError.message
+          error: "server_error"
         }
       }
 
@@ -52,7 +52,7 @@ export default {
         console.error("Error getting userData data: ", userError);
         return {
           success: false,
-          error: userError.message
+          error: "server_error"
         }
       }
 
@@ -79,7 +79,7 @@ export default {
         console.error("Error sending email: ", resendError);
         return {
           success: false,
-          error: resendError
+          error: "server_error"
         }
       }
 

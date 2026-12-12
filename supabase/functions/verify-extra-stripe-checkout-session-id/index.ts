@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
+import { requireUser, jsonError } from "../_shared/auth.ts";
 import Stripe from "npm:stripe";
 
 const stripe = new Stripe(Deno.env.get("VITE_STRIPE_LIVE_SEC_KEY")!);
@@ -31,9 +32,18 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const auth = await requireUser(req, corsHeaders);
+    if (auth.response) return auth.response;
+
     const { sessionId } = await req.json();
 
     const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    // Only the user who started this checkout may look it up.
+    const ownerId = session.client_reference_id ?? session.metadata?.user_id;
+    if (ownerId !== auth.user.id) {
+      return jsonError(403, "forbidden", corsHeaders);
+    }
 
     return new Response(
       JSON.stringify({
@@ -49,8 +59,9 @@ Deno.serve(async (req: Request) => {
       }
     )
   } catch (error) {
+    console.error("verify-extra-stripe-checkout-session-id error: ", error instanceof Error ? error.message : error);
     return new Response(
-      JSON.stringify({ error }),
+      JSON.stringify({ success: false, error: "server_error" }),
       {
         status: 400,
         headers: {

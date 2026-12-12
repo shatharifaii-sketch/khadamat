@@ -88,7 +88,7 @@ export default {
       console.log("ERROR: ", error);
       return Response.json({
         userExists: false,
-        error: error,
+        error: "lookup_failed",
       });
     }
   }),

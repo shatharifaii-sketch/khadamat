@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { requireAdmin } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validateAdminUserForm } from "../_shared/password.ts";
 
@@ -35,11 +36,14 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Admin rights come from the caller's JWT + user_roles, never the body.
+    const auth = await requireAdmin(req, corsHeaders);
+    if (auth.response) return auth.response;
+
     const {
       email,
       password,
       phone,
-      is_admin,
       verify_email,
       verify_phone,
       admin,
@@ -64,7 +68,15 @@ Deno.serve(async (req) => {
       );
     }
 
-    const formError = validateAdminUserForm(password);
+    // Validate the whole form (it checks the password and the verify flags),
+    // not just the password string.
+    const formError = validateAdminUserForm({
+      email,
+      phone,
+      password,
+      verify_email,
+      verify_phone,
+    });
 
     if (formError) {
       console.error("Error validating error");
@@ -95,22 +107,6 @@ Deno.serve(async (req) => {
     //   }
     //   );
     // }
-
-    if (!is_admin) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          user: null,
-          error: "unauthorized",
-        }),
-        {
-          headers: {
-            ...corsHeaders,
-            "Content-Type": "application/json",
-          },
-        },
-      );
-    }
 
     const { data: userData, error: userError } =
       await supabase.auth.admin.createUser({

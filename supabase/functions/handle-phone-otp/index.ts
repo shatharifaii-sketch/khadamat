@@ -1,56 +1,55 @@
-// Follow this setup guide to integrate the Deno language server with your editor:
-// https://deno.land/manual/getting_started/setup_your_environment
-// This enables autocomplete, go to definition, etc.
+// Sends a phone verification code over WhatsApp.
+//
+// Called by the app (publishable key) to resend a code, and by other
+// functions (secret key). Sends are rate limited per phone number and per
+// client IP (see ../_shared/rate-limit.ts).
 
-// Setup type definitions for built-in Supabase Runtime APIs
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
 import { hashOtp } from "../_shared/otp.ts";
+import { checkAndRecordOtpSend, getClientIp } from "../_shared/rate-limit.ts";
 
 const whatsappAccessToken = Deno.env.get("WHATSAPP_ACCESS_TOKEN")!;
 const whatsappPhoneNumberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID")!;
 const whatsappGraphApiVersion = Deno.env.get("WHATSAPP_GRAPH_API_VERSION")!;
 
-async function generateOtp(phone: string, supabase: any) {
-  await supabase.from("phone_verification_codes").delete().eq("phone", phone);
+const OTP_TTL_MS = 5 * 60 * 1000;
 
-  const array = new Uint32Array(4);
-  crypto.getRandomValues(array);
-
-  const otp = ((array[0] % 900000) + 100000).toString();
-
-  const otpHash = await hashOtp(phone, otp);
-
-  const { data, error } = await supabase
-    .from("phone_verification_codes")
-    .insert({
-      phone,
-      code_hash: otpHash,
-      expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
-    });
-
-  if (error) {
-    return {
-      otp: null,
-      error,
-      success: false,
-    };
-  }
-
-  return {
-    otp,
-    error: null,
-    success: true,
-  };
+/** Accepts "+972501234567" / "972501234567", spaces and dashes ignored. */
+function normalizePhone(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const cleaned = value.replace(/[\s()-]/g, "");
+  return /^\+?[1-9]\d{7,14}$/.test(cleaned) ? cleaned : null;
 }
 
-async function sendWhatsappMessage(
-  token: string,
-  phoneNumber: string,
-  lang: string,
-) {
-  console.log("SENDING WHATSAPP MESSAGE");
-  const url = `https://graph.facebook.com/${whatsappGraphApiVersion}/${whatsappPhoneNumberId}/messages`;
+function generateCode(): string {
+  const array = new Uint32Array(1);
+  crypto.getRandomValues(array);
+  return ((array[0] % 900000) + 100000).toString();
+}
+
+// deno-lint-ignore no-explicit-any
+async function storeCode(phone: string, code: string, supabase: any) {
+  // A new code replaces any earlier one for this number.
+  const { error: deleteError } = await supabase
+    .from("phone_verification_codes")
+    .delete()
+    .eq("phone", phone);
+
+  if (deleteError) return deleteError;
+
+  const { error } = await supabase.from("phone_verification_codes").insert({
+    phone,
+    code_hash: await hashOtp(phone, code),
+    expires_at: new Date(Date.now() + OTP_TTL_MS).toISOString(),
+  });
+
+  return error;
+}
+
+async function sendWhatsappCode(code: string, phone: string) {
+  const url =
+    `https://graph.facebook.com/${whatsappGraphApiVersion}/${whatsappPhoneNumberId}/messages`;
 
   const response = await fetch(url, {
     method: "POST",
@@ -60,136 +59,94 @@ async function sendWhatsappMessage(
     },
     body: JSON.stringify({
       messaging_product: "whatsapp",
-      to: phoneNumber,
+      to: phone.replace(/^\+/, ""),
       type: "template",
       template: {
         name: "verification_code",
-        language: {
-          code: "en_US",
-        },
+        language: { code: "en_US" },
         components: [
           {
             type: "body",
-            parameter: [
-              {
-                type: "text",
-                parameter_name: "code",
-                text: token,
-              },
-            ],
+            // The template uses a named {{code}} variable. The key is
+            // "parameters" (the old code sent "parameter", which Meta rejects).
+            parameters: [{ type: "text", parameter_name: "code", text: code }],
           },
           {
             type: "button",
             sub_type: "url",
             index: "0",
-            parameters: [
-              {
-                type: "text",
-                text: token,
-              },
-            ],
+            parameters: [{ type: "text", text: code }],
           },
         ],
       },
     }),
   });
 
-  if (response.status !== 200) {
-    console.log(response);
-    return {
-      success: false,
-      error: "error_sending_otp",
-    };
+  if (!response.ok) {
+    // Log Meta's error (it names the problem), never the code itself.
+    console.error("WhatsApp send failed: ", response.status, await response.text());
+    return false;
   }
 
-  return {
-    success: true,
-    error: null,
-  };
+  return true;
 }
 
-// This endpoint uses 'publishable' | 'secret' access, apiKey is required.
-// Use publishable for Client-facing, key-validated endpoints
-// Use secret for Server-to-server, internal calls
 export default {
   fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, ctx) => {
+    if (req.method !== "POST") {
+      return Response.json({ success: false, error: "method_not_allowed" }, { status: 405 });
+    }
+
     const { supabaseAdmin } = ctx;
 
     try {
-      const { phone, lang } = await req.json();
+      const body = await req.json();
+      const phone = normalizePhone(body?.phone);
 
-      const { data: recentRequest } = await supabaseAdmin
-        .from("otp_requests")
-        .select("created_at")
-        .eq("phone", phone)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .single();
+      if (!phone) {
+        return Response.json({ success: false, error: "invalid_phone" }, { status: 400 });
+      }
 
-      if (
-        recentRequest &&
-        Date.now() - new Date(recentRequest.created_at).getTime() < 60000
-      ) {
+      // Server-to-server callers pass the end user's IP; for app calls it
+      // comes from the request.
+      // deno-lint-ignore no-explicit-any
+      const isInternal = (ctx as any).authMode === "secret";
+      const ip = isInternal && typeof body?.client_ip === "string"
+        ? body.client_ip
+        : getClientIp(req);
+
+      const limit = await checkAndRecordOtpSend({
+        table: "otp_requests",
+        column: "phone",
+        identifier: phone,
+        ip,
+      });
+
+      if (!limit.ok) {
+        // 200 with an error code, as the app expects for this case.
         return Response.json({
           success: false,
-          error: "too_many_requests",
+          error: limit.error,
+          retry_after: limit.retryAfterSeconds,
         });
       }
 
-      const { otp, error, success } = await generateOtp(phone, supabaseAdmin);
+      const code = generateCode();
+      const storeError = await storeCode(phone, code, supabaseAdmin);
 
-      if (!success || !otp) {
-        return Response.json(
-          {
-            success: false,
-            error: error ? "error_sending_otp" : "unknown_error",
-          },
-          {
-            status: 400,
-          },
-        );
+      if (storeError) {
+        console.error("Storing OTP failed: ", storeError.message);
+        return Response.json({ success: false, error: "server_error" }, { status: 500 });
       }
 
-      const { success: whatsappSuccess, error: whatsappError } =
-        await sendWhatsappMessage(otp, phone, "en");
-
-      if (!whatsappSuccess) {
-        console.log(whatsappError);
-        return Response.json(
-          {
-            success: false,
-            error: whatsappError,
-          },
-          {
-            status: 400,
-          },
-        );
+      if (!(await sendWhatsappCode(code, phone))) {
+        return Response.json({ success: false, error: "error_sending_otp" }, { status: 502 });
       }
 
-      await supabaseAdmin.from("otp_requests").insert({
-        phone,
-      });
-      return Response.json({
-        success: true,
-        error: null,
-      });
+      return Response.json({ success: true, error: null });
     } catch (error) {
-      console.log("ERROR: ", error);
-      return Response.json({
-        success: false,
-        error: error instanceof Error ? error.message : "unknown_error",
-      });
+      console.error("handle-phone-otp error: ", error instanceof Error ? error.message : error);
+      return Response.json({ success: false, error: "server_error" }, { status: 500 });
     }
   }),
 };
-
-/* To invoke locally:
-
-  1. Run `supabase start` (see: https://supabase.com/docs/reference/cli/supabase-start)
-  2. Make an HTTP request:
-
-  curl -i --location --request POST 'http://127.0.0.1:54321/functions/v1/handle-phone-otp' \
-    --header 'apiKey: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH' \
-    --data '{"name":"Functions"}'
-
-*/

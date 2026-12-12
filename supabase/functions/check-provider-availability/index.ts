@@ -186,7 +186,7 @@ export default {
         success: false,
         message:
           error instanceof Error ? error.message : "unexpected_error_occured",
-        error: error,
+        error: "server_error",
       });
     }
   }),

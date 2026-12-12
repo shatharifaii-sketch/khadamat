@@ -55,4 +55,13 @@ export const errorMessages: Record<string, string> = {
   unauthorized: "unauthorized",
   user_update_error: "user_update_error",
   error_updating: "error_updating",
+  forbidden: "forbidden",
+  server_error: "server_error",
+  no_password: "no_password",
+  verify_no_email: "verify_no_email",
+  verify_no_phone: "verify_no_phone",
+  password_no_lowercase: "password_no_lowercase",
+  password_no_uppercase: "password_no_capital",
+  password_no_number: "password_no_number",
+  password_no_symbol: "password_no_symbol",
 };

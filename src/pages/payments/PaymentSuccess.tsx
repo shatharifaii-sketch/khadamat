@@ -155,7 +155,7 @@ const ExtraServicePaymentSuccess = () => {
                     </span>
 
                     <span className="font-semibold">
-                      {paymentData.title}
+                      {paymentData.subscription_tier?.title}
                     </span>
                   </div>
 

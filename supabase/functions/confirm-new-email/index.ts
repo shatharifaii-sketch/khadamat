@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
+import { requireUser, jsonError } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const supabase = createClient(
@@ -33,7 +34,15 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const auth = await requireUser(req, corsHeaders);
+    if (auth.response) return auth.response;
+
     const { email, user_id } = await req.json();
+
+    // Users may only change their own email.
+    if (user_id && user_id !== auth.user.id) {
+      return jsonError(403, "forbidden", corsHeaders);
+    }
 
     if (!email || !user_id) {
       return new Response(JSON.stringify({ success: false, error: "Email is required" }), {
@@ -42,6 +51,25 @@ Deno.serve(async (req: Request) => {
           "Access-Control-Allow-Origin": "*",
         },
       });
+    }
+
+    // Only allow an address the user has just verified with the email_change
+    // OTP: it is either their pending new_email or already their email.
+    const { data: current, error: currentError } =
+      await supabase.auth.admin.getUserById(auth.user.id);
+
+    if (currentError || !current?.user) {
+      console.error("Error loading user: ", currentError);
+      return jsonError(500, "server_error", corsHeaders);
+    }
+
+    const requested = String(email).trim().toLowerCase();
+    const allowed = [current.user.new_email, current.user.email]
+      .filter(Boolean)
+      .map((e) => String(e).toLowerCase());
+
+    if (!allowed.includes(requested)) {
+      return jsonError(403, "email_not_verified", corsHeaders);
     }
 
     const { data, error } = await supabase.auth.admin.updateUserById(

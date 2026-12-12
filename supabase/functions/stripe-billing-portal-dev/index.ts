@@ -4,6 +4,7 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
+import { requireUser, jsonError, supabaseAdmin } from "../_shared/auth.ts";
 import Stripe from "npm:stripe";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_TEST_SEC_KEY")!);
@@ -31,10 +32,43 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const auth = await requireUser(req, corsHeaders);
+    if (auth.response) return auth.response;
+
     const { customerId } = await req.json();
 
+    // Only open the portal for a Stripe customer that belongs to the caller.
+    const [{ data: profile, error: profileError }, { data: subs, error: subsError }] =
+      await Promise.all([
+        supabaseAdmin
+          .from("profiles")
+          .select("stripe_customer_id")
+          .eq("id", auth.user.id)
+          .maybeSingle(),
+        supabaseAdmin
+          .from("subscriptions_dev")
+          .select("stripe_customer_id")
+          .eq("user_id", auth.user.id),
+      ]);
+
+    if (profileError || subsError) {
+      console.error("customer lookup error: ", profileError ?? subsError);
+      return jsonError(500, "server_error", corsHeaders);
+    }
+
+    const ownCustomerIds = new Set(
+      [profile?.stripe_customer_id, ...(subs ?? []).map((s) => s.stripe_customer_id)]
+        .filter(Boolean),
+    );
+
+    const customer = customerId ?? profile?.stripe_customer_id;
+
+    if (!customer || !ownCustomerIds.has(customer)) {
+      return jsonError(403, "forbidden", corsHeaders);
+    }
+
     const portalSession = await stripe.billingPortal.sessions.create({
-      customer: customerId,
+      customer,
       return_url: Deno.env.get("STRIPE_BILLING_PORTAL_RETURN_URL_DEV")!,
     });
     
@@ -49,8 +83,9 @@ Deno.serve(async (req: Request) => {
       }
     )
   } catch (error) {
+    console.error("stripe-billing-portal-dev error: ", error instanceof Error ? error.message : error);
     return new Response(
-      JSON.stringify({ error }),
+      JSON.stringify({ success: false, error: "server_error" }),
       {
         status: 400,
         headers: {
