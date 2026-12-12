@@ -49,5 +49,6 @@ export const subscriptionWithTierSelect = `*,
     class_name,
     badge_class_name,
     free_trial_period_text,
-    notes
+    notes,
+    notes_english
   )`;

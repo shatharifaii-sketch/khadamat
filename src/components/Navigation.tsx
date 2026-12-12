@@ -202,7 +202,7 @@ const Navigation = () => {
                 {t("about")}
               </div>
             </NavLink>
-            {admin && (
+            {admin.isAdmin && (
               <NavLink to="/admin">
                 <div className="flex items-center gap-2">
                   <Shield size={16} />
@@ -275,7 +275,7 @@ const Navigation = () => {
                       {t("about")}
                     </div>
                   </NavLink>
-                  {admin && (
+                  {admin.isAdmin && (
                     <NavLink to="/admin" onClick={() => setIsOpen(false)}>
                       <div className="flex items-center gap-2 text-lg">
                         <Shield size={20} />
