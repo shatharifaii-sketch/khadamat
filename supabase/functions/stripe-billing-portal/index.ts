@@ -5,7 +5,8 @@
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import { requireUser, jsonError, supabaseAdmin } from "../_shared/auth.ts";
-import Stripe from "npm:stripe";
+import Stripe from "npm:stripe@18.5.0";
+import { stripeCustomerExists } from "../_shared/stripe-customer.ts";
 
 const stripe = new Stripe(Deno.env.get("VITE_STRIPE_LIVE_SEC_KEY")!);
 
@@ -65,6 +66,11 @@ Deno.serve(async (req: Request) => {
 
     if (!customer || !ownCustomerIds.has(customer)) {
       return jsonError(403, "forbidden", corsHeaders);
+    }
+
+    // The stored customer may belong to the other Stripe mode (test vs live).
+    if (!(await stripeCustomerExists(stripe, customer))) {
+      return jsonError(400, "no_billing_account", corsHeaders);
     }
 
     const portalSession = await stripe.billingPortal.sessions.create({

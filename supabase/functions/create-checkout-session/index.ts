@@ -5,7 +5,8 @@
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { requireUser, jsonError } from "../_shared/auth.ts";
-import Stripe from "npm:stripe";
+import Stripe from "npm:stripe@18.5.0";
+import { ensureStripeCustomer } from "../_shared/stripe-customer.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 
@@ -20,24 +21,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-async function getCustomerIdFromDB(user_id: string) {
-  const { data: { stripe_customer_id, full_name }, error: customerError } = await supabase.from("profiles").select("*").eq("id", user_id).maybeSingle();
-
-  if (customerError) {
-    console.log(customerError);
-
-    return {
-      customerId: null,
-      name: null
-    };
-  }
-
-  return {
-    customerId: stripe_customer_id,
-    name: full_name
-  }
-}
 
 Deno.serve(async (req: Request) => {
   // Handle CORS preflight
@@ -112,43 +95,9 @@ Deno.serve(async (req: Request) => {
     );
     }
 
-    let { customerId, name } = await getCustomerIdFromDB(userId);
-
-    if (!name) {
-      return new Response(
-      JSON.stringify({
-        success: false,
-        error: "no_name",
-      }),
-      {
-        status: 200,
-        headers: {
-          ...corsHeaders,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    }
-
-    if (!customerId) {
-      const customer = await stripe.customers.create({
-        name,
-        email,
-        metadata: {
-          userId
-        }
-      });
-      
-      customerId = customer.id;
-
-      const { error } = await supabase.from("profiles").update({
-        stripe_customer_id: customerId
-      }).eq("id", userId);
-
-      if (error) {
-        console.log(error);
-      }
-    }
+    // Reuses the stored Stripe customer if it exists in this mode (test and
+    // live share profiles.stripe_customer_id), otherwise creates a new one.
+    const customerId = await ensureStripeCustomer(stripe, { userId, email });
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",

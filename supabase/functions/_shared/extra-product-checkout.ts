@@ -10,6 +10,7 @@
 
 import Stripe from "npm:stripe@18.5.0";
 import { jsonError, requireUser, supabaseAdmin as supabase } from "./auth.ts";
+import { ensureStripeCustomer } from "./stripe-customer.ts";
 
 const STRIPE_API_VERSION = "2025-08-27.basil";
 
@@ -143,34 +144,9 @@ export function createExtraProductCheckoutHandler(cfg: ExtraProductCheckoutConfi
         }, 400);
       }
 
-      // Reuse the user's Stripe customer, or create one.
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("stripe_customer_id, full_name")
-        .eq("id", userId)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error(`[${cfg.name}] profile lookup failed: `, profileError.message);
-        return jsonError(500, "server_error", corsHeaders);
-      }
-
-      let customerId: string | null = profile?.stripe_customer_id ?? null;
-
-      if (!customerId) {
-        const customer = await stripe.customers.create({
-          name: profile?.full_name ?? undefined,
-          email,
-          metadata: { user_id: userId },
-        });
-        customerId = customer.id;
-
-        const { error } = await supabase
-          .from("profiles")
-          .update({ stripe_customer_id: customerId })
-          .eq("id", userId);
-        if (error) console.error(`[${cfg.name}] saving customer id failed: `, error.message);
-      }
+      // Reuses the stored Stripe customer if it exists in this mode (test and
+      // live share profiles.stripe_customer_id), otherwise creates a new one.
+      const customerId = await ensureStripeCustomer(stripe, { userId, email });
 
       const metadata = {
         user_id: userId,

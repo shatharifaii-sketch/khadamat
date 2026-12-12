@@ -125,5 +125,6 @@
     "password_required": "Please enter a password.",
     "passwords_do_not_match": "Passwords do not match.",
     "password_no_uppercase": "Password needs at least one capital letter.",
-    "error_changing_password": "We couldn't change your password. Please try again."
+    "error_changing_password": "We couldn't change your password. Please try again.",
+    "no_billing_account": "No billing account found yet. It will be created with your next payment."
 }
