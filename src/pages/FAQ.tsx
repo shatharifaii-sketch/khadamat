@@ -1,4 +1,3 @@
-import Navigation from '@/components/Navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useTranslation } from 'react-i18next';
 

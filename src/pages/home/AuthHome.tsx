@@ -12,19 +12,16 @@ import {
   DrawerFooter,
 } from "@/components/ui/drawer";
 import { useAuth } from "@/contexts/AuthContext";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useProfile } from "@/hooks/useProfile";
 import HomeSearch from "@/components/Home/HomeSearch";
-import { cn } from "@/lib/utils";
 import { Star } from "lucide-react";
-import React, { Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const AuthHome = () => {
   const { t } = useTranslation("home");
   const lang = localStorage.getItem("language") || "en";
-  const isMobile = useIsMobile();
 
   const { user } = useAuth();
   const { hasSubscription } = useSubscription();

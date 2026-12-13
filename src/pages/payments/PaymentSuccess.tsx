@@ -17,7 +17,6 @@ type PaymentState = "idle" | "loading" | "success" | "error";
 
 const ExtraServicePaymentSuccess = () => {
   const { t } = useTranslation("subscriptions");
-  const lang = localStorage.getItem("language") || "en";
 
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get("session_id");
@@ -44,7 +43,6 @@ const ExtraServicePaymentSuccess = () => {
         setPaymentData(result);
         setState("success");
       } catch (error) {
-        console.log(error);
         setState("error");
       }
     };

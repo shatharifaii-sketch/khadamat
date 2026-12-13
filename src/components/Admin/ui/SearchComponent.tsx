@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 
 interface Props {
     page: "users" | "services" | "pending-services" | "coupons";
@@ -7,7 +7,7 @@ interface Props {
     setSearch: Dispatch<SetStateAction<string>>
 }
 
-const SearchComponent = ({ page, search, setSearch }: Props) => {
+const SearchComponent = ({ search, setSearch }: Props) => {
     const lang = localStorage.getItem("language") || "en"
 
   return (

@@ -20,9 +20,6 @@ interface ConversationViewProps {
 
 const ChatViewWrapper = ({
   conversationId,
-  clientId,
-  serviceId,
-  providerId,
 }: ConversationViewProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();

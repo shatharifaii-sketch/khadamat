@@ -4,10 +4,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldLabel } from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
 import { Reservation } from "@/contexts/ReservationsContext";
-import { cn, formatTime } from "@/lib/utils";
+import { formatTime } from "@/lib/utils";
 import { TimeFormat } from "@/types/reservations";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -45,9 +43,8 @@ const ReservationEvent = ({
   onSuccess
 }: Props) => {
   const { t } = useTranslation("reservations");
-  const lang = localStorage.getItem("language") || "en";
   
-  const [timeFormat, setTimeFormat] = useState<TimeFormat>("12h");
+  const timeFormat: TimeFormat = "12h";
   const [accepting, setAccepting] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -70,7 +67,6 @@ const ReservationEvent = ({
         if (data.success) toast.success(t("reservation_accepted"));
       });
     } catch (error) {
-      console.log(error);
       toast.error(t("error_accepting"));
     } finally {
       await refresh();
@@ -87,7 +83,6 @@ const ReservationEvent = ({
         if (data.success) toast.success(t("reservation_rejected"));
       });
     } catch (error) {
-      console.log(error);
       toast.error(t("error_rejecting"));
     } finally {
       await refresh();
@@ -105,7 +100,6 @@ const ReservationEvent = ({
         onSuccess();
       });
     } catch (error) {
-      console.log(error);
       toast.error(t("error_deleting"));
     } finally {
       await refresh();
@@ -124,37 +118,6 @@ const ReservationEvent = ({
             <span>{reservation.service.title}</span>
             <Badge variant={badgeVariant}>{t(`event.${reservation.status}`)}</Badge>
           </h2>
-          {/* <div
-            className="flex shrink-0 items-center gap-2 mb-2 w-full"
-            dir="ltr"
-          >
-            <FieldLabel
-              className={cn(
-                "shrink-0",
-                timeFormat === "12h" ? "text-primary-ink" : "text-muted-foreground",
-              )}
-            >
-              {t("create_reservation.12_format")}
-            </FieldLabel>
-
-            <Switch
-              id="time-format"
-              checked={timeFormat === "24h"}
-              onCheckedChange={(checked) =>
-                setTimeFormat(checked ? "24h" : "12h")
-              }
-              className="h-6 w-11 min-h-6 min-w-11 max-h-6 max-w-11 shrink-0"
-            />
-
-            <FieldLabel
-              className={cn(
-                "shrink-0",
-                timeFormat === "24h" ? "text-primary-ink" : "text-muted-foreground",
-              )}
-            >
-              {t("create_reservation.24_format")}
-            </FieldLabel>
-          </div> */}
         </div>
 
         <div className="flex flex-col gap-3">

@@ -49,12 +49,9 @@ const MyCalendarComponent = () => {
   const locale = lang == "ar" ? arLocale : enLocale;
 
   const isMobile = useIsMobile()
-  // const controller = useCalendarController();
-  // const buttons = controller.getButtonState();
 
   const {
     reservations,
-    loading,
     acceptReservation,
     declineReservation,
     cancelReservation,
@@ -69,14 +66,6 @@ const MyCalendarComponent = () => {
   const [selectedRes, setSelectedRes] = useState<Reservation | null>(null);
   const [openEventDialog, setOpenEventDialog] = useState<boolean>(false);
 
-  const addHour = (time: string) => {
-  const [hours, minutes] = time.split(":").map(Number);
-
-  const end = new Date();
-  end.setHours(hours + 1, minutes, 0, 0);
-
-  return end.toTimeString().slice(0, 5);
-};
 
   const events = useMemo(() => {
     return reservations.map((reservation) => ({
@@ -98,7 +87,6 @@ const MyCalendarComponent = () => {
     setSelectedDate(info.date);
     const dateRes = reservations.filter((r) => r.date == info.dateStr);
 
-    console.log(dateRes);
     setDateReservations(dateRes);
 
     setOpenDateDialog(true);
@@ -114,21 +102,12 @@ const MyCalendarComponent = () => {
         reservationId: reservation?.id
       })
     } catch (error) {
-      console.log(error);
       toast.error(t("error_marking_seen"))
     }
   }
 
   return (
     <div className="lg:col-span-2">
-      {/* <div className='toolbar'>
-        <button
-          onClick={() => controller.today()}
-          disabled={buttons.today.isDisabled}
-          aria-label={buttons.today.hint}
-        >{buttons.today.text}</button>
-        <div className='toolbar-title'>controller view</div>
-      </div> */}
       <EventCalendar
         locale={locale}
         popoverCloseContent

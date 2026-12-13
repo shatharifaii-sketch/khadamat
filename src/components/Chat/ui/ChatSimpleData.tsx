@@ -2,12 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { GeneratedAvatar } from '@/components/GeneratedAvatar';
 import ReportDrawer from '@/components/ReportDrawer';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTrigger } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Textarea } from '@/components/ui/textarea';
 import { EllipsisVertical } from 'lucide-react';
-import { useState } from 'react';
 
 interface Props {
   user: {

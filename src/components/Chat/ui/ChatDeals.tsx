@@ -10,7 +10,7 @@ interface Props {
   conversationId: string;
 }
 
-const ChatDeals = ({ service, conversationId }: Props) => {
+const ChatDeals = ({ conversationId }: Props) => {
   const { t } = useTranslation("chat");
   const lang = localStorage.getItem("language") || "en";
   const isMobile = useIsMobile();

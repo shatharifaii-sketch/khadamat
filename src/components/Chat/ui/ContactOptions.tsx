@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAnalyticsTracking } from "@/hooks/useAnalyticsTracking";
-import { cn, isMobile } from "@/lib/utils";
-import { useConversations } from "@/hooks/useConversations";
+import { isMobile } from "@/lib/utils";
+import { useStartConversation } from "@/hooks/useConversations";
 
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -48,15 +48,13 @@ const ContactOptions = ({
   providerId,
   isConvo,
   setIsConvo,
-  convoId,
   setConvoId,
   userId,
-  publisherId,
   whatsappNumber,
 }: ContactOptionsProps) => {
   const { t } = useTranslation("services");
   const { trackServiceAction } = useAnalyticsTracking();
-  const { startConversation, startConversationSuccess } = useConversations();
+  const { startConversation, startConversationSuccess } = useStartConversation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -66,7 +64,6 @@ const ContactOptions = ({
   }, [setIsConvo, startConversationSuccess]);
 
   const handleEmailContact = () => {
-    console.log("📧 Opening email client for service:", serviceName);
     const subject = encodeURIComponent(
       `${t("find_service.card.inquiry")}: ${serviceName}`,
     );
@@ -88,11 +85,6 @@ const ContactOptions = ({
   const handleWhatsappContact = () => {
     if (!whatsappNumber) return;
 
-    console.log(
-      "📧 Opening whatsapp client for service:",
-      serviceName,
-      whatsappNumber,
-    );
 
     const encodedMessage = encodeURIComponent(
       t("find_service.card.whatsapp_contact_message", { serviceName }),

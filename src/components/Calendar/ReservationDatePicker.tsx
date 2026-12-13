@@ -1,4 +1,3 @@
-import React from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";

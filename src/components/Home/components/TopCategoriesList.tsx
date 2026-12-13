@@ -5,22 +5,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useHomeStats } from "@/hooks/useHomeStats";
-import { cn } from "@/lib/utils";
 import { MoreHorizontal } from "lucide-react";
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const TopCategoriesList = () => {
   const { t } = useTranslation("home");
-  const lang = localStorage.getItem("language") || "en";
 
-  const isMobile = useIsMobile();
   const navigate = useNavigate();
 
-  const { data: homeStats, isLoading, error } = useHomeStats();
+  const { data: homeStats } = useHomeStats();
   const categoriesWithServices =
   [...(homeStats?.categoriesWithServices ?? [])]
     .filter((service) => service.category !== "other")
@@ -28,12 +24,6 @@ const TopCategoriesList = () => {
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const container = scrollRef.current;
-    if (!container) return;
-
-    container.scrollLeft += document.documentElement.dir === "rtl" ? -e.deltaY : e.deltaY;
-  };
 
   return (
     <div

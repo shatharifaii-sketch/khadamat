@@ -12,7 +12,7 @@ import { cn, formatTime, truncateString } from "@/lib/utils";
 import { TimeFormat } from "@/types/reservations";
 import { formatDate } from "@fullcalendar/react";
 import { CircleCheck, CircleX, Dot } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -53,7 +53,6 @@ const DateDialog = ({
         if (data.success) toast.success(t("reservation_accepted"));
       });
     } catch (error) {
-      console.log(error);
       toast.error(t("error_accepting"));
     }
   };
@@ -66,7 +65,6 @@ const DateDialog = ({
         if (data.success) toast.success(t("reservation_rejected"));
       });
     } catch (error) {
-      console.log(error);
       toast.error(t("error_rejecting"));
     }
   };
@@ -132,7 +130,7 @@ const DateDialog = ({
             </div>
           </div>
 
-          {reservations.map((res, index) => (
+          {reservations.map((res) => (
             <div
               key={res.id}
               className={cn(

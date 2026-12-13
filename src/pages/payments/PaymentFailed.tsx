@@ -1,13 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 import { AlertTriangle, Home, RefreshCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 const PaymentFailed = () => {
   const { t } = useTranslation("subscriptions");
-  const lang = localStorage.getItem("language") || "en";
 
   return (
     <div className="auth-backdrop flex min-h-dvh flex-col items-center justify-center px-4 py-12">

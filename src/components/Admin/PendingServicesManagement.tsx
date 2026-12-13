@@ -1,50 +1,31 @@
+import { ArrowUpDown } from "lucide-react";
 import { categories } from "@/components/FindService/ServiceCategories";
-import { useAdminFunctionality, usePendingServices } from '@/hooks/useAdminFunctionality';
-import { useState } from 'react'
+import { useAdminFunctionality, usePendingServices, type AdminSort } from "@/hooks/useAdminFunctionality";
+import { useAdminTableState } from "@/hooks/useAdminTableState";
+import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { Edit, Trash2 } from 'lucide-react';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '../ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Badge } from '../ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 import PendingServiceData from './ui/PendingServiceData';
 import { useTranslation } from 'react-i18next';
-import PaginationComponent from '../PaginationComponent';
+import TablePagination from '../PagePagination';
 import SearchComponent from './ui/SearchComponent';
-import { useDebounce } from '@/hooks/useDebounce';
 
-interface Props {
-  count?: number
-}
 
-type SortOption = "name-asc" | "name-desc" | "date-asc" | "date-desc";
 
-const PendingServicesManagement = ({ count }: Props) => {
+const PendingServicesManagement = () => {
   const { t } = useTranslation("admin");
   const lang = localStorage.getItem("language") || "en";
-
-  const [page, setPage] = useState(1);
-  const [cursorHistory, setCursorHistory] = useState<number[]>([0]);
-  const cursor = cursorHistory[page - 1];
-  const [sortOption, setSortOption] = useState<SortOption>('date-asc');
-
-  const [search, setSearch] = useState<string>("");
-    const debouncedSearch = useDebounce(search, 400);
-  
-    const filterKey = `${sortOption}|${debouncedSearch}`;
-    const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-    if (prevFilterKey !== filterKey) {
-      setPrevFilterKey(filterKey);
-      setPage(1);
-      setCursorHistory([null]);
-    }
-
-  const { pendingServicesList: services, hasNextPage, nextCursor, pendServicesCount } = usePendingServices({ pendingServicesCursor: cursor, sort: sortOption, search: debouncedSearch }) 
-
-  const [serviceToAccept, setServiceToAccept] = useState(null);
+  const table = useAdminTableState();
+  const { pendingServicesList: services, totalCount } = usePendingServices(table.query);
+  useEffect(() => table.clampPage(totalCount), [totalCount]); // eslint-disable-line react-hooks/exhaustive-deps
+const [serviceToAccept, setServiceToAccept] = useState(null);
   
 
   const { deleteService } = useAdminFunctionality();
@@ -72,30 +53,27 @@ const PendingServicesManagement = ({ count }: Props) => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-start" dir={lang === "en" ? "ltr" : "rtl"}>{t("table.pending_services_management.title")}</CardTitle>
         </div>
-        <div className='grid grid-cols-2 gap-4'>
-          <SearchComponent page="pending-services" search={search} setSearch={setSearch} />
-          <Select value={sortOption} onValueChange={(value) => setSortOption(value as SortOption)}>
-          <SelectTrigger disabled={true}>
-            <SelectValue placeholder={t("table.pending_services_management.sort_placeholder")} />
-            <span>under fixing</span>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel className='text-start px-3 text-muted-foreground'>
-                {t("table.pending_services_management.sort.label")}
-              </SelectLabel>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <SearchComponent page="pending-services" search={table.search} setSearch={table.setSearch} />
+          <Select value={table.sort} onValueChange={(value) => table.setSort(value as AdminSort)}>
+            <SelectTrigger aria-label={t("table.pending_services_management.sort.label")}>
+              <div className="flex min-w-0 items-center gap-2">
+                <ArrowUpDown className="size-4 shrink-0 text-muted-foreground" />
+                <SelectValue className="min-w-0 truncate" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
               <SelectItem value="date-desc">{t("table.pending_services_management.sort.newest")}</SelectItem>
               <SelectItem value="date-asc">{t("table.pending_services_management.sort.oldest")}</SelectItem>
               <SelectItem value="name-asc">{t("table.pending_services_management.sort.name_asc")}</SelectItem>
               <SelectItem value="name-desc">{t("table.pending_services_management.sort.name_desc")}</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+            </SelectContent>
+          </Select>
         </div>
         
       </CardHeader>
       <CardContent>
-        <Table className="min-w-[640px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
+        <Table aria-busy={table.isStale} className="min-w-[640px] transition-opacity aria-busy:opacity-60 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
               <TableHead>{t("table.pending_services_management.table.title")}</TableHead>
@@ -173,14 +151,10 @@ const PendingServicesManagement = ({ count }: Props) => {
             )}
           </TableBody>
         </Table>
-        <PaginationComponent
-          cursor={nextCursor}
-          page={page}
-          setPage={setPage}
-          setCursorHistory={setCursorHistory}
-          hasNextPage={hasNextPage}
-          count={pendServicesCount}
-          cursorHistory={cursorHistory}
+        <TablePagination
+          page={table.page}
+          totalCount={totalCount}
+          onPageChange={table.setPage}
         />
       </CardContent>
     </Card>

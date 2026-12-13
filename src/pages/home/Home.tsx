@@ -11,13 +11,12 @@ import ServicesGrid from "@/components/Home/ServicesGrid";
 import { useAuth } from "@/contexts/AuthContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useSubscription } from "@/hooks/useSubscription";
-import React, { Suspense } from "react";
+import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import SubscriptionsModal from "@/components/PostService/SubscriptionsModal";
 
 const Home = () => {
   const { t } = useTranslation("home");
-  const lang = localStorage.getItem("language") || "en";
   const { data: homeStats, isLoading, error } = useHomeStats();
   const { user } = useAuth();
   const { hasSubscription } = useSubscription();

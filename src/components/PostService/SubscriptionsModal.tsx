@@ -5,11 +5,11 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
-import { cn, isMobile } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Badge } from "../ui/badge";
 import { Star } from "lucide-react";
 import { SubscriptionTierType, useSubscriptionTiers } from "@/hooks/useSubscriptionTiers";
@@ -27,7 +27,6 @@ import {
 import { User } from "../Admin/ui/UserForm";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Subscription } from "@/hooks/useSubscription";
 
 interface SubscriptionsModalProps {
   cardClassName?: string;
@@ -62,7 +61,6 @@ const SubscriptionCard = ({
   onSelect,
   onNavigate,
   isCreatingCheckoutSessionPending,
-  setDrawerOpen,
   success,
 }: SubscriptionCardProps) => {
   const { t } = useTranslation("subscriptions");
@@ -283,13 +281,11 @@ const SubscriptionCard = ({
 
 const SubscriptionsModal = ({
   cardClassName,
-  switchClassName,
   user,
   setDrawerOpen,
   asDrawer = true,
 }: SubscriptionsModalProps) => {
   const { t } = useTranslation("subscriptions");
-  const lang = localStorage.getItem("language") || "en";
 
   const [yearly, setYearly] = useState<boolean>(false);
   const [selectedSubscription, setSelectedSubscription] = useState(null);
@@ -311,7 +307,8 @@ const SubscriptionsModal = ({
       toast.error(t("login_required"));
       return navigate("/auth");
     }
-    const res = createCheckoutSession({
+
+    createCheckoutSession({
       priceId: price_id,
       userId: user.id,
       email: user.email,

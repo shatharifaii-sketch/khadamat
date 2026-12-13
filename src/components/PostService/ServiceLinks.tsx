@@ -22,7 +22,6 @@ const ServiceLinks = ({
 }: Props) => {
     const { t } = useTranslation("services");
     const addLink = () => {
-        console.log(socialLinks);
         onChange([...socialLinks, { type: "", url: "" }]);
     };
 

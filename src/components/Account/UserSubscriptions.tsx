@@ -1,16 +1,15 @@
 import { Subscription, useSubscription } from '@/hooks/useSubscription';
-import { act, Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card';
-import { AlertTriangle, ArrowLeft, ArrowRight, Clock, Star, TrendingUp } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Clock, Star } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Badge } from '../ui/badge';
 import { Separator } from '../ui/separator';
 import { Button } from '../ui/button';
 import { Label } from '../ui/label';
-import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '../ui/drawer';
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter } from '../ui/drawer';
 import ErrorBoundary from '../ErrorBoundary';
 import SubscriptionsModal from '../PostService/SubscriptionsModal';
-import { usePaymentLogic } from '@/hooks/usePaymentLogic';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog';
 import { User } from '../Admin/ui/UserForm';
 import useStripe from '@/hooks/use-stripe';
@@ -25,8 +24,7 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
     const lang = localStorage.getItem("language") || "en";
 
     const { getUserSubscriptions, deactivateSubscription, deactivatingSubscription, deactivateSubscriptionSuccess } = useSubscription();
-    const { billingPortalSession, isCreatingBillingPortalSession, isCreateBillingPortalSessionError, isCreateBillingPortalSessionSuccess, createExtraCheckoutSession, isCreatingExtraCheckoutSessionPending, isCreateExtraCheckoutSessionError, isCreateExtraCheckoutSessionSuccess } = useStripe();
-    const { getPaymentUrl } = usePaymentLogic();
+    const { billingPortalSession, isCreatingBillingPortalSession, createExtraCheckoutSession, isCreatingExtraCheckoutSessionPending } = useStripe();
     const [isPaymentTime, setIsPaymentTime] = useState<boolean>(false);
     const [openSubscribeModal, setOpenSubscribeModal] = useState<boolean>(false);
     const [openPaymentModal, setOpenPaymentModal] = useState<boolean>(false);
@@ -39,7 +37,6 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
         ? new Date(activeSubscription.grace_ends_at).toLocaleDateString(locale)
         : null;
 
-    const isPayable = activeSubscription ? new Date() > new Date(activeSubscription.next_payment_date) && !activeSubscription.is_in_trial : false;
 
     const handleDeactivate = async () => {
         deactivateSubscription.mutateAsync({
@@ -50,13 +47,6 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
         });
     }
 
-    const startPayment = () => {
-        getPaymentUrl.mutateAsync({
-            subscription: activeSubscription,
-            total: activeSubscription.amount,
-            currency: currency
-        })
-    }
 
     useEffect(() => {
         const subscription = activeSubscription;
@@ -200,18 +190,8 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                                                 </p>
                                             )
                                         }
-                                        {/* <Button
-                                            onClick={() => setOpenPaymentModal(true)} className='flex-1 mt-3'
-                                            disabled={true}
-                                        >
-                                            {t("subscriptions.pay_now")}
-                                        </Button> */}
-                                        {/*<button onClick={handlePay} className='flex-1 mt-3 bg-green-600 text-white p-2 rounded-md'>
-                                            pay
-                                        </button>*/}
                                     </div>
                                 </CardContent>
-                                {/* <div className='absolute inset-0 z-50 backdrop-blur-md rounded-lg'></div> */}
                             </Card>
                         </div>
 
@@ -254,24 +234,6 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-            {/* <Dialog open={openPaymentModal} onOpenChange={() => setOpenPaymentModal(false)}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>{t("subscriptions.start_payment_process")}</DialogTitle>
-                        <DialogDescription>
-                            {t("subscriptions.start_payment_description")}
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                        <Button variant='ghost' onClick={() => setOpenPaymentModal((prev) => !prev)}>
-                            {t("subscriptions.cancel")}
-                        </Button>
-                        <Button variant='default' onClick={startPayment}>
-                            {deactivatingSubscription ? t("subscriptions.deactivating") : t("subscriptions.pay_now")}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog> */}
 
             <Drawer
                 direction={lang === "ar" ? 'right' : 'left'}

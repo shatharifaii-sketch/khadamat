@@ -1,11 +1,8 @@
-import { useQuery, useMutation, useQueryClient, useSuspenseQuery, UseMutateFunction } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import { json, useNavigate } from 'react-router-dom';
-import { useCoupon } from './useCoupon';
-import { useState } from 'react';
-import { usePaymentLogic } from './usePaymentLogic';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { billingFunction, billingTables, subscriptionWithTierSelect } from '@/lib/billing';
 import { EdgeFunctionError, edgeErrorMessage, invokeEdge } from '@/lib/edgeFunctions';
@@ -60,21 +57,6 @@ type CancelSubscriptionInput = {
   stripe_sub_id: string;
 }
 
-export interface PaymentTransaction {
-  id?: string;
-  user_id: string;
-  amount: number;
-  currency: string;
-  payment_method: string;
-  transaction_id?: string;
-  services_quota: number;
-  status: string;
-  payment_data?: unknown;
-  subscription_tier?: string;
-  discount_applied?: number;
-  original_amount?: number;
-}
-
 async function cancelSubscription({
   sub_id,
   email,
@@ -104,9 +86,7 @@ export const useSubscription = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { t } = useTranslation("responses");
-  const { appliedCoupon } = useCoupon();
   const navigate = useNavigate();
-  const [token, setToken] = useState<string | null>(null);
 
   // Get user's current subscription
   const getUserSubscription = useSuspenseQuery({
@@ -202,123 +182,6 @@ export const useSubscription = () => {
     },
   });
 
-  /*
-  // Create payment transaction
-  const createPaymentTransaction = useMutation({
-    mutationFn: async (transactionData: Omit<PaymentTransaction, 'id' | 'user_id'>) => {
-      if (!user) throw new Error('User must be authenticated');
-      
-      console.log('Creating payment transaction:', transactionData);
-      
-      const { data, error } = await supabase
-        .from('payment_transactions')
-        .insert({
-          ...transactionData,
-          user_id: user.id
-        })
-        .select()
-        .single();
-
-      if (error) {
-        console.error('Error creating payment transaction:', error);
-        throw error;
-      }
-      
-      console.log('Payment transaction created:', data);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user-subscription'] });
-      queryClient.invalidateQueries({ queryKey: ['payment-transactions'] });
-    },
-    onError: (error: any) => {
-      console.error('Error creating payment transaction:', error);
-      toast.error('حدث خطأ في معالجة الدفع: ' + error.message);
-    }
-  });
-
-  // Complete payment (update status to completed)
-  const completePayment = useMutation({
-    mutationFn: async ({ transactionId, externalTransactionId }: { transactionId: string, externalTransactionId?: string }) => {
-      console.log('Completing payment:', transactionId);
-      
-      // Get transaction details to check for coupon info
-      const { data: transaction, error: transactionError } = await supabase
-        .from('payment_transactions')
-        .select('*')
-        .eq('id', transactionId)
-        .single();
-
-      if (transactionError) {
-        console.error('Error fetching transaction:', transactionError);
-        throw transactionError;
-      }
-
-      // Update transaction status
-      const { data, error } = await supabase
-        .from('payment_transactions')
-        .update({ 
-          status: 'completed',
-          transaction_id: externalTransactionId,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', transactionId)
-        .select()
-        .single();
-
-      if (error) {
-        console.error('Error completing payment:', error);
-        throw error;
-      }
-
-      // Create or update subscription after successful payment
-      console.log('Creating subscription for completed payment:', transaction);
-      
-      const paymentData = transaction.payment_data as any;
-      const subscriptionMonths = paymentData?.subscription_months || 1;
-      
-      // Calculate expiration date
-      const expiresAt = new Date();
-      expiresAt.setMonth(expiresAt.getMonth() + subscriptionMonths);
-      
-      // Create or update subscription
-      const { error: subscriptionError } = await supabase
-        .from('subscriptions')
-        .upsert({
-          user_id: user?.id,
-          services_allowed: transaction.services_quota,
-          services_used: 0, // Reset to 0 for new subscription
-          amount: transaction.amount,
-          currency: transaction.currency,
-          payment_method: transaction.payment_method,
-          status: 'active',
-          expires_at: expiresAt.toISOString(),
-          updated_at: new Date().toISOString()
-        }, { 
-          onConflict: 'user_id' 
-        });
-
-      if (subscriptionError) {
-        console.error('Error creating subscription:', subscriptionError);
-        throw subscriptionError;
-      }
-
-      console.log('Subscription created successfully for user:', user?.id);
-      
-      console.log('Payment completed:', data);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user-subscription'] });
-      queryClient.invalidateQueries({ queryKey: ['payment-transactions'] });
-      toast.success('تم الدفع بنجاح! يمكنك الآن نشر خدماتك.');
-    },
-    onError: (error: any) => {
-      console.error('Error completing payment:', error);
-      toast.error('حدث خطأ في إتمام الدفع: ' + error.message);
-    }
-  });
-  */
 
   // Check if user can post more services
   const { data: canPostService } = useQuery({
@@ -367,40 +230,6 @@ export const useSubscription = () => {
     }
   })
 
-  const createNewSubscription = useMutation({
-    mutationKey: ['create-new-subscription'],
-    mutationFn: async ({ subscriptionTierId, billingCycle, finalAmount }: { subscriptionTierId: string, billingCycle: string, finalAmount: number }) => {
-      const { data: response, error } = await supabase.functions.invoke('create-subscription', {
-        body: JSON.stringify({
-          user_id: user?.id,
-          user_email: user?.email,
-          subscription_tier_id: subscriptionTierId,
-          billing_cycle: billingCycle,
-          //used_coupon_on_start: !!appliedCoupon?.valid,
-          //coupon_id: appliedCoupon?.valid ? appliedCoupon.coupon_id : null,
-          final_amount: finalAmount
-        })
-      });
-
-      if (error) {
-        console.log('Error creating new subscription:', response);
-        throw new Error('error');
-      }
-
-      return response;
-    },
-    onSuccess() {
-      queryClient.invalidateQueries({ queryKey: ['user-subscription'] });
-      toast.success(t("subscription_created_successfully") || 'تم انشاء الاشتراك بنجاح! يمكنك الآن نشر خدماتك.');
-
-      navigate("/", { replace: true });
-    },
-    onError(error: unknown) {
-      console.error('Error creating new subscription:', error);
-      toast.error(t("subscription_create_error") || ('حدث خطاء في انشاء الاشتراك: ' + (error instanceof Error ? error.message : "Unknown error")));
-    },
-  })
-
   const deactivateSubscription = useMutation({
     mutationKey: ['deactivate-subscription'],
     mutationFn: cancelSubscription,
@@ -428,10 +257,6 @@ export const useSubscription = () => {
     hasSubscription: getUserSubscription.data?.status === 'active' || getUserSubscription.data,
     //isCreatingTransaction: createPaymentTransaction.isPending,
     //isCompletingPayment: completePayment.isPending,
-    createNewSubscription,
-    creatingNewSubscription: createNewSubscription.isPending,
-    createNewSubscriptionError: createNewSubscription.error,
-    createnNewSubscriptionSuccess: createNewSubscription.isSuccess,
     deactivateSubscription,
     deactivatingSubscription: deactivateSubscription.isPending,
     deactivatingSubscriptionError: deactivateSubscription.error,

@@ -1,7 +1,6 @@
 import {
   AlertDialog,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -11,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -63,11 +61,9 @@ const DealCard = ({
 
   acceptDeal,
   isAcceptingDeal,
-  isAcceptingDealSuccess,
-
+  
   rejectDeal,
   isRejectingDeal,
-  isRejectingDealSuccess,
 }: Props) => {
   const { t } = useTranslation("chat");
   const { user } = useAuth();

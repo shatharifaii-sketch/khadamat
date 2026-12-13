@@ -11,7 +11,6 @@ import { useTranslation } from "react-i18next";
 
 const PostService = () => {
   const { t } = useTranslation("services");
-  const lang = localStorage.getItem("language") || "en";
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const editServiceId = searchParams.get("edit");

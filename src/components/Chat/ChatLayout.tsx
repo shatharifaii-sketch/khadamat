@@ -1,13 +1,10 @@
-import { Conversation } from "@/hooks/useConversations";
 import { useServiceImages } from "@/hooks/useServices";
 import React, { Suspense, useEffect, useState } from "react";
-import ServiceImages from "../Service/ui/ServiceImages";
 import ChatServiceData from "./ui/ChatServiceData";
 import ChatDeals from "./ui/ChatDeals";
 import ErrorBoundary from "../ErrorBoundary";
 import ChatDealsLoader from "./ui/ChatDealsLoader";
 import { CloudAlert } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
 
 export interface ChatServiceProps {
   id: string;

@@ -19,7 +19,6 @@ async function sendContact(formData: {
     )
 
     if (error) {
-        console.log(error);
         throw error;
     }
 
@@ -42,7 +41,6 @@ async function sendReport(formData: {
     )
 
     if (error) {
-        console.log(error);
         throw error;
     }
 
@@ -58,11 +56,9 @@ async function sendPasswordUpdate({email}: {email: string}) {
     )
 
     if (error) {
-        console.log(error);
         throw error;
     }
 
-    console.log(data);
 
     return data
 }

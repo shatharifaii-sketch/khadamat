@@ -19,11 +19,9 @@ interface Props {
 
 const WebAnalytics = ({
   topPaths,
-  visitsPerDay,
   deviceStats
 }: Props) => {
   const { t } = useTranslation("admin");
-  const lang = localStorage.getItem("language") || "en";
 
   const [showPercent, setShowPercent] = useState<boolean>(false);
 

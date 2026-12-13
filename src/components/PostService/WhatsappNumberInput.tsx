@@ -1,7 +1,7 @@
 import { FaWhatsapp } from "react-icons/fa6"
 import { Label } from "../ui/label"
 import { Input } from "../ui/input"
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "../ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useTranslation } from "react-i18next";
 
 const countries = [
@@ -26,9 +26,7 @@ interface Props {
 
 const WhatsappNumberInput = ({
   whatsappNumber,
-  onChange,
-  error
-}: Props) => {
+  onChange}: Props) => {
   const { t } = useTranslation("services");
   const hanldePhoneChange = (val: string) => {
     const digits = val.replace(/\D/g, "");

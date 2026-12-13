@@ -5,7 +5,6 @@ import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const UserLayout = () => {
-  //useWebsiteAnalytics();
   useWebAnalytics();
   const { t } = useTranslation("navbar");
   return (

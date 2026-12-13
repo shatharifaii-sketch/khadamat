@@ -1,5 +1,4 @@
 import { AuthError } from "@supabase/supabase-js";
-import { FieldError } from "react-hook-form";
 
 export type FieldErrors = {
     fullNameError?: string;

@@ -2,23 +2,6 @@ import { ServiceLink } from "@/components/PostService/ServiceLinks";
 import { ProviderAvailability } from "./reservations";
 import { Json } from "@/integrations/supabase/types";
 
-export interface Service {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  price_range: string;
-  location: string;
-  phone: string;
-  email: string;
-  experience: string;
-  images: {
-    id: string;
-    image_name: string;
-    image_url: string;
-  }[];
-}
-
 export interface ServiceFormData {
   title: string;
   category: string;

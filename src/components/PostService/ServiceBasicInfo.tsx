@@ -1,7 +1,6 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import FormField from '@/components/ui/form-field';
-import { useEffect } from 'react';
 import { categories } from '../FindService/ServiceCategories';
 import { useTranslation } from 'react-i18next';
 

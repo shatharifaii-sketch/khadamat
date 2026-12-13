@@ -16,7 +16,7 @@ const ExtraServicePaymentSuccess = () => {
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get('session_id');
 
-  const { verifyExtraSession, isVerifyExtraSessionSuccess } = useStripe();
+  const { verifyExtraSession } = useStripe();
 
   const [state, setState] = useState<PaymentState>('idle');
 

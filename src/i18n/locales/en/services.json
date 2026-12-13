@@ -131,7 +131,14 @@
             "copy_email": "Copy email",
             "copy_phone": "Copy phone number"
         },
-        "search": "Search"
+        "search": "Search",
+        "sort": {
+            "label": "Sort by",
+            "recommended": "Recommended",
+            "newest": "Newest",
+            "most_viewed": "Most viewed",
+            "top_rated": "Top rated"
+        }
     },
     "service": {
         "top_title": "Service Information",
@@ -203,5 +210,12 @@
         "booking_available": "Online booking",
         "previous": "Previous",
         "next": "Next"
+    },
+    "pagination": {
+        "label": "Pagination",
+        "showing": "{{from}}–{{to}} of {{total}}",
+        "previous": "Previous page",
+        "next": "Next page",
+        "page": "Page {{page}}"
     }
 }

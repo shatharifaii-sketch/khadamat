@@ -1,7 +1,7 @@
 import ConversationsViewWrapper from '@/components/Conversations/ConversationsViewWrapper'
 import ConvosLoading from '@/components/Conversations/ui/ConvosLoading'
 import ErrorBoundary from '@/components/ErrorBoundary'
-import React, { Suspense } from 'react'
+import { Suspense } from 'react'
 
 const ConversationsPage = () => {
   return (

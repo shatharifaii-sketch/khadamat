@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useChat } from "@/contexts/ChatContext";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Handshake, Paperclip, SendHorizonal, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,7 +22,6 @@ const ChatMessageInput = ({
 }: Props) => {
   const { t } = useTranslation("chat");
 
-  const isMobile = useIsMobile();
 
   const [creatingDeal, setCreatingDeal] = useState<boolean>(false);
   const [file, setFile] = useState<File | null>(null);
@@ -40,7 +38,6 @@ const ChatMessageInput = ({
   useEffect(() => {
     if (attachment) {
       setPreviewURL(attachment);
-      console.log(attachment);
     } else {
       setPreviewURL(null);
     }

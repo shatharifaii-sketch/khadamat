@@ -58,7 +58,6 @@ const Navigation = () => {
   const admin = useIsAdmin();
   const isServiceProvider = profile?.is_service_provider || false;
   const path = location.pathname;
-  const isCheckoutFlow = path.startsWith("/subscription-starter");
 
   // Section match, so /find-service/123 still highlights "Find service"
   const isActive = (to: string) =>
@@ -67,7 +66,6 @@ const Navigation = () => {
 
   // The bottom tab bar would cover the chat composer / auth forms
   const showTabBar =
-    !isCheckoutFlow &&
     !path.startsWith("/chat") &&
     !path.startsWith("/auth") &&
     !path.startsWith("/admin");
@@ -232,7 +230,7 @@ const Navigation = () => {
       <nav
         className={cn(
           "sticky top-0 z-50 bg-background/85 backdrop-blur-md supports-backdrop-filter:bg-background/70",
-          isCheckoutFlow ? "border-none" : "border-b border-border/70",
+          "border-b border-border/70",
         )}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -247,46 +245,42 @@ const Navigation = () => {
             </Link>
 
             {/* Desktop Navigation */}
-            {!isCheckoutFlow && (
-              <div className="hidden items-center gap-1 md:flex">
-                <NavItem to="/find-service" icon={Search} label={t("find_service")} />
-                <NavItem
-                  to="/post-service"
-                  icon={PlusCircle}
-                  label={t("add_service")}
-                  disabled={path.startsWith("/post-service")}
-                />
-                <NavItem to="/about" icon={Info} label={t("about")} />
-                {admin.isAdmin && (
-                  <NavItem to="/admin" icon={Shield} label={t("admin_panel")} />
-                )}
-              </div>
-            )}
+            <div className="hidden items-center gap-1 md:flex">
+              <NavItem to="/find-service" icon={Search} label={t("find_service")} />
+              <NavItem
+                to="/post-service"
+                icon={PlusCircle}
+                label={t("add_service")}
+                disabled={path.startsWith("/post-service")}
+              />
+              <NavItem to="/about" icon={Info} label={t("about")} />
+              {admin.isAdmin && (
+                <NavItem to="/admin" icon={Shield} label={t("admin_panel")} />
+              )}
+            </div>
 
             {/* Desktop auth section */}
             <div className="hidden items-center gap-1 md:flex">
               {user ? (
                 <>
-                  {!isCheckoutFlow && (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Link
-                          to="/convos"
-                          aria-label={t("conversations")}
-                          className={cn(
-                            "relative flex size-9 items-center justify-center rounded-md transition-colors",
-                            isChatActive
-                              ? "bg-accent text-accent-foreground"
-                              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                          )}
-                        >
-                          <MessageCircle className="size-5" />
-                          <CountBadge count={unreadCount} />
-                        </Link>
-                      </TooltipTrigger>
-                      <TooltipContent>{t("conversations")}</TooltipContent>
-                    </Tooltip>
-                  )}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Link
+                        to="/convos"
+                        aria-label={t("conversations")}
+                        className={cn(
+                          "relative flex size-9 items-center justify-center rounded-md transition-colors",
+                          isChatActive
+                            ? "bg-accent text-accent-foreground"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        )}
+                      >
+                        <MessageCircle className="size-5" />
+                        <CountBadge count={unreadCount} />
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent>{t("conversations")}</TooltipContent>
+                  </Tooltip>
                   <ReservationsIcon />
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -331,83 +325,81 @@ const Navigation = () => {
             </div>
 
             {/* Mobile: menu sheet for everything that isn't in the tab bar */}
-            {!isCheckoutFlow && (
-              <div className="md:hidden">
-                <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                  <SheetTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("menu")}
-                    >
-                      <Menu className="size-5" />
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent
-                    side={lang === "ar" ? "left" : "right"}
-                    className="flex w-72 flex-col gap-0 p-4 pt-12 sm:w-80"
+            <div className="md:hidden">
+              <Sheet open={isOpen} onOpenChange={setIsOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("menu")}
                   >
-                    <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
+                    <Menu className="size-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent
+                  side={lang === "ar" ? "left" : "right"}
+                  className="flex w-72 flex-col gap-0 p-4 pt-12 sm:w-80"
+                >
+                  <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
 
+                  {user && (
+                    <Link
+                      to="/account"
+                      onClick={closeMenu}
+                      className="mb-3 flex items-center gap-3 rounded-lg bg-muted/60 p-3 transition-colors hover:bg-muted"
+                    >
+                      <ProfileAvatar className="size-10" />
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">
+                          {profile?.full_name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {t("account")}
+                        </p>
+                      </div>
+                    </Link>
+                  )}
+
+                  <div className="flex flex-col gap-1">
+                    <MenuItem to="/find-service" icon={Search} label={t("find_service")} />
+                    <MenuItem to="/post-service" icon={PlusCircle} label={t("add_service")} />
                     {user && (
-                      <Link
-                        to="/account"
-                        onClick={closeMenu}
-                        className="mb-3 flex items-center gap-3 rounded-lg bg-muted/60 p-3 transition-colors hover:bg-muted"
-                      >
-                        <ProfileAvatar className="size-10" />
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold">
-                            {profile?.full_name}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {t("account")}
-                          </p>
-                        </div>
-                      </Link>
+                      <MenuItem
+                        to="/convos"
+                        icon={MessageCircle}
+                        label={t("conversations")}
+                        count={unreadCount}
+                      />
                     )}
+                    {user && <ReservationsMenuItem />}
+                    <MenuItem to="/about" icon={Info} label={t("about")} />
+                    {admin.isAdmin && (
+                      <MenuItem to="/admin" icon={Shield} label={t("admin_panel")} />
+                    )}
+                  </div>
 
-                    <div className="flex flex-col gap-1">
-                      <MenuItem to="/find-service" icon={Search} label={t("find_service")} />
-                      <MenuItem to="/post-service" icon={PlusCircle} label={t("add_service")} />
-                      {user && (
-                        <MenuItem
-                          to="/convos"
-                          icon={MessageCircle}
-                          label={t("conversations")}
-                          count={unreadCount}
-                        />
-                      )}
-                      {user && <ReservationsMenuItem />}
-                      <MenuItem to="/about" icon={Info} label={t("about")} />
-                      {admin.isAdmin && (
-                        <MenuItem to="/admin" icon={Shield} label={t("admin_panel")} />
-                      )}
-                    </div>
-
-                    <div className="mt-auto flex flex-col gap-3 border-t pt-4">
-                      <LanguageSwitcher />
-                      {user ? (
-                        <Button
-                          variant="ghost"
-                          onClick={handleSignOut}
-                          className="w-full justify-start text-muted-foreground"
-                        >
-                          <LogOut />
-                          {t("logout")}
-                        </Button>
-                      ) : (
-                        <Button asChild className="w-full">
-                          <Link to="/auth" onClick={closeMenu}>
-                            {t("login")}
-                          </Link>
-                        </Button>
-                      )}
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              </div>
-            )}
+                  <div className="mt-auto flex flex-col gap-3 border-t pt-4">
+                    <LanguageSwitcher />
+                    {user ? (
+                      <Button
+                        variant="ghost"
+                        onClick={handleSignOut}
+                        className="w-full justify-start text-muted-foreground"
+                      >
+                        <LogOut />
+                        {t("logout")}
+                      </Button>
+                    ) : (
+                      <Button asChild className="w-full">
+                        <Link to="/auth" onClick={closeMenu}>
+                          {t("login")}
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </div>
       </nav>

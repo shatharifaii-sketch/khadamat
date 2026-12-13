@@ -1,7 +1,7 @@
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { useServiceImages } from '@/hooks/useServices';
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 
 interface Props {

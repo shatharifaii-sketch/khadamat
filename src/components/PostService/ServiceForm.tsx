@@ -52,7 +52,7 @@ const ServiceForm = ({ serviceToEdit }: ServiceFormProps) => {
     getFieldError,
   } = useServiceForm(serviceToEdit);
 
-  const { clearPendingService, savePendingService } = usePendingService();
+  const { clearPendingService } = usePendingService();
 
   useEffect(() => {
     if (!isEditMode && pendingService) {
@@ -157,9 +157,6 @@ const ServiceForm = ({ serviceToEdit }: ServiceFormProps) => {
           </FormSection>
 
           <FormSection title={t("post_service.section_media")}>
-          {/* <ServicePortfolio onImagesChange={(images) => {
-            handleInputChange('images', images);
-          }} /> */}
           <ServiceImages
             onMediaChange={handleMediaChange}
             serviceMedia={serviceToEdit?.service_media}

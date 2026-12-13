@@ -1,5 +1,5 @@
 import { Label } from '../ui/label'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTrigger } from '../ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader } from '../ui/dialog'
 import { Button } from '../ui/button'
 import { User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'

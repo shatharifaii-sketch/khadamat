@@ -1,3 +1,4 @@
+import { ArrowUpDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,24 +29,21 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useToast } from "@/hooks/use-toast";
 import { UserPlus, Edit, Trash2, Eye, ShieldUser } from "lucide-react";
-import { useAdminFunctionality, useUsers } from "@/hooks/useAdminFunctionality";
+import { useAdminFunctionality, useUsers, type AdminSort } from "@/hooks/useAdminFunctionality";
+import { useAdminTableState } from "@/hooks/useAdminTableState";
 import { NavLink } from "react-router-dom";
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
 import UserForm from "./ui/UserForm";
 import { useTranslation } from "react-i18next";
-import PaginationComponent from "../PaginationComponent";
+import TablePagination from "../PagePagination";
 import SearchComponent from "./ui/SearchComponent";
-import { useDebounce } from "@/hooks/useDebounce";
 
 export interface UserProfile {
   id: string;
@@ -64,88 +62,25 @@ export interface UserProfile {
   verify_phone?: boolean;
 }
 
-interface UserManagementProps {
-  count?: number;
-}
 
-type SortOption = "name-asc" | "name-desc" | "date-asc" | "date-desc";
 
-export const UserManagement = ({ count }: UserManagementProps) => {
+export const UserManagement = () => {
   const { t } = useTranslation("admin");
   const lang = localStorage.getItem("language") || "en";
-
-  const [sortOption, setSortOption] = useState<SortOption>("date-asc");
-  const [page, setPage] = useState(1);
-  const [cursorHistory, setCursorHistory] = useState<(number | null)[]>([null]);
-  const cursor = cursorHistory[page - 1];
-
-  const [search, setSearch] = useState<string>("");
-  const debouncedSearch = useDebounce(search, 400);
-
-  const filterKey = `${sortOption}|${debouncedSearch}`;
-  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-  if (prevFilterKey !== filterKey) {
-    setPrevFilterKey(filterKey);
-    setPage(1);
-    setCursorHistory([null]);
-  }
-
-  const {
-    usersList: users,
-    nextCursor,
-    hasNextPage,
-    numOfUsers,
-  } = useUsers({ usersCursor: cursor, sort: sortOption, search: debouncedSearch });
-
-  const { toast } = useToast();
+  const table = useAdminTableState();
+  const { usersList: users, totalCount } = useUsers(table.query);
+  useEffect(() => table.clampPage(totalCount), [totalCount]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserProfile | null>(null);
 
-  const [formData, setFormData] = useState({
-    id: editingUser?.id || "",
-    email: "",
-    full_name: "",
-    phone: "",
-    location: "",
-    bio: "",
-    is_service_provider: false,
-    experience_years: 0,
-  });
-  const { deleteUser, updateUser } = useAdminFunctionality();
+  const { deleteUser } = useAdminFunctionality();
 
-  useEffect(() => {
-    setPage(1);
-    setCursorHistory([null]);
-  }, [sortOption]);
 
-  const handleDeleteUser = async (userId: string) => {
-    try {
-      deleteUser.mutate(userId);
-    } catch (error: unknown) {
-      toast({
-        title: t("table.user_management.toasts.error_title"),
-        description:
-          error instanceof Error
-            ? error.message
-            : t("table.user_management.toasts.error_description"),
-        variant: "destructive",
-      });
-    }
-  };
+  // errors are shown by the mutation itself (useAdminFunctionality)
+  const handleDeleteUser = (userId: string) => deleteUser.mutate(userId);
 
   const openEditModal = (user: UserProfile) => {
-    console.log(user, editingUser);
     setEditingUser(user);
-    setFormData({
-      id: editingUser?.id || "",
-      email: editingUser?.email || "",
-      full_name: user.full_name || "",
-      phone: user.phone || "",
-      location: user.location || "",
-      bio: user.bio || "",
-      is_service_provider: user.is_service_provider || false,
-      experience_years: user.experience_years || 0,
-    });
   };
 
   return (
@@ -173,41 +108,25 @@ export const UserManagement = ({ count }: UserManagementProps) => {
           </Dialog>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <SearchComponent page={"users"} search={search} setSearch={setSearch} />
-          <Select
-          value={sortOption}
-          onValueChange={(value) => setSortOption(value as SortOption)}
-        >
-          <SelectTrigger disabled={true}>
-            <SelectValue
-              placeholder={t("table.user_management.sort_placeholder")}
-            />
-            <span>under fixing</span>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel className="text-start px-3 text-muted-foreground">
-                {t("table.user_management.sort.label")}
-              </SelectLabel>
-              <SelectItem value="date-desc">
-                {t("table.user_management.sort.newest")}
-              </SelectItem>
-              <SelectItem value="date-asc">
-                {t("table.user_management.sort.oldest")}
-              </SelectItem>
-              <SelectItem value="name-asc">
-                {t("table.user_management.sort.name_asc")}
-              </SelectItem>
-              <SelectItem value="name-desc">
-                {t("table.user_management.sort.name_desc")}
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+          <SearchComponent page={"users"} search={table.search} setSearch={table.setSearch} />
+          <Select value={table.sort} onValueChange={(value) => table.setSort(value as AdminSort)}>
+            <SelectTrigger aria-label={t("table.user_management.sort.label")}>
+              <div className="flex min-w-0 items-center gap-2">
+                <ArrowUpDown className="size-4 shrink-0 text-muted-foreground" />
+                <SelectValue className="min-w-0 truncate" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="date-desc">{t("table.user_management.sort.newest")}</SelectItem>
+              <SelectItem value="date-asc">{t("table.user_management.sort.oldest")}</SelectItem>
+              <SelectItem value="name-asc">{t("table.user_management.sort.name_asc")}</SelectItem>
+              <SelectItem value="name-desc">{t("table.user_management.sort.name_desc")}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </CardHeader>
       <CardContent>
-        <Table className="min-w-[640px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
+        <Table aria-busy={table.isStale} className="min-w-[640px] transition-opacity aria-busy:opacity-60 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -348,14 +267,10 @@ export const UserManagement = ({ count }: UserManagementProps) => {
             ))}
           </TableBody>
         </Table>
-        <PaginationComponent
-          cursor={nextCursor}
-          page={page}
-          setPage={setPage}
-          cursorHistory={cursorHistory}
-          setCursorHistory={setCursorHistory}
-          hasNextPage={hasNextPage}
-          count={numOfUsers}
+        <TablePagination
+          page={table.page}
+          totalCount={totalCount}
+          onPageChange={table.setPage}
         />
       </CardContent>
     </Card>

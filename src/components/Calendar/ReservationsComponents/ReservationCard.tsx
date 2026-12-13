@@ -30,7 +30,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -48,8 +47,7 @@ const ReservationCard = ({ reservation }: Props) => {
   const { requestCancelReservation, cancelReservation, refresh } =
     useReservationsContext();
 
-  const [expanded, setExpanded] = useState<boolean>(false);
-  const [timeFormat, setTimeFormat] = useState<TimeFormat>("12h");
+  const timeFormat: TimeFormat = "12h";
 
   const handleRequestCancel = async () => {
     if (!reservation) return;
@@ -136,19 +134,6 @@ const ReservationCard = ({ reservation }: Props) => {
                 : "--:--"}
             </p>
 
-            {/* <div
-              className="flex shrink-0 items-center gap-2 mb-2"
-              dir="ltr"
-            >
-              <Switch
-                id="time-format"
-                checked={timeFormat === "24h"}
-                onCheckedChange={(checked) =>
-                  setTimeFormat(checked ? "24h" : "12h")
-                }
-                className="h-6 w-11 min-h-6 min-w-11 max-h-6 max-w-11 shrink-0"
-              />
-            </div> */}
           </CardDescription>
         </CardHeader>
 

@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LayoutGrid, MapPin, Search, X } from "lucide-react";
+import { ArrowUpDown, LayoutGrid, MapPin, Search, X } from "lucide-react";
+import type { PublicServiceSort } from "@/hooks/usePublicServices";
 import {
   Select,
   SelectContent,
@@ -24,6 +25,8 @@ interface EnhancedSearchFiltersProps {
   handleSearchSubmit?: () => void;
   submittedSearchTerm?: string;
   setSubmittedSearchTerm?: (term: string) => void;
+  sort?: PublicServiceSort;
+  onSortChange?: (sort: PublicServiceSort) => void;
 }
 
 const locations = [
@@ -69,6 +72,8 @@ const EnhancedSearchFilters = ({
   resultsCount,
   handleSearchSubmit,
   setSubmittedSearchTerm,
+  sort,
+  onSortChange,
 }: EnhancedSearchFiltersProps) => {
   const { t } = useTranslation("services");
 
@@ -118,10 +123,10 @@ const EnhancedSearchFilters = ({
             aria-label={t("find_service.location")}
             className="h-12 border-0 bg-muted/60 shadow-none sm:w-52 sm:bg-transparent"
           >
-            <span className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <MapPin className="size-4 shrink-0 text-muted-foreground" />
-              <SelectValue />
-            </span>
+              <SelectValue className="min-w-0 truncate" />
+            </div>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("find_service.all_locations")}</SelectItem>
@@ -168,28 +173,47 @@ const EnhancedSearchFilters = ({
         ))}
       </div>
 
-      {/* Result count + clear */}
-      <div className="flex min-h-8 items-center justify-between gap-3 text-sm">
-        {resultsCount !== undefined ? (
-          <span className="text-muted-foreground">
-            {t("find_service.results_count", { count: resultsCount })}
-          </span>
-        ) : (
-          <span />
-        )}
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground"
-            onClick={() => {
-              onClearFilters?.();
-              setSubmittedSearchTerm?.("");
-            }}
-          >
-            <X />
-            {t("find_service.clear_filters")}
-          </Button>
+      {/* Result count + clear + sort */}
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-3 text-sm">
+        <div className="flex items-center gap-2">
+          {resultsCount !== undefined && (
+            <span className="text-muted-foreground">
+              {t("find_service.results_count", { count: resultsCount })}
+            </span>
+          )}
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              onClick={() => {
+                onClearFilters?.();
+                setSubmittedSearchTerm?.("");
+              }}
+            >
+              <X />
+              {t("find_service.clear_filters")}
+            </Button>
+          )}
+        </div>
+        {sort && onSortChange && (
+          <Select value={sort} onValueChange={(v) => onSortChange(v as PublicServiceSort)}>
+            <SelectTrigger
+              aria-label={t("find_service.sort.label")}
+              className="h-9 w-auto min-w-44 gap-2"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <ArrowUpDown className="size-4 shrink-0 text-muted-foreground" />
+                <SelectValue className="min-w-0 truncate" />
+              </div>
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="recommended">{t("find_service.sort.recommended")}</SelectItem>
+              <SelectItem value="newest">{t("find_service.sort.newest")}</SelectItem>
+              <SelectItem value="most_viewed">{t("find_service.sort.most_viewed")}</SelectItem>
+              <SelectItem value="top_rated">{t("find_service.sort.top_rated")}</SelectItem>
+            </SelectContent>
+          </Select>
         )}
       </div>
     </div>

@@ -23,8 +23,7 @@ const ServiceForm = ({ isEdit, service, closeForm }: Props) => {
     const { t } = useTranslation("admin");
     const lang = localStorage.getItem("language") || "en";
 
-    const [isMember, setIsMember] = useState<boolean>(false)
-    const { createService, updateService, createServiceSuccess, updateServiceSuccess, serviceProviders, loadingServiceProviders, isUserMember } = useAdminFunctionality();
+    const { createService, updateService, createServiceSuccess, updateServiceSuccess, serviceProviders } = useAdminFunctionality();
 
     const [formData, setFormData] = useState(service ?? {
         title: '',

@@ -1,4 +1,3 @@
-import React from 'react'
 import { Card, CardContent, CardHeader } from '../ui/card'
 import { CircleSlash } from 'lucide-react'
 import { Button } from '../ui/button'

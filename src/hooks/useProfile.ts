@@ -1,3 +1,4 @@
+import type { PublicService } from "./usePublicServices";
 
 import { useQuery, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -303,13 +304,29 @@ export const usePublisherProfile = (userId: string) => {
   const { data: getServices } = useSuspenseQuery({
     queryKey: ['publisher-services', userId],
     queryFn: async () => {
+      // Public page: published services only (drafts / pending stay private)
       const { data: services, error } = await supabase
         .from('services')
-        .select('*')
-        .eq('user_id', userId);
+        .select(`
+          *,
+          publisher:fk_services_user_id (
+            id,
+            full_name,
+            profile_image_url
+          ),
+          media:service_media (
+            url,
+            type,
+            thumbnail_url,
+            display_order
+          )
+        `)
+        .eq('user_id', userId)
+        .eq('status', 'published')
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return services;
+      return services as unknown as PublicService[];
     }
   })
 

@@ -1,4 +1,4 @@
-import { XIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { XIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function EventCalendarPrevIcon() {
@@ -21,14 +21,3 @@ export function EventCalendarCloseIcon() {
   )
 }
 
-export function EventCalendarExpanderIcon(props: { isExpanded: boolean }) {
-  return (
-    <ChevronDownIcon
-      className={cn(
-        'size-4 m-px',
-        hoverIconClassName,
-        !props.isExpanded && '-rotate-90 in-[[dir=rtl]]:rotate-90',
-      )}
-    />
-  )
-}

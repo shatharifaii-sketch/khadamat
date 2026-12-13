@@ -1,5 +1,6 @@
+import { ArrowUpDown } from "lucide-react";
 import { categories } from "@/components/FindService/ServiceCategories";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -7,17 +8,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from '@/components/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
-import { useAdminFunctionality, useServices } from '@/hooks/useAdminFunctionality';
+import { useAdminFunctionality, useServices, type AdminSort } from "@/hooks/useAdminFunctionality";
+import { useAdminTableState } from "@/hooks/useAdminTableState";
 import ServiceForm from './ui/ServiceForm';
 import { NavLink } from 'react-router-dom';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { SelectLabel } from '@radix-ui/react-select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
-import PaginationComponent from '../PaginationComponent';
-import { truncateString } from '@/lib/utils';
+import TablePagination from '../PagePagination';
 import SearchComponent from './ui/SearchComponent';
-import { useDebounce } from '@/hooks/useDebounce';
 
 
 export interface UserProfile {
@@ -26,33 +25,15 @@ export interface UserProfile {
   is_service_provider: boolean;
 }
 
-interface ServiceManagementProps {
-  count?: number
-}
 
-type SortOption = "name-desc" | "name-asc" | "date-asc" | "date-desc";
 
-export const ServiceManagement = ({ count }: ServiceManagementProps) => {
+export const ServiceManagement = () => {
   const { t } = useTranslation("admin");
   const lang = localStorage.getItem("language") || "en";
+  const table = useAdminTableState();
+  const { servicesList: services, totalCount } = useServices(table.query);
+  useEffect(() => table.clampPage(totalCount), [totalCount]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [page, setPage] = useState(1);
-  const [cursorHistory, setCursorHistory] = useState<number[]>([0]);
-  const cursor = cursorHistory[page - 1];
-  const [sortOption, setSortOption] = useState<SortOption>('date-asc');
-
-  const [search, setSearch] = useState<string>("");
-    const debouncedSearch = useDebounce(search, 400);
-  
-    const filterKey = `${sortOption}|${debouncedSearch}`;
-    const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-    if (prevFilterKey !== filterKey) {
-      setPrevFilterKey(filterKey);
-      setPage(1);
-      setCursorHistory([null]);
-    }
-
-  const { servicesList: services, hasNextPage, nextCursor, servicesCount } = useServices({ servicesCursor: cursor, sort: sortOption, search: debouncedSearch });
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingService, setEditingService] = useState(null);
@@ -93,29 +74,28 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
             </DialogContent>
           </Dialog>
         </div>
-        <div className='grid grid-cols-2 gap-4'>
-          <SearchComponent page='services' search={search} setSearch={setSearch} />
-          <Select value={sortOption} onValueChange={(value) => setSortOption(value as SortOption)}>
-          <SelectTrigger disabled={true}>
-            <SelectValue placeholder={t("table.service_management.sort_placeholder")} />
-            <span>under fixing</span>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel className='text-start px-3 text-muted-foreground'>
-                {t("table.service_management.sort.label")}
-              </SelectLabel>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <SearchComponent page='services' search={table.search} setSearch={table.setSearch} />
+          <Select value={table.sort} onValueChange={(value) => table.setSort(value as AdminSort)}>
+            <SelectTrigger aria-label={t("table.service_management.sort.label")}>
+              <div className="flex min-w-0 items-center gap-2">
+                <ArrowUpDown className="size-4 shrink-0 text-muted-foreground" />
+                <SelectValue className="min-w-0 truncate" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
               <SelectItem value="date-desc">{t("table.service_management.sort.newest")}</SelectItem>
               <SelectItem value="date-asc">{t("table.service_management.sort.oldest")}</SelectItem>
-              <SelectItem value="name-desc">{t("table.service_management.sort.name_desc")}</SelectItem> <SelectItem value="name-asc">{t("table.service_management.sort.name_asc")}</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+              <SelectItem value="name-asc">{t("table.service_management.sort.name_asc")}</SelectItem>
+              <SelectItem value="name-desc">{t("table.service_management.sort.name_desc")}</SelectItem>
+              <SelectItem value="views-desc">{t("table.service_management.sort.most_viewed")}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         
       </CardHeader>
       <CardContent>
-        <Table className="min-w-[640px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
+        <Table aria-busy={table.isStale} className="min-w-[640px] transition-opacity aria-busy:opacity-60 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
               <TableHead>{t("table.service_management.table.title")}</TableHead>
@@ -197,14 +177,10 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
           </TableBody>
         </Table>
 
-        <PaginationComponent
-          cursor={nextCursor}
-          page={page}
-          setPage={setPage}
-          setCursorHistory={setCursorHistory}
-          hasNextPage={hasNextPage}
-          count={servicesCount}
-          cursorHistory={cursorHistory}
+        <TablePagination
+          page={table.page}
+          totalCount={totalCount}
+          onPageChange={table.setPage}
         />
       </CardContent>
     </Card>

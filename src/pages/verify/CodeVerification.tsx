@@ -7,7 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { RefreshCwIcon } from "lucide-react";
@@ -136,7 +135,6 @@ function ResendVerificationEmail({
 
 const CodeVerification = () => {
   const { t } = useTranslation("auth");
-  const lang = localStorage.getItem("language") || "en";
 
   const location = useLocation();
   const navigate = useNavigate();

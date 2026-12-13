@@ -32,14 +32,6 @@ export function generateRandomPrefix(length: number = 20) {
   ).join("");
 }
 
-export function handleFileName(fileName: string) {
-  const randomPrefix = generateRandomPrefix();
-  const newFileName = `${randomPrefix}${fileName}`;
-  const filePath = `uploads/${newFileName}`;
-
-  return { newFileName, filePath };
-}
-
 export const platforms = [
   {
     value: "instagram",

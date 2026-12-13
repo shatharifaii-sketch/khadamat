@@ -1,13 +1,14 @@
 import {
+  keepPreviousData,
   useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { PAGE_SIZE, Service } from "./useAdminFunctionality";
+import { Service } from "./useAdminFunctionality";
 import { ServiceLink } from "@/components/PostService/ServiceLinks";
-import { Reservation, ReservationList } from "@/contexts/ReservationsContext";
+import { ReservationList } from "@/contexts/ReservationsContext";
 import { getReservationAvailability } from "@/lib/utils";
 import { Json } from "@/integrations/supabase/types";
 import { toSearchTerm } from "@/utils/utils";
@@ -48,13 +49,19 @@ export interface ServiceCoverMedia {
   display_order: number | null;
 }
 
+export const PUBLIC_PAGE_SIZE = 12;
+
+export type PublicServiceSort = "recommended" | "newest" | "most_viewed" | "top_rated";
+
 export const usePublicServices = ({
-  servicesCursor,
+  page = 1,
+  sort = "recommended",
   search,
   category,
-  location
+  location,
 }: {
-  servicesCursor?: number | null;
+  page?: number;
+  sort?: PublicServiceSort;
   search?: string;
   category?: string;
   location?: string;
@@ -87,9 +94,10 @@ export const usePublicServices = ({
   }, [queryClient]);
 
   return useQuery({
-    queryKey: ["public-services", servicesCursor, term, category, location],
+    queryKey: ["public-services", page, sort, term, category, location],
     queryFn: async () => {
-      let listQuery = supabase
+      // One request returns the page and the total (same filters for both)
+      let query = supabase
         .from("services")
         .select(
           `
@@ -106,72 +114,51 @@ export const usePublicServices = ({
               display_order
             )
           `,
+          { count: "exact" },
         )
-        .eq("status", "published")
-        .order("service_index", { ascending: true })
-        .limit(PAGE_SIZE + 1);
-      
-      let countQuery = supabase
-        .from("services")
-        .select("id", { count: "exact", head: true })
         .eq("status", "published");
 
-      // Same filters on the list and the count, so pagination and the
-      // "N results" label match what the user filtered for.
       if (term) {
-        listQuery = listQuery.ilike("title", `%${term}%`);
-        countQuery = countQuery.ilike("title", `%${term}%`);
+        query = query.or(`title.ilike.*${term}*,description.ilike.*${term}*`);
       }
       if (category && category !== "all") {
-        listQuery = listQuery.ilike("category", `%${category}%`);
-        countQuery = countQuery.ilike("category", `%${category}%`);
+        query = query.eq("category", category);
       }
       if (location && location !== "all") {
-        listQuery = listQuery.ilike("location", `%${location}%`);
-        countQuery = countQuery.ilike("location", `%${location}%`);
+        query = query.ilike("location", `%${location}%`);
       }
 
-      const { count, error: countError } = await countQuery;
-
-      if (countError) {
-        console.error("Error fetching public services count:", countError);
-        return {
-          services: [],
-          hasNextPage: false,
-          nextCursor: null,
-          count: 0,
-        };
+      switch (sort) {
+        case "newest":
+          query = query.order("created_at", { ascending: false });
+          break;
+        case "most_viewed":
+          query = query.order("views", { ascending: false });
+          break;
+        case "top_rated":
+          query = query
+            .order("average_rating", { ascending: false, nullsFirst: false })
+            .order("review_count", { ascending: false });
+          break;
+        default:
+          query = query.order("service_index", { ascending: true });
       }
+      // Tie-breaker so equal values never swap between pages
+      query = query.order("id", { ascending: true });
 
-      if (servicesCursor) {
-        listQuery = listQuery.gt("service_index", servicesCursor);
-      }
+      const from = (Math.max(1, page) - 1) * PUBLIC_PAGE_SIZE;
+      const { data, error, count } = await query.range(from, from + PUBLIC_PAGE_SIZE - 1);
 
-      const { data: services, error } = await listQuery;
-
-      if (error) {
-        console.error("Error fetching public services:", error);
-        return {
-          services: [],
-          hasNextPage: false,
-          nextCursor: null,
-          count: 0,
-        };
-      }
-
-      const hasNextPage = services.length > PAGE_SIZE;
-
-      const nextCursor = hasNextPage
-        ? services[PAGE_SIZE - 1].service_index
-        : null;
+      // Let the page show its error state instead of a misleading "no results"
+      if (error) throw error;
 
       return {
-        services: services.slice(0, PAGE_SIZE) as PublicService[],
-        hasNextPage,
-        nextCursor,
+        services: (data ?? []) as PublicService[],
         count: count ?? 0,
       };
     },
+    // Keep the current results on screen while the next page / filter loads
+    placeholderData: keepPreviousData,
     retry: 1,
     staleTime: 30000, // 30 seconds
   });
@@ -288,7 +275,6 @@ export const useServiceToEditData = (id: string) => {
         .maybeSingle();
 
       if (serviceError) {
-        console.log("Error fetching service data:", serviceError);
         throw serviceError;
       }
 
@@ -298,7 +284,6 @@ export const useServiceToEditData = (id: string) => {
         .eq("service_id", id);
 
       if (imagesError) {
-        console.log("Error fetching service images:", imagesError);
         throw imagesError;
       }
 

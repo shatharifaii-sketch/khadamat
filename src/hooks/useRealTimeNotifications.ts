@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Bell, MessageCircle, User, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export type NotificationType = 'message' | 'service_inquiry' | 'service_approved' | 'payment_success' | 'profile_update';
@@ -173,18 +172,7 @@ export const useRealTimeNotifications = () => {
   }, [user, queryClient, t]);
 
   const showCustomNotification = (data: NotificationData) => {
-    const getIcon = (type: NotificationType) => {
-      switch (type) {
-        case 'message': return MessageCircle;
-        case 'service_inquiry': return Bell;
-        case 'service_approved': return Star;
-        case 'payment_success': return Star;
-        case 'profile_update': return User;
-        default: return Bell;
-      }
-    };
 
-    const IconComponent = getIcon(data.type);
 
     toast(data.title, {
       description: data.message,

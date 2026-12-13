@@ -5,7 +5,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { FormDescription } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -36,7 +35,6 @@ interface Props {
 
 const ChatDealCreateForm = ({ onSuccess }: Props) => {
   const { t } = useTranslation("chat");
-  const lang = localStorage.getItem("language") || "en"; 
 
   const { user } = useAuth();
   const {
@@ -94,9 +92,7 @@ const ChatDealCreateForm = ({ onSuccess }: Props) => {
       </DialogHeader>
 
       <form
-        onSubmit={form.handleSubmit(onSubmit, (errors) => {
-          console.log("FORM VALIDATION ERRORS:", errors);
-        })}
+        onSubmit={form.handleSubmit(onSubmit)}
         className="flex flex-col gap-3"
       >
         <div className="flex gap-2 items-end">

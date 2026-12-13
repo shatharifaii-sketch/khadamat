@@ -42,13 +42,11 @@ export const usePendingService = () => {
   }, []);
 
   const savePendingService = (serviceData: PendingServiceData) => {
-    console.log('Saving pending service data:', serviceData);
     localStorage.setItem(PENDING_SERVICE_KEY, JSON.stringify(serviceData));
     setPendingService(serviceData);
   };
 
   const clearPendingService = () => {
-    console.log('Clearing pending service data');
     localStorage.removeItem(PENDING_SERVICE_KEY);
     setPendingService(null);
   };

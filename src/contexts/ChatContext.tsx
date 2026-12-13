@@ -415,22 +415,8 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         },
   ) => {
     setMessages((prev) => {
-      console.log(
-        "Replacing temp message:",
-        tempId,
-        "with real message:",
-        realMessage.id,
-      );
-      console.log(
-        "Messages before replace:",
-        prev.map((m) => ({ id: m.id, pending: m.pending })),
-      );
       const updated = prev.map((msg) =>
         msg.id === tempId ? realMessage : msg,
-      );
-      console.log(
-        "Messages after replace:",
-        updated.map((m) => ({ id: m.id, pending: m.pending })),
       );
       return updated;
     });
@@ -502,7 +488,6 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         const fileExt = file.name.split(".").pop();
         const fileName = `${user.id}/${activeConversation.id}/${Date.now()}.${fileExt}`;
 
-        console.log("Uploading image...", typeof file);
         const { error: uploadError } = await supabase.storage
           .from("messages-images")
           .upload(fileName, file);

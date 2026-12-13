@@ -1,7 +1,7 @@
 import ChatLoading from '@/components/Chat/ChatLoading';
 import ChatViewWrapper from '@/components/Chat/ChatViewWrapper';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import React, { Suspense } from 'react'
+import { Suspense } from 'react'
 import { useParams } from 'react-router-dom';
 
 interface ChatPageParams {

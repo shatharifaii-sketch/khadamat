@@ -55,7 +55,6 @@ export const useServiceFormState = (serviceToEdit?: Service | null) => {
       });
 
     } else if (pendingService && !isEditMode) {
-      console.log('Loading pending service data into form');
       setFormData(pendingService);
     }
   }, [serviceToEdit, pendingService, isEditMode]);

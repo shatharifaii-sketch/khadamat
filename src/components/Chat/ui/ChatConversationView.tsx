@@ -1,16 +1,11 @@
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Message, useChat } from '@/contexts/ChatContext'
-import { supabase } from '@/integrations/supabase/client'
 import { cn } from '@/lib/utils';
-import { ArrowDown, ChevronDown, Circle, CircleCheck, CircleCheckBig, Loader, Reply } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react'
+import { ChevronDown, Circle, CircleCheckBig } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-/**TODO: Add reply to message */
-interface Props {
-  setReplyToMessage: React.Dispatch<React.SetStateAction<Message | null>>
-}
 
 const ChatConversationView = () => {
   const { t, i18n } = useTranslation('chat');

@@ -1,33 +1,24 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEmail } from "@/hooks/useEmail";
-import { useProfile } from "@/hooks/useProfile";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { toast } from "sonner";
 
-type FormError = {
-  message: string,
-  field: string
-}
 
 const ForgotPassword = () => {
   const { t } = useTranslation("auth");
-  const lang = localStorage.getItem("language") || "en";
 
   const [email, setEmail] = useState('');
-  const [errors, setErrors] = useState<{ message: string, field: string }[]>([]);
 
   const { sendPasswordUpdateEmail } = useEmail();
 
 
   const handleResetPassword = async () => {
     // Perform password reset logic here
-    console.log('Password reset email sent to:', email);
 
     try {
       await sendPasswordUpdateEmail.mutateAsync({ email });

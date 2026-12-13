@@ -1,13 +1,13 @@
 import { GeneratedAvatar } from '@/components/GeneratedAvatar';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from "sonner";
 import { PublicReview, useServiceReviews } from '@/hooks/UseServiceReviews'
 import { DialogDescription } from '@radix-ui/react-dialog';
 import { Edit, Loader2, StarIcon, Trash } from 'lucide-react';
@@ -25,7 +25,6 @@ const ReviewDialog = ({
 }: Props) => {
     const { t } = useTranslation("services");
     const lang = localStorage.getItem("language") || "en";
-    const { toast } = useToast();
     const { user } = useAuth();
     const [editing, setEditing] = useState<boolean>(false);
     const { updateReview, deleteReview, updateReviewLoading, deleteReviewLoading } = useServiceReviews(review.service.id);
@@ -56,10 +55,7 @@ const ReviewDialog = ({
             onSuccess: (newReview) => {
                 setLocalReview(newReview);
                 setEditing(false);
-                toast({
-                    title: t("service.reviews.dialog.update_toast_title"),
-                    description: t("service.reviews.dialog.update_toast_message"),
-                });
+                toast.success(t("service.reviews.dialog.update_toast_title"), { description: t("service.reviews.dialog.update_toast_message") });
             },
         });
         setEditing(false);
@@ -70,10 +66,7 @@ const ReviewDialog = ({
         deleteReview.mutate(review.id, {
             onSuccess: () => {
                 closeDialog();
-                toast({
-                    title: t("service.reviews.dialog.delete_toast_title"),
-                    description: t("service.reviews.dialog.delete_toast_message"),
-                });
+                toast.success(t("service.reviews.dialog.delete_toast_title"), { description: t("service.reviews.dialog.delete_toast_message") });
             },
         });
     }

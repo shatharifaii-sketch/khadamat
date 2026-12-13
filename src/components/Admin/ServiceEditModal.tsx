@@ -35,18 +35,6 @@ interface ServiceEditModalProps {
   onServiceUpdated: () => void;
 }
 
-const SERVICE_CATEGORIES = [
-  'تكنولوجيا المعلومات',
-  'التصميم والإبداع',
-  'التسويق',
-  'الترجمة',
-  'الكتابة والتحرير',
-  'الاستشارات',
-  'التدريب والتعليم',
-  'المحاسبة والمالية',
-  'الخدمات القانونية',
-  'أخرى'
-];
 
 const SERVICE_STATUSES = [
   { value: 'draft', label: 'مسودة', color: 'bg-gray-100 text-gray-800' },

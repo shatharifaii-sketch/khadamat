@@ -3,17 +3,13 @@ import { GeneratedAvatar } from "@/components/GeneratedAvatar";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import {
   Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { TopProviderType } from "@/hooks/useProfile";
-import { truncateString, validateWhatsappPhone } from "@/lib/utils";
-import React, { useState } from "react";
+import { validateWhatsappPhone } from "@/lib/utils";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 interface Props {
   provider: TopProviderType;

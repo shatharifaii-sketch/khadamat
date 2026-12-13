@@ -2,7 +2,6 @@ import { useProviderProfiles } from "@/hooks/useProfile";
 import { useTranslation } from "react-i18next";
 import TopProviderCardComponent from "./TopProviderCardComponent";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export const ProvidersLoadingSkeleton = (_props: { lang?: string; isMobile?: boolean }) => (

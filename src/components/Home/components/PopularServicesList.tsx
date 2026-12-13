@@ -1,18 +1,13 @@
 import EnhancedServiceCard from "@/components/FindService/EnhancedServiceCard";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useServices } from "@/hooks/useServices";
-import { cn } from "@/lib/utils";
-import React from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Sparkles } from "lucide-react";
 
 const PopularServicesList = () => {
   const { t } = useTranslation("home");
-  const lang = localStorage.getItem("language") || "en";
-  const isMobile = useIsMobile();
 
-  const { popularServices, isPopularServicesLoading, isPopularServicesError } =
+  const { popularServices } =
     useServices();
   return (
     <div>

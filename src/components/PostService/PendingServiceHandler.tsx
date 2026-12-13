@@ -43,9 +43,6 @@ const PendingServiceHandler = () => {
       const canPost = canPostService;
 
       if (canPost) {
-        console.log(
-          "User can post service, creating pending service... 22222222",
-        );
         setProcessingStatus("creating");
 
         await createService.mutateAsync({
@@ -79,7 +76,6 @@ const PendingServiceHandler = () => {
         }, 2000);
       } else {
         // Still no subscription, show status
-        console.log("Subscription not yet active, waiting...");
         setProcessingStatus("idle");
 
         if (retryCount >= 3) {

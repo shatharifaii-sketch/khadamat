@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useState, ReactNode } from 'react';
 
 type Language = 'ar' | 'en';
 
@@ -52,13 +52,6 @@ const translations = {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const useLanguage = () => {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
-  }
-  return context;
-};
 
 interface LanguageProviderProps {
   children: ReactNode;

@@ -1,4 +1,4 @@
-import { QueryClient, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type {
   SearchAnalytic,
@@ -11,7 +11,7 @@ import { useEffect } from 'react';
 import { useIsAdmin } from './useAdminFunctionality';
 
 export const useAdminAnalytics = () => {
-  const { isAdmin, isLoading: adminLoading } = useIsAdmin();
+  const { isAdmin } = useIsAdmin();
   const location = useLocation();
 
   const queryClient = useQueryClient();

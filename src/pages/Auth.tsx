@@ -17,7 +17,6 @@ import {
   ChevronDownIcon,
   Eye,
   EyeOff,
-  Loader,
   Mail,
   Phone,
 } from "lucide-react";
@@ -38,7 +37,6 @@ import PhoneVerification from "@/components/PhoneVerification";
 import { SelectLabel } from "@radix-ui/react-select";
 import { countries } from "@/types/constants";
 import { FieldErrors, isPasswordError } from "@/types/auth";
-import type { PasswordError } from "@/types/auth";
 import {
   Collapsible,
   CollapsibleContent,
@@ -79,7 +77,6 @@ function validateForm(v: {
 
 const Auth = () => {
   const { t } = useTranslation("auth");
-  const lang = localStorage.getItem("language") || "en";
   const [isLogin, setIsLogin] = useState(true);
 
   const [email, setEmail] = useState("");
@@ -201,7 +198,6 @@ const Auth = () => {
           );
 
       if (result.error) {
-        console.log(JSON.stringify(result.error));
         if (
           result.error instanceof Error &&
           result.error.message === "Invalid login credentials"

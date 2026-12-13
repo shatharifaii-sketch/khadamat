@@ -4,12 +4,10 @@ import SubscriptionsModal from './SubscriptionsModal';
 import { Drawer, DrawerContent } from '../ui/drawer';
 import ErrorBoundary from '../ErrorBoundary';
 import { useServiceForm } from '@/hooks/useServiceForm';
-import PaymentModal from './PaymentModal';
 import { DialogTitle } from '@radix-ui/react-dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 interface ServiceFormSubmitProps {
   isCreating: boolean;
@@ -18,7 +16,7 @@ interface ServiceFormSubmitProps {
   savePendingService?: () => void;
 }
 
-const ServiceFormSubmit = ({ isCreating, canPostService: editMode, isEditMode = false, savePendingService }: ServiceFormSubmitProps) => {
+const ServiceFormSubmit = ({ isCreating, isEditMode = false }: ServiceFormSubmitProps) => {
   const { t } = useTranslation("services");
   const navigate = useNavigate();
   const { user } = useAuth();

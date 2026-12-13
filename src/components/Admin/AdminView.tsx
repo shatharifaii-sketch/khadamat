@@ -65,22 +65,10 @@ const AdminView = ({
   yearlyStats,
 }: Props) => {
   const { t } = useTranslation("admin");
-  const lang = localStorage.getItem("language") || "en";
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
-  //     const {
-  //     analyticsData,
-  //     analyticsLoading,
-  //     topPaths,
-  //     visitsPerDay,
-  //     dailyStats: analyticsDailyStats,
-  //     monthlyStats: analyticsMonthlyStats,
-  //     yearlyStats: analyticsYearlyStats,
-  //     deviceStats
-  //   } = useWebsiteAnalytics();
 
   const {
-    analyticsData,
     refreshAnalytics,
     topPaths,
     visitsPerDay,
@@ -324,7 +312,7 @@ const AdminView = ({
                 </div>
               }
             >
-              <UserManagement count={stats.totalUsers} />
+              <UserManagement />
             </ErrorBoundary>
           </Suspense>
         </TabsContent>
@@ -345,7 +333,7 @@ const AdminView = ({
                 </div>
               }
             >
-              <ServiceManagement count={stats.publishedServices} />
+              <ServiceManagement />
             </ErrorBoundary>
           </Suspense>
         </TabsContent>
@@ -366,7 +354,7 @@ const AdminView = ({
                 </div>
               }
             >
-              <PendingServicesManagement count={stats.pendingServicesCount} />
+              <PendingServicesManagement />
             </ErrorBoundary>
           </Suspense>
         </TabsContent>
@@ -387,7 +375,7 @@ const AdminView = ({
                 </div>
               }
             >
-              <CouponsManagement count={stats.couponsCount} />
+              <CouponsManagement />
             </ErrorBoundary>
           </Suspense>
         </TabsContent>

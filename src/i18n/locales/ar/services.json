@@ -128,7 +128,14 @@
             "copy_email": "نسخ البريد الإلكتروني",
             "copy_phone": "نسخ رقم الهاتف"
         },
-        "search": "بحث"
+        "search": "بحث",
+        "sort": {
+            "label": "ترتيب حسب",
+            "recommended": "المقترحة",
+            "newest": "الأحدث",
+            "most_viewed": "الأكثر مشاهدة",
+            "top_rated": "الأعلى تقييماً"
+        }
     },
     "service": {
         "top_title": "معلومات الخدمة",
@@ -203,5 +210,12 @@
     },
     "save_service": "حفظ الخدمة",
     "save": "حفظ",
-    "saved": "محفوظ"
+    "saved": "محفوظ",
+    "pagination": {
+        "label": "التنقل بين الصفحات",
+        "showing": "{{from}}–{{to}} من {{total}}",
+        "previous": "الصفحة السابقة",
+        "next": "الصفحة التالية",
+        "page": "صفحة {{page}}"
+    }
 }
