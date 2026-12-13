@@ -1,3 +1,4 @@
+import { categories } from "@/components/FindService/ServiceCategories";
 import { useAdminFunctionality, usePendingServices } from '@/hooks/useAdminFunctionality';
 import { useState } from 'react'
 import { toast } from 'sonner';
@@ -68,7 +69,7 @@ const PendingServicesManagement = ({ count }: Props) => {
   return (
     <Card>
       <CardHeader className='flex flex-col gap-3'>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-start" dir={lang === "en" ? "ltr" : "rtl"}>{t("table.pending_services_management.title")}</CardTitle>
         </div>
         <div className='grid grid-cols-2 gap-4'>
@@ -80,7 +81,7 @@ const PendingServicesManagement = ({ count }: Props) => {
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel className='text-right px-3 text-muted-foreground'>
+              <SelectLabel className='text-start px-3 text-muted-foreground'>
                 {t("table.pending_services_management.sort.label")}
               </SelectLabel>
               <SelectItem value="date-desc">{t("table.pending_services_management.sort.newest")}</SelectItem>
@@ -94,36 +95,36 @@ const PendingServicesManagement = ({ count }: Props) => {
         
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table className="min-w-[640px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
-              <TableHead className='text-end'>{t("table.pending_services_management.table.title")}</TableHead>
-              <TableHead className='text-end'>{t("table.pending_services_management.table.category")}</TableHead>
-              <TableHead className='text-end'>{t("table.pending_services_management.table.provider")}</TableHead>
-              <TableHead className='text-end'>{t("table.pending_services_management.table.views")}</TableHead>
-              <TableHead className='text-end'>{t("table.pending_services_management.table.status")}</TableHead>
-              <TableHead className='text-end'>{t("table.pending_services_management.table.actions")}</TableHead>
+              <TableHead>{t("table.pending_services_management.table.title")}</TableHead>
+              <TableHead>{t("table.pending_services_management.table.category")}</TableHead>
+              <TableHead>{t("table.pending_services_management.table.provider")}</TableHead>
+              <TableHead>{t("table.pending_services_management.table.views")}</TableHead>
+              <TableHead>{t("table.pending_services_management.table.status")}</TableHead>
+              <TableHead className="w-px text-end">{t("table.pending_services_management.table.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {services?.length > 0 ? (services?.map((service) => (
               <TableRow key={service.id}>
-                <TableCell className="font-medium max-w-xs truncate">
+                <TableCell className="max-w-[16rem] truncate font-medium">
                   {service.title}
                 </TableCell>
-                <TableCell>{service.category}</TableCell>
-                <TableCell>{service.publisher?.full_name || 'غير محدد'}</TableCell>
+                <TableCell>{t(categories.find((cat) => cat.value === service.category)?.label ?? service.category, { ns: "services" })}</TableCell>
+                <TableCell>{service.publisher?.full_name || "-"}</TableCell>
                 <TableCell>{service.views}</TableCell>
                 <TableCell>
                   <Badge variant='outline'>
                     {service.status === 'pending-approval' ? t("table.pending_services_management.status.pending") : t("table.pending_services_management.status.approved")}
                   </Badge>
                 </TableCell>
-                <TableCell className='flex justify-end'>
-                  <div className="flex gap-2">
+                <TableCell>
+                  <div className="flex justify-end gap-2">
                     <Dialog open={serviceToAccept?.id === service.id} onOpenChange={(open) => !open && setServiceToAccept(null)}>
                       <DialogTrigger asChild>
-                        <Button size="sm" variant="outline" onClick={() => setServiceToAccept(service)}>
+                        <Button size="sm" variant="outline" onClick={() => setServiceToAccept(service)} aria-label={t("table.pending_services_management.dialogs.edit_title")}>
                           <Edit className="size-4" />
                         </Button>
                       </DialogTrigger>
@@ -141,7 +142,7 @@ const PendingServicesManagement = ({ count }: Props) => {
 
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="destructive">
+                        <Button size="sm" variant="destructive" aria-label={t("table.pending_services_management.dialogs.delete_title")}>
                           <Trash2 className="size-4" />
                         </Button>
                       </AlertDialogTrigger>

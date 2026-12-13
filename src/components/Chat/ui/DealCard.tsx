@@ -149,7 +149,7 @@ const DealCard = ({
               <Badge variant="destructive">{t("deals.deal.rejected")}</Badge>
             )}
           </CardTitle>
-          <p className="text-sm text-muted-foreground pl-1">{offerer}</p>
+          <p className="text-sm text-muted-foreground ps-1">{offerer}</p>
 
           {deal.service && (
             <p className="text-xs flex items-center">
@@ -166,7 +166,7 @@ const DealCard = ({
 
         <AlertDialog open={deleting} onOpenChange={setDeleting}>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" className="w-fit p-1 h-fit">
+            <Button variant="ghost" className="w-fit p-1 h-fit" aria-label={t("deals.deal.delete.title")}>
               <X />
             </Button>
           </AlertDialogTrigger>
@@ -203,6 +203,8 @@ const DealCard = ({
           )}
           onClick={handleAccept}
           disabled={isAcceptingDeal}
+          aria-label={t("deals.deal.accept")}
+          aria-pressed={!!userAccepted}
         >
           <ThumbsUp
             className={cn("text-primary-ink", userAccepted ? "fill-primary" : "")}
@@ -217,6 +219,8 @@ const DealCard = ({
           )}
           onClick={handleReject}
           disabled={isRejectingDeal}
+          aria-label={t("deals.deal.reject")}
+          aria-pressed={!!userRejected}
         >
           <ThumbsDown
             className={cn(

@@ -33,7 +33,7 @@ const ServiceImageComponent = ({ image, removeImage, className, imageUrl, deleti
             <button
                 type="button"
                 onClick={() => imageUrl ? removeImage(image.id, imageUrl) : removeImage(image.id)}
-                className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10"
+                className="absolute -top-2 -end-2 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10"
             >
                 <X size={16} />
             </button>

@@ -3,7 +3,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useProfile } from "@/hooks/useProfile";
-import { Home } from "lucide-react"
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom"
@@ -82,15 +81,15 @@ const ResetPassword = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 arabic">
+    <div className="auth-backdrop flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center space-x-2 space-x-reverse mb-6">
-            <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-              <Home size={24} />
-            </div>
-            <img src="/application_logo_cut.png" className='h-10' alt="cut logo" />
+          <Link
+            to="/"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
           </Link>
         </div>
 

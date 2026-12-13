@@ -240,7 +240,8 @@ const ContactOptions = ({
                   variant="ghost"
                   size="icon"
                   onClick={handleCopyEmail}
-                  title="نسخ البريد الإلكتروني"
+                  title={t("find_service.card.copy_email")}
+                  aria-label={t("find_service.card.copy_email")}
                 >
                   <Copy size={16} />
                 </Button>
@@ -261,7 +262,8 @@ const ContactOptions = ({
                   variant="ghost"
                   size="icon"
                   onClick={handleCopyPhone}
-                  title="نسخ رقم الهاتف"
+                  title={t("find_service.card.copy_phone")}
+                  aria-label={t("find_service.card.copy_phone")}
                 >
                   <Copy size={16} />
                 </Button>

@@ -47,7 +47,7 @@ const PersonalDataCard = ({
                         </div>
                     </div>
                     <div className='flex items-center justify-start gap-5'>
-                            <CardTitle className='text-sm text-muted-foreground/70'>{t("joined_at")}:</CardTitle>
+                            <CardTitle className='text-sm text-muted-foreground'>{t("joined_at")}:</CardTitle>
                             <CardDescription className='text-primary-ink text-md'>
                                 {joinedAt.split('T')[0]}
                             </CardDescription>

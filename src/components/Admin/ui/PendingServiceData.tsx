@@ -32,7 +32,7 @@ const PendingServiceData = ({ service, setServiceToAccept }: Props) => {
 
   return (
     <div className="relative" dir={lang === "ar" ? "rtl" : "ltr"}>
-      <div className="flex flex-col gap-6 overflow-y-auto max-h-[60vh] pr-2 text-start">
+      <div className="flex flex-col gap-6 overflow-y-auto max-h-[60vh] pe-2 text-start">
         <h1 className="flex flex-col">
           {t("table.pending_services_management.data.title_name")}
           <span className="px-4 text-2xl">{service.title}</span>

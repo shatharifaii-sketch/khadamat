@@ -87,10 +87,10 @@ const SubscriptionHistoryTable = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="text-right">التاريخ</TableHead>
-                <TableHead className="text-right">المبلغ</TableHead>
-                <TableHead className="text-right">نوع الاشتراك</TableHead>
-                <TableHead className="text-right">الحالة</TableHead>
+                <TableHead className="text-start">التاريخ</TableHead>
+                <TableHead className="text-start">المبلغ</TableHead>
+                <TableHead className="text-start">نوع الاشتراك</TableHead>
+                <TableHead className="text-start">الحالة</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

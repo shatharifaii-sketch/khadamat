@@ -260,14 +260,14 @@ export const ServiceEditModal = ({ service, isOpen, onClose, onServiceUpdated }:
 
           <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
-              <X className="h-4 w-4 mr-2" />
+              <X className="h-4 w-4" />
               إلغاء
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Save className="h-4 w-4 mr-2" />
+                <Save className="h-4 w-4" />
               )}
               حفظ التغييرات
             </Button>

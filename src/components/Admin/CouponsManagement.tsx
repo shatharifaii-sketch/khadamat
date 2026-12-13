@@ -74,7 +74,7 @@ const CouponsManagement = ({
     return (
         <Card>
             <CardHeader className='flex flex-col gap-3'>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <CardTitle className="text-start" dir={lang === "en" ? "ltr" : "rtl"}>{t("table.coupons_management.title")}</CardTitle>
                     <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
                         <DialogTrigger asChild>
@@ -100,7 +100,7 @@ const CouponsManagement = ({
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectLabel className='text-right px-3 text-muted-foreground'>{t("table.coupons_management.sort.label")}</SelectLabel>
+                            <SelectLabel className='text-start px-3 text-muted-foreground'>{t("table.coupons_management.sort.label")}</SelectLabel>
                             <SelectItem value="date-desc">{t("table.coupons_management.sort.newest")}</SelectItem>
                             <SelectItem value="date-asc">{t("table.coupons_management.sort.oldest")}</SelectItem>
                             <SelectItem value="code-name">{t("table.coupons_management.sort.code")}</SelectItem> 
@@ -111,34 +111,41 @@ const CouponsManagement = ({
                 
             </CardHeader>
             <CardContent>
-                <Table>
+                <Table className="min-w-[640px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
                     <TableHeader>
                         <TableRow>
-                            <TableHead className='text-end'>{t("table.coupons_management.table.code")}</TableHead>
-                            <TableHead className='text-end'>{t("table.coupons_management.table.type")}</TableHead>
-                            <TableHead className='text-end'>{t("table.coupons_management.table.fixed_value")}</TableHead>
-                            <TableHead className='text-end'>{t("table.coupons_management.table.percentage")}</TableHead>
-                            <TableHead className='text-end'>{t("table.coupons_management.table.usage_limit")}</TableHead>
-                            <TableHead className='text-end'>{t("table.coupons_management.table.status")}</TableHead>
-                            {/* <TableHead className='text-end'>الوصف</TableHead> */}
-                            <TableHead className='text-end'>{t("table.coupons_management.table.used_count")}</TableHead>
-                            <TableHead className='text-end'>{t("table.coupons_management.table.actions")}</TableHead>
+                            <TableHead>{t("table.coupons_management.table.code")}</TableHead>
+                            <TableHead>{t("table.coupons_management.table.type")}</TableHead>
+                            <TableHead>{t("table.coupons_management.table.fixed_value")}</TableHead>
+                            <TableHead>{t("table.coupons_management.table.percentage")}</TableHead>
+                            <TableHead>{t("table.coupons_management.table.usage_limit")}</TableHead>
+                            <TableHead>{t("table.coupons_management.table.status")}</TableHead>
+                            {/* <TableHead>الوصف</TableHead> */}
+                            <TableHead>{t("table.coupons_management.table.used_count")}</TableHead>
+                            <TableHead className="w-px text-end">{t("table.coupons_management.table.actions")}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
+                        {!coupons?.length && (
+                            <TableRow>
+                                <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
+                                    {t("table.empty")}
+                                </TableCell>
+                            </TableRow>
+                        )}
                         {coupons?.map((coupon) => (
                             <TableRow key={coupon.id}>
-                                <TableCell className="font-medium max-w-xs truncate">
+                                <TableCell className="max-w-[16rem] truncate font-mono font-medium" dir="ltr">
                                     {coupon.code}
                                 </TableCell>
-                                <TableCell>{coupon.type}</TableCell>
+                                <TableCell>{t(`table.coupons_management.types.${coupon.type}`, { defaultValue: coupon.type })}</TableCell>
                                 <TableCell>{coupon.discount_amount || t("table.coupons_management.empty.value")}</TableCell>
                                 <TableCell>{coupon.discount_percentage || t("table.coupons_management.empty.value")}</TableCell>
                                 <TableCell>
                                     {coupon.usage_limit || t("table.coupons_management.empty.value")}
                                 </TableCell>
                                 <TableCell>
-                                    {coupon.active ? <Badge className='bg-green-100 text-green-800'>{t("table.coupons_management.status.active")}</Badge> : <Badge className='bg-red-100 text-red-800'>{t("table.coupons_management.status.inactive")}</Badge>}
+                                    {coupon.active ? <Badge variant='success'>{t("table.coupons_management.status.active")}</Badge> : <Badge variant='outline' className='text-muted-foreground'>{t("table.coupons_management.status.inactive")}</Badge>}
                                 </TableCell>
                                 {/* <TableCell>
                                     {coupon.description || 'لا يوجد'}
@@ -146,11 +153,11 @@ const CouponsManagement = ({
                                 <TableCell>
                                     {coupon.used_count || 0}
                                 </TableCell>
-                                <TableCell className='flex justify-center'>
-                                    <div className="flex gap-2">
+                                <TableCell>
+                                    <div className="flex justify-end gap-2">
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
-                                                <Button size="sm" variant="destructive">
+                                                <Button size="sm" variant="destructive" aria-label={t("table.coupons_management.dialogs.delete_title")}>
                                                     <Trash2 className="size-4" />
                                                 </Button>
                                             </AlertDialogTrigger>

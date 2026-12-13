@@ -165,7 +165,7 @@ const ReservationCard = ({ reservation }: Props) => {
             onClick={handleRequestCancel}
           >
             {requestingCancel && (
-              <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+              <LoaderCircle className="h-4 w-4 animate-spin" />
             )}
             {t(
               reservation?.status == "pending"

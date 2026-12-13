@@ -14,6 +14,8 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useProfile } from "@/hooks/useProfile";
+import HomeSearch from "@/components/Home/HomeSearch";
 import { cn } from "@/lib/utils";
 import { Star } from "lucide-react";
 import React, { Suspense, useState } from "react";
@@ -26,48 +28,47 @@ const AuthHome = () => {
 
   const { user } = useAuth();
   const { hasSubscription } = useSubscription();
+  const { profile } = useProfile();
 
   const [openSubscribeModal, setOpenSubscribeModal] = useState(false);
 
   return (
     <>
-      <div dir={lang === "ar" ? "rtl" : "ltr"}>
-        {!hasSubscription && (
-          <div className="px-3 py-1 bg-primary">
-            <div className="flex justify-between items-center text-sm w-full lg:w-1/2 lg:mx-auto">
-              <div className="flex gap-2 justify-start items-center text-muted">
-                <p className={cn("text-nowrap", isMobile && "text-xs")}>
-                  {t("auth.welcome_message")}
-                </p>
-                <p className={cn("text-nowrap", isMobile && "hidden")}>
-                  {t("auth.description")}
-                </p>
-              </div>
-
-              <Button
-                variant="outline"
-                className={cn("text-primary-ink text-xs")}
-                size="sm"
-                onClick={() => setOpenSubscribeModal(true)}
-              >
-                <Star className="size-4 priamry" />
-                {t("auth.become_member")}
-              </Button>
-            </div>
+      {!hasSubscription && (
+        <div className="border-b border-primary/15 bg-brand-soft text-brand-soft-foreground">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+            <p className="min-w-0 truncate text-sm">
+              <span className="font-semibold">{t("auth.welcome_message")}</span>{" "}
+              <span className="hidden md:inline">{t("auth.description")}</span>
+            </p>
+            <Button
+              size="sm"
+              className="shrink-0"
+              onClick={() => setOpenSubscribeModal(true)}
+            >
+              <Star className="size-4" />
+              {t("auth.become_member")}
+            </Button>
           </div>
-        )}
-      </div>
-      <section className="" dir={lang === "ar" ? "rtl" : "ltr"}>
-        <PopularServicesWrapper />
+        </div>
+      )}
+
+      {/* Greeting + search */}
+      <section className="hero-backdrop">
+        <div className="mx-auto max-w-7xl px-4 pb-6 pt-8 sm:px-6 md:pt-12 lg:px-8">
+          <h1 className="text-2xl font-bold md:text-3xl">
+            {profile?.full_name
+              ? t("auth.greeting", { name: profile.full_name.split(" ")[0] })
+              : t("auth.welcome_message")}
+          </h1>
+          <p className="mt-1 text-muted-foreground">{t("auth.what_looking")}</p>
+          <HomeSearch className="mt-5 max-w-2xl" />
+        </div>
       </section>
 
-      <section>
-        <TopCategoriesWrapper />
-      </section>
-
-      <section>
-        <ProvidersWrapper />
-      </section>
+      <PopularServicesWrapper />
+      <TopCategoriesWrapper />
+      <ProvidersWrapper />
 
       <Drawer
         direction={lang === "ar" ? "right" : "left"}

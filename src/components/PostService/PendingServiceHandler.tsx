@@ -143,7 +143,7 @@ const PendingServiceHandler = () => {
   if (!pendingService || !user) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-sm">
+    <div className="fixed bottom-4 end-4 z-50 max-w-sm">
       <Card className="border-primary/20 bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/80">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center gap-3">
@@ -195,12 +195,12 @@ const PendingServiceHandler = () => {
             >
               {isProcessing ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   جاري المحاولة...
                 </>
               ) : (
                 <>
-                  <RefreshCw className="mr-2 h-4 w-4" />
+                  <RefreshCw className="h-4 w-4" />
                   إعادة المحاولة
                 </>
               )}

@@ -34,6 +34,7 @@ import arResponses from "./locales/ar/responses.json";
 import arReservations from "./locales/ar/reservations.json";
 
 const savedLanguage = localStorage.getItem("language") || "ar";
+localStorage.setItem("language", savedLanguage);
 
 i18n
     .use(initReactI18next)

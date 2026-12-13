@@ -110,7 +110,7 @@ const SubscriptionCard = ({
               subscription.badge_class_name,
             )}
           >
-            <Star className="mr-1.5 h-4 w-4 fill-current" />
+            <Star className="h-4 w-4 fill-current" />
             {t(subscription.free_trial_period_text)}
           </Badge>
         </div>
@@ -196,7 +196,7 @@ const SubscriptionCard = ({
             selectedSubscription.badge_class_name,
           )}
         >
-          <Star className="mr-1 h-4 w-4 fill-current" />
+          <Star className="h-4 w-4 fill-current" />
           {t(selectedSubscription.free_trial_period_text)}
         </Badge>
       </div>
@@ -208,14 +208,14 @@ const SubscriptionCard = ({
           {yearly ? t("yearly") : t("monthly")}
         </span>
 
-        <div className="text-right">
+        <div className="text-start">
           <span className="text-3xl font-bold">
             {yearly
               ? selectedSubscription.price_yearly_value
               : selectedSubscription.price_monthly_value}
           </span>
 
-          <span className="ml-1 text-sm text-muted-foreground">
+          <span className="ms-1 text-sm text-muted-foreground">
             {yearly
               ? t("yearly_ils")
               : t("monthly_ils")}
@@ -352,7 +352,7 @@ const SubscriptionsModal = ({
           </div>
 
           <div className="flex flex-col items-center justify-center">
-            <div className="inline-flex items-center gap-1 rounded-full border bg-background p-1 shadow-xs" dir="rtl">
+            <div className="inline-flex items-center gap-1 rounded-full border bg-background p-1 shadow-xs">
               <span
                 className={cn(
                   "text-start rounded-full px-4 py-2 text-sm font-medium transition-all",

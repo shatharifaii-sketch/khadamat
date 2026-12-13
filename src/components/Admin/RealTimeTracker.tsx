@@ -276,13 +276,13 @@ export const RealTimeTracker = () => {
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 text-xs">
+                  <Badge className="absolute -top-2 -end-2 h-5 w-5 rounded-full p-0 text-xs">
                     {unreadCount}
                   </Badge>
                 )}
               </Button>
               {showNotifications && (
-                <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-background border rounded-lg shadow-lg z-10">
+                <div className="absolute end-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-background border rounded-lg shadow-lg z-10">
                   <div className="p-4">
                     <h3 className="font-semibold mb-3">الإشعارات الأخيرة</h3>
                     {notifications.length === 0 ? (

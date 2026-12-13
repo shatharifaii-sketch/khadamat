@@ -15,8 +15,6 @@ const ServiceImages = ({ serviceId }: Props) => {
     const [current, setCurrent] = useState(0);
     const [count, setCount] = useState(0);
 
-    console.log('ServiceImages component rendered with serviceId:', images);
-
     useEffect(() => {
         if (!api) {
             return;

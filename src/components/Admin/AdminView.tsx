@@ -3,7 +3,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import ActivityChart from "./ActivityChart";
+import TimeSeriesChart from "./TimeSeriesChart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import {
   BadgePercent,
@@ -26,7 +26,6 @@ import { ServiceEditModal } from "./ServiceEditModal";
 import CouponsManagement from "./CouponsManagement";
 import PendingServicesManagement from "./PendingServicesManagement";
 import WebAnalytics from "./WebAnalytics";
-import WebLineChart from "./WebLineChart";
 import { useTranslation } from "react-i18next";
 import useWebAnalytics from "@/hooks/useWebAnalytics";
 
@@ -95,119 +94,120 @@ const AdminView = ({
     refreshAnalytics();
   }, [refreshAnalytics]);
 
-  return (
-    <div>
-      {/* Simple Statistics */}
-      <div
-        className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"
-        dir={lang === "ar" ? "rtl" : "ltr"}
-      >
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-start">
-              {t("stats.total_users")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-start">
-              {stats.totalUsers}
-            </div>
-          </CardContent>
-        </Card>
+  const kpis = [
+    {
+      icon: Users,
+      label: t("stats.total_users"),
+      value: stats.totalUsers,
+      hint: `${t("table.analytics.today_signups")}: ${stats.todaySignups}`,
+    },
+    {
+      icon: Settings,
+      label: t("stats.total_services"),
+      value: stats.totalServices,
+      hint: `${t("table.analytics.published_services")}: ${stats.publishedServices}`,
+    },
+    {
+      icon: TrendingUp,
+      label: t("table.analytics.service_providers"),
+      value: stats.serviceProviders,
+    },
+    {
+      icon: BadgePercent,
+      label: t("table.header.pending_services"),
+      value: stats.pendingServicesCount,
+    },
+  ];
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-start">
-              {t("stats.total_services")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-start">
-              {stats.totalServices}
+  const tabTrigger =
+    "h-9 shrink-0 gap-2 px-4 data-[state=active]:shadow-xs";
+
+  return (
+    <div className="space-y-8">
+      {/* KPIs */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        {kpis.map((k) => (
+          <Card key={k.label} className="min-w-0 p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-sm text-muted-foreground">{k.label}</p>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                <k.icon className="size-4" />
+              </span>
             </div>
-          </CardContent>
-        </Card>
+            <p className="mt-1 text-2xl font-bold">{k.value ?? 0}</p>
+            {k.hint && (
+              <p className="truncate text-xs text-muted-foreground">{k.hint}</p>
+            )}
+          </Card>
+        ))}
       </div>
 
-      <Tabs defaultValue="activity" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger
-            value="activity"
-            className="flex items-center justify-center gap-2"
-          >
-            <TrendingUp className="h-4 w-4" />
-            {t("stats.user_activity_analytics")}
-          </TabsTrigger>
-          <TabsTrigger
-            value="web_analytics"
-            className="flex items-center justify-center gap-2"
-          >
-            <BarChart3 className="h-4 w-4" />
-            {t("stats.activity_analytics")}
-          </TabsTrigger>
-        </TabsList>
-
-        {/* ACTIVITY CHARTS */}
-        <TabsContent value="activity">
-          <ActivityChart
-            dailyStats={dailyStats}
-            monthlyStats={monthlyStats}
-            yearlyStats={yearlyStats}
-          />
-        </TabsContent>
-        <TabsContent value="web_analytics">
-          <WebLineChart
-            dailyStats={analyticsDailyStats}
-            monthlyStats={analyticsMonthlyStats}
-            yearlyStats={analyticsYearlyStats}
-          />
-        </TabsContent>
-      </Tabs>
+      {/* Charts: side by side on wide screens, stacked otherwise */}
+      <div className="grid gap-6 xl:grid-cols-2">
+        <TimeSeriesChart
+          variant="bar"
+          title={t("chart.user_activity")}
+          description={t("chart.user_activity_description")}
+          dailyStats={dailyStats}
+          monthlyStats={monthlyStats}
+          yearlyStats={yearlyStats}
+        />
+        <TimeSeriesChart
+          variant="line"
+          title={t("chart.site_activity")}
+          description={t("chart.site_activity_description")}
+          dailyStats={analyticsDailyStats}
+          monthlyStats={analyticsMonthlyStats}
+          yearlyStats={analyticsYearlyStats}
+        />
+      </div>
 
       {/* Main Admin Tabs */}
       <Tabs defaultValue="analytics" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-5 grid-rows-3 sm:grid-rows-2 min-h-32 sm:min-h-24 md:min-h-5 items-center justify-center md:py-5">
-          <TabsTrigger value="analytics" className="flex items-center gap-2 cursor-pointer">
+        <TabsList className="h-11 w-full justify-start overflow-x-auto scrollbar-hide">
+          <TabsTrigger value="analytics" className={tabTrigger}>
             <BarChart3 className="h-4 w-4" />
             {t("table.header.analytics")}
           </TabsTrigger>
-          <TabsTrigger value="users" className="flex items-center gap-2 cursor-pointer">
+          <TabsTrigger value="users" className={tabTrigger}>
             <Users className="h-4 w-4" />
             {t("table.header.users")}
           </TabsTrigger>
-          <TabsTrigger value="services" className="flex items-center gap-2 cursor-pointer">
+          <TabsTrigger value="services" className={tabTrigger}>
             <Settings className="h-4 w-4" />
             {t("table.header.services")}
           </TabsTrigger>
-          <TabsTrigger
-            value="pending-services"
-            className="flex items-center gap-2 cursor-pointer"
-          >
+          <TabsTrigger value="pending-services" className={tabTrigger}>
             <Settings className="h-4 w-4" />
             {t("table.header.pending_services")}
+            {stats.pendingServicesCount > 0 && (
+              <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                {stats.pendingServicesCount}
+              </span>
+            )}
           </TabsTrigger>
-          <TabsTrigger value="coupons" className="flex items-center gap-2 cursor-pointer">
+          <TabsTrigger value="coupons" className={tabTrigger}>
             <BadgePercent className="h-4 w-4" />
             {t("table.header.coupons")}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="analytics">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <div className="mb-6 grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>{t("table.analytics.user_analytics")}</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between">
+              <CardContent className="space-y-1 text-sm">
+                <div className="flex justify-between rounded-md px-2 py-1.5 odd:bg-muted/50">
                   <span>{t("table.analytics.total_users")}:</span>
                   <span className="font-bold">{stats.totalUsers}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between rounded-md px-2 py-1.5 odd:bg-muted/50">
                   <span>{t("table.analytics.service_providers")}:</span>
                   <span className="font-bold">{stats.serviceProviders}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between rounded-md px-2 py-1.5 odd:bg-muted/50">
                   <span>{t("table.analytics.today_signups")}:</span>
                   <span className="font-bold">{stats.todaySignups}</span>
                 </div>
@@ -218,12 +218,12 @@ const AdminView = ({
               <CardHeader>
                 <CardTitle>{t("table.analytics.service_analytics")}</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between">
+              <CardContent className="space-y-1 text-sm">
+                <div className="flex justify-between rounded-md px-2 py-1.5 odd:bg-muted/50">
                   <span>{t("table.analytics.total_services")}:</span>
                   <span className="font-bold">{stats.totalServices}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between rounded-md px-2 py-1.5 odd:bg-muted/50">
                   <span>{t("table.analytics.published_services")}:</span>
                   <span className="font-bold">{stats.publishedServices}</span>
                 </div>
@@ -231,8 +231,8 @@ const AdminView = ({
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card className="min-w-0">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Search className="h-5 w-5 text-primary-ink" />
@@ -248,12 +248,12 @@ const AdminView = ({
                       .map((term, index) => (
                         <div
                           key={term.query}
-                          className="flex justify-between items-center"
+                          className="flex items-center justify-between gap-3"
                         >
-                          <span className="font-medium">
+                          <span className="min-w-0 truncate font-medium">
                             #{index + 1} {term.query}
                           </span>
-                          <Badge variant="secondary">x {term.count}</Badge>
+                          <Badge variant="secondary" className="shrink-0">× {term.count}</Badge>
                         </div>
                       ))}
                   </div>
@@ -265,7 +265,7 @@ const AdminView = ({
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="min-w-0">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-primary-ink" />
@@ -283,11 +283,11 @@ const AdminView = ({
                           key={service.service_id}
                           className="flex justify-between items-center"
                         >
-                          <span className="font-medium truncate">
+                          <span className="min-w-0 truncate font-medium">
                             #{index + 1} {service.title}
                           </span>
-                          <Badge variant="secondary">
-                            {service.views} <Eye size={14} className="ml-2" />
+                          <Badge variant="secondary" className="shrink-0">
+                            {service.views} <Eye size={14} />
                           </Badge>
                         </div>
                       ))}

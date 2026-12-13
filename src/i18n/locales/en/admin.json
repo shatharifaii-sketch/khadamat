@@ -182,7 +182,7 @@
                 "accept_button": "Publish service",
                 "offline_fallback": "Online",
                 "with_appointments": "Reservations",
-                "provider":"Service Provider"
+                "provider": "Service Provider"
             }
         },
         "user_management": {
@@ -317,7 +317,12 @@
                 "creating": "Creating...",
                 "نسبة مئوية": "Percentage",
                 "قيمة ثابتة": "Fixed amount"
+            },
+            "types": {
+                "fixed": "Fixed",
+                "percentage": "Percentage"
             }
-        }
+        },
+        "empty": "No results"
     }
 }

@@ -110,10 +110,10 @@ const PaymentForm = ({
               disabled={creatingNewSubscription}
               onClick={createSubscription}
             >
-              <ArrowRight className={creatingNewSubscription ? 'hidden' : 'ml-2'} size={20} />
+              <ArrowRight className={creatingNewSubscription ? 'hidden' : 'rtl:rotate-180'} size={20} />
               {creatingNewSubscription ? (
                 <div className='flex gap-3 items-center'>
-                  <Loader className="animate-spin mr-2 inline-block" size={20} />
+                  <Loader className="animate-spin inline-block" size={20} />
                   جاري إنشاء الاشتراك
                 </div>
               ) : (
@@ -128,7 +128,7 @@ const PaymentForm = ({
               className="w-full text-xl py-6"
               onClick={onBack}
             >
-              <ArrowLeft className="ml-2" size={20} />
+              <ArrowLeft className="rtl:rotate-180" size={20} />
               العودة
             </Button>
           </div>

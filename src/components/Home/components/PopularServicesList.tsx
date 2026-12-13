@@ -17,19 +17,7 @@ const PopularServicesList = () => {
   return (
     <div>
       {popularServices && popularServices.length > 0 ? (
-        <div
-          dir={lang === "ar" ? "rtl" : "ltr"}
-          className={cn(
-            "flex flex-row items-stretch gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-px-5 py-5",
-            lang === "ar"
-              ? isMobile
-                ? "px-5 gap-3"
-                : "px-16"
-              : isMobile
-                ? "px-5 gap-3"
-                : "px-16",
-          )}
-        >
+        <div className="-mx-4 flex flex-row items-stretch gap-3 overflow-x-auto scrollbar-hide snap-x px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-1 lg:px-1">
           {popularServices.map((service) => (
             <EnhancedServiceCard
               key={service.id}

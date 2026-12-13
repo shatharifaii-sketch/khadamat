@@ -236,7 +236,7 @@ const Contact = () => {
                 </div>
 
                 <Button type="submit" size="lg" className="w-full text-xl py-6" disabled={sendContactEmail.isPending}>
-                  <Send size={20} className="ml-2" />
+                  <Send size={20} className="" />
                   {sendContactEmail.isPending ? t("sending") : t("send")}
                 </Button>
               </form>

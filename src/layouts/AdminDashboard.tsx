@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom'
 
 const AdminDashboard = () => {
   return (
-    <div className="min-h-screen bg-background arabic">
+    <div className="min-h-screen bg-background">
       <Navigation />
       <Outlet />
     </div>

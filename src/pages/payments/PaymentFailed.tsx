@@ -10,18 +10,15 @@ const PaymentFailed = () => {
   const lang = localStorage.getItem("language") || "en";
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-background to-muted/40 flex flex-col items-center justify-center px-4 py-12">
+    <div className="auth-backdrop flex min-h-dvh flex-col items-center justify-center px-4 py-12">
       {/* HEADER */}
       <div className="text-center mb-8">
         <Link
-          to="/"
-          className="inline-flex items-center space-x-2 space-x-reverse mb-6"
-        >
-          <div className="bg-primary text-primary-foreground p-2 rounded-xl shadow-md">
-            <Home size={24} />
-          </div>
-          <img src="/application_logo_cut.png" className="h-12" alt="logo" />
-        </Link>
+            to="/"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
+          </Link>
       </div>
 
       {/* CARD */}
@@ -50,14 +47,14 @@ const PaymentFailed = () => {
           <div className="flex flex-col gap-3">
             <Link to="/" className="w-full">
               <Button className="w-full">
-                <Home className="mr-2 size-4" />
+                <Home className="size-4" />
                 {t("payment_failed.back_home")}
               </Button>
             </Link>
 
             <Link to="/pricing" className="w-full">
               <Button variant="outline" className="w-full">
-                <RefreshCcw className="mr-2 size-4" />
+                <RefreshCcw className="size-4" />
                 {t("payment_failed.try_again")}
               </Button>
             </Link>

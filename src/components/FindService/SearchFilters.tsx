@@ -24,12 +24,12 @@ const SearchFilters = ({
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
       <div className="relative">
-        <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
+        <Search className="absolute end-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
         <Input
           placeholder="ابحث عن خدمة..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pr-10"
+          className="pe-10"
         />
       </div>
       

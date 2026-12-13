@@ -17,7 +17,6 @@ import {
   ChevronDownIcon,
   Eye,
   EyeOff,
-  Home,
   Loader,
   Mail,
   Phone,
@@ -288,29 +287,23 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="w-full max-w-md" dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className="auth-backdrop flex min-h-dvh items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md space-y-6">
         {/* Header */}
-        <div className="text-center mb-8 arabic">
+        <div className="flex justify-center">
           <Link
             to="/"
-            className="inline-flex items-center space-x-2 space-x-reverse mb-6"
+            className="rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-              <Home size={24} />
-            </div>
             <img
               src="/application_logo_cut.png"
               className="h-10"
-              alt="cut logo"
+              alt="Khedemtak"
             />
           </Link>
         </div>
-        <Card
-          className="mb-2 relative z-10"
-          dir={lang === "ar" ? "rtl" : "ltr"}
-        >
-          <CardHeader className="text-center">
+        <Card className="relative z-10 shadow-lg">
+          <CardHeader className="space-y-1.5 pb-4 text-center">
             <CardTitle className="text-2xl">
               {isLogin ? t("login_title") : t("signup_title")}
             </CardTitle>
@@ -318,36 +311,41 @@ const Auth = () => {
               {isLogin ? t("login_description") : t("signup_description")}
             </CardDescription>
           </CardHeader>
-          <div className="flex flex-col justify-center items-center mb-2">
-            <div className="flex justify-between items-center p-1 gap-2 border rounded-full w-fit mx-auto bg-muted/70 overflow-hidden">
-              <div
-                onClick={() => {
-                  if (isLogin) {
-                    setUsePhone(true);
-                  } else {
-                    return;
-                  }
-                  // toast(t("phone_login_disabled"), {
-                  //   description: t("phone_login_description"),
-                  // });
-                }}
+          <div className="px-6 pb-2">
+            <div
+              role="group"
+              aria-label={`${t("phone")} / ${t("email")}`}
+              className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+            >
+              <button
+                type="button"
+                aria-pressed={usePhone}
+                disabled={!isLogin}
+                onClick={() => isLogin && setUsePhone(true)}
                 className={cn(
-                  "p-2 rounded-full flex items-center justify-center w-1/2 transition-all",
-                  isLogin ? "cursor-pointer" : "disabled opacity-60",
-                  usePhone ? "bg-white text-primary-ink shadow-md" : "",
+                  "flex h-9 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                  usePhone
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Phone />
-              </div>
-              <div
+                <Phone className="size-4" />
+                {t("phone")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={!usePhone}
                 onClick={() => setUsePhone(false)}
                 className={cn(
-                  "p-2 rounded-full flex items-center justify-center w-1/2 hover:cursor-pointer transition-all",
-                  !usePhone ? "bg-white text-primary-ink shadow-md" : "",
+                  "flex h-9 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                  !usePhone
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Mail />
-              </div>
+                <Mail className="size-4" />
+                {t("email")}
+              </button>
             </div>
           </div>
           <CardContent>
@@ -365,7 +363,7 @@ const Auth = () => {
                   />
 
                   {errors.fullNameError && (
-                    <p id="email-error" className="text-sm text-destructive">
+                    <p id="fullname-error" className="text-sm text-destructive">
                       {t(errors.fullNameError)}
                     </p>
                   )}
@@ -380,7 +378,7 @@ const Auth = () => {
                       <Select
                         value={phone.countryCode}
                         onValueChange={(e) => handleCountryChange(e)}
-                        dir="rtl"
+                        dir="ltr"
                       >
                         <SelectTrigger className="w-32.5">
                           <SelectValue placeholder={t("code")} />
@@ -404,12 +402,14 @@ const Auth = () => {
                         value={phone.number}
                         onChange={(e) => hanldePhoneChange(e.target.value)}
                         placeholder="599123456"
-                        dir={lang === "ar" ? "rtl" : "ltr"}
+                        dir="ltr"
+                        className="text-start"
+                        aria-label={t("phone")}
                       />
                     </div>
 
                     {errors.phoneError && (
-                      <p id="email-error" className="text-sm text-destructive">
+                      <p id="phone-error" className="text-sm text-destructive">
                         {t(errors.phoneError)}
                       </p>
                     )}
@@ -443,18 +443,25 @@ const Auth = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="password">{t("password")}</Label>
-                <div className="flex gap-1">
+                <div className="relative">
                   <Input
                     id="password"
                     type={peakPassword ? "text" : "password"}
                     placeholder={t("password_placeholder")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={!!errors.passwordError}
+                    aria-describedby={errors.passwordError ? "password-error" : undefined}
+                    className="pe-11"
                     required
                   />
                   <Button
                     type="button"
                     variant="ghost"
+                    size="icon-sm"
+                    className="absolute end-1 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    aria-label={t("show_password")}
+                    aria-pressed={peakPassword}
                     onClick={() => setPeakPassword((prev) => !prev)}
                   >
                     {peakPassword ? <EyeOff /> : <Eye />}
@@ -472,7 +479,7 @@ const Auth = () => {
                         <p className="text-xs">
                           {t("password_rules.show_rules")}
                         </p>
-                        <ChevronDownIcon className="ml-auto group-data-[state=open]:rotate-180 transition-transform" />
+                        <ChevronDownIcon className="ms-auto group-data-[state=open]:rotate-180 transition-transform" />
                       </Button>
                     </CollapsibleTrigger>
                     <CollapsibleContent className="flex flex-col items-start gap-2 p-2.5 pt-0 text-sm transition-all">
@@ -487,7 +494,7 @@ const Auth = () => {
                   </Collapsible>
                 )}
                 {errors.passwordError && (
-                  <p id="email-error" className="text-sm text-destructive">
+                  <p id="password-error" className="text-sm text-destructive">
                     {t(errors.passwordError)}
                   </p>
                 )}
@@ -495,26 +502,33 @@ const Auth = () => {
 
               {!isLogin && (
                 <div className="space-y-2">
-                  <Label htmlFor="password">{t("confirm_password")}</Label>
-                  <div className="flex gap-1">
+                  <Label htmlFor="passwordConfirm">{t("confirm_password")}</Label>
+                  <div className="relative">
                     <Input
-                      id="password"
+                      id="passwordConfirm"
                       type={peakPassword ? "text" : "password"}
                       placeholder={t("password_placeholder")}
                       value={passwordConfirm}
                       onChange={(e) => setPasswordConfirm(e.target.value)}
+                      aria-invalid={!!errors.passwordConfirmError}
+                      aria-describedby={errors.passwordConfirmError ? "password-confirm-error" : undefined}
+                      className="pe-11"
                       required
                     />
                     <Button
                       type="button"
                       variant="ghost"
+                      size="icon-sm"
+                      className="absolute end-1 top-1/2 -translate-y-1/2 text-muted-foreground"
+                      aria-label={t("show_password")}
+                      aria-pressed={peakPassword}
                       onClick={() => setPeakPassword((prev) => !prev)}
                     >
                       {peakPassword ? <EyeOff /> : <Eye />}
                     </Button>
                   </div>
                   {errors.passwordConfirmError && (
-                    <p id="email-error" className="text-sm text-destructive">
+                    <p id="password-confirm-error" className="text-sm text-destructive">
                       {t(errors.passwordConfirmError)}
                     </p>
                   )}
@@ -523,7 +537,7 @@ const Auth = () => {
               {isLogin && !usePhone && (
                 <Link
                   to="/forgot-password"
-                  className="text-sm text-primary-ink hover:underline text-end"
+                  className="-mt-1 ms-auto block w-fit text-sm font-medium text-primary-ink hover:underline"
                 >
                   {t("forgot_password")}
                 </Link>
@@ -543,15 +557,21 @@ const Auth = () => {
               </Button>
             </form>
 
+            <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" />
+              {t("or")}
+              <span className="h-px flex-1 bg-border" />
+            </div>
+
             <GoogleSignInButton singInFn={handleGoogleSignIn} />
 
-            <div className="mt-6 text-center">
+            <div className="mt-6 border-t pt-5 text-center">
               <p className="text-sm text-muted-foreground">
                 {isLogin ? t("no_account") : t("have_account")}
                 <button
                   type="button"
                   onClick={() => setIsLogin(!isLogin)}
-                  className="text-primary-ink hover:underline mr-2"
+                  className="ms-1.5 font-semibold text-primary-ink hover:underline"
                   disabled={loading}
                 >
                   {isLogin ? t("switch_to_signup") : t("switch_to_login")}
@@ -561,7 +581,9 @@ const Auth = () => {
           </CardContent>
         </Card>
 
-        <LanguageSwitcher />
+        <div className="flex justify-center">
+          <LanguageSwitcher />
+        </div>
       </div>
 
       <Dialog open={verifyingPhone}>

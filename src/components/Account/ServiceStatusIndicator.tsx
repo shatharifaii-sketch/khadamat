@@ -57,7 +57,7 @@ const ServiceStatusIndicator = ({ status, views = 0, isNewlyPublished = false }:
   return (
     <div className="flex items-center gap-2 text-start" dir={lang === "ar" ? "rtl" : "ltr"}>
       <Badge className={`${className} flex items-center gap-2`}>
-        <Icon className="w-3 h-3 mr-1" />
+        <Icon className="w-3 h-3" />
         {label}
       </Badge>
       

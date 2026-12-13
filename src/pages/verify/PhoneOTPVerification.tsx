@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
-import { Home } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -63,22 +62,15 @@ const PhoneOTPVerification = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 arabic">
+    <div className="auth-backdrop flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
           <Link
             to="/"
-            className="inline-flex items-center space-x-2 space-x-reverse mb-6"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-              <Home size={24} />
-            </div>
-            <img
-              src="/application_logo_cut.png"
-              className="h-12"
-              alt="cut logo"
-            />
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
           </Link>
         </div>
 
@@ -97,7 +89,7 @@ const PhoneOTPVerification = () => {
               onChange={(e) => setCode(e.target.value)}
               className="mt-4"
             />
-            <p className="text-red-500 text-sm mt-1 mr-1">{error}</p>
+            <p className="text-red-500 text-sm mt-1 ms-1">{error}</p>
           </CardContent>
           <CardFooter>
             <Button onClick={handleVerify} className="flex-1">

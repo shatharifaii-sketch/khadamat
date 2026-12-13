@@ -32,23 +32,13 @@ const TopCategoriesList = () => {
     const container = scrollRef.current;
     if (!container) return;
 
-    container.scrollLeft += lang === "ar" ? -e.deltaY : e.deltaY;
+    container.scrollLeft += document.documentElement.dir === "rtl" ? -e.deltaY : e.deltaY;
   };
 
   return (
     <div
       ref={scrollRef}
-      dir={lang === "ar" ? "rtl" : "ltr"}
-      className={cn(
-        "flex flex-row gap-2 overflow-x-auto scrollbar-hide py-5",
-        lang === "ar"
-          ? isMobile
-            ? "px-5 gap-1"
-            : "px-16"
-          : isMobile
-            ? "px-5 gap-1"
-            : "px-16",
-      )}
+      className="-mx-4 flex flex-row items-stretch gap-3 overflow-x-auto scrollbar-hide snap-x px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-1 lg:px-1"
     >
       {categoriesWithServices.map((category, index) => {
         const Icon =
@@ -65,11 +55,11 @@ const TopCategoriesList = () => {
             tabIndex={0}
             className="
       group
-      min-w-36 sm:min-w-40
+      min-w-36 shrink-0 snap-start sm:min-w-40
       border-border/60
       bg-card
       transition-all duration-200
-      hover:-translate-y-1
+      hover:-translate-y-0.5
       hover:border-primary/40
       hover:shadow-md
       focus-visible:outline-none
@@ -80,6 +70,12 @@ const TopCategoriesList = () => {
     "
             onClick={() => {
               navigate(`/find-service?category=${category.category}`);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                navigate(`/find-service?category=${category.category}`);
+              }
             }}
           >
             <CardHeader className="p-4 text-center">

@@ -87,7 +87,7 @@ export const usePublicServices = ({
   }, [queryClient]);
 
   return useQuery({
-    queryKey: ["public-services", servicesCursor, term],
+    queryKey: ["public-services", servicesCursor, term, category, location],
     queryFn: async () => {
       let listQuery = supabase
         .from("services")
@@ -111,14 +111,27 @@ export const usePublicServices = ({
         .order("service_index", { ascending: true })
         .limit(PAGE_SIZE + 1);
       
-      if (term) listQuery.ilike("title", `%${term}%`);
-      if (category.length > 0 && category !== "all") listQuery.ilike("category", `%${category}%`);
-      if (location.length > 0 && location !== "all") listQuery.ilike("location", `%${location}%`);
-
-      const { count, error: countError } = await supabase
+      let countQuery = supabase
         .from("services")
         .select("id", { count: "exact", head: true })
         .eq("status", "published");
+
+      // Same filters on the list and the count, so pagination and the
+      // "N results" label match what the user filtered for.
+      if (term) {
+        listQuery = listQuery.ilike("title", `%${term}%`);
+        countQuery = countQuery.ilike("title", `%${term}%`);
+      }
+      if (category && category !== "all") {
+        listQuery = listQuery.ilike("category", `%${category}%`);
+        countQuery = countQuery.ilike("category", `%${category}%`);
+      }
+      if (location && location !== "all") {
+        listQuery = listQuery.ilike("location", `%${location}%`);
+        countQuery = countQuery.ilike("location", `%${location}%`);
+      }
+
+      const { count, error: countError } = await countQuery;
 
       if (countError) {
         console.error("Error fetching public services count:", countError);

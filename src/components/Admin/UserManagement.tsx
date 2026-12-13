@@ -151,7 +151,7 @@ export const UserManagement = ({ count }: UserManagementProps) => {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-start" dir={lang === "en" ? "ltr" : "rtl"}>
             {t("table.user_management.title")}
           </CardTitle>
@@ -172,7 +172,7 @@ export const UserManagement = ({ count }: UserManagementProps) => {
             </DialogContent>
           </Dialog>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-3 sm:grid-cols-2">
           <SearchComponent page={"users"} search={search} setSearch={setSearch} />
           <Select
           value={sortOption}
@@ -186,7 +186,7 @@ export const UserManagement = ({ count }: UserManagementProps) => {
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel className="text-right px-3 text-muted-foreground">
+              <SelectLabel className="text-start px-3 text-muted-foreground">
                 {t("table.user_management.sort.label")}
               </SelectLabel>
               <SelectItem value="date-desc">
@@ -207,45 +207,57 @@ export const UserManagement = ({ count }: UserManagementProps) => {
         </div>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table className="min-w-[640px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
-              <TableHead className="text-end">
+              <TableHead>
                 {t("table.user_management.table.name")}
               </TableHead>
-              <TableHead className="text-end">
+              <TableHead>
                 {t("table.user_management.table.phone")}
               </TableHead>
-              <TableHead className="text-end">
+              <TableHead>
                 {t("table.user_management.table.location")}
               </TableHead>
-              <TableHead className="text-end">
+              <TableHead>
                 {t("table.user_management.table.type")}
               </TableHead>
-              <TableHead className="text-end">
+              <TableHead>
                 {t("table.user_management.table.created_at")}
               </TableHead>
-              <TableHead className="text-end">
+              <TableHead className="w-px text-end">
                 {t("table.user_management.table.actions")}
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
+            {!users?.length && (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                  {t("table.empty")}
+                </TableCell>
+              </TableRow>
+            )}
             {users?.map((user) => (
               <TableRow key={user.id}>
                 <TableCell className="font-medium">
                   <NavLink
-                    className="flex justify-end items-center gap-2"
+                    className="flex items-center gap-2 hover:text-primary-ink"
                     to={user.id ? `/profile/${user.id}` : "#"}
                   >
                     {user.full_name || t("table.user_management.empty.name")}{" "}
                     {user.is_admin && (
-                      <div className="w-2 h-2 bg-primary rounded-full" />
+                      <span
+                        className="size-2 shrink-0 rounded-full bg-primary"
+                        title="admin"
+                      />
                     )}
                   </NavLink>
                 </TableCell>
-                <TableCell>{user.phone || "-"}</TableCell>
-                <TableCell>{user.location || "-"}</TableCell>
+                <TableCell>
+                  <span dir="ltr">{user.phone || "-"}</span>
+                </TableCell>
+                <TableCell>{user.location ? t(user.location, { ns: "services" }) : "-"}</TableCell>
                 <TableCell>
                   <Badge
                     variant={user.is_service_provider ? "default" : "secondary"}
@@ -260,17 +272,10 @@ export const UserManagement = ({ count }: UserManagementProps) => {
                     lang === "en" ? "en-US" : "ar-SA",
                   )}
                 </TableCell>
-                <TableCell className="flex items-center justify-center">
-                  <div className="flex gap-2">
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className="outline-primary outline-solid outline-1"
-                    >
-                      <NavLink
-                        to={`/profile/${user.id}`}
-                        className="flex items-center justify-center"
-                      >
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <Button asChild size="sm" variant="outline" aria-label={user.full_name || "profile"}>
+                      <NavLink to={`/profile/${user.id}`}>
                         {user.is_admin ? (
                           <ShieldUser className="size-4" />
                         ) : (
@@ -288,6 +293,7 @@ export const UserManagement = ({ count }: UserManagementProps) => {
                           size="sm"
                           variant="outline"
                           onClick={() => openEditModal(user)}
+                          aria-label={t("table.user_management.dialogs.edit_title")}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -307,7 +313,7 @@ export const UserManagement = ({ count }: UserManagementProps) => {
 
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="destructive">
+                        <Button size="sm" variant="destructive" aria-label={t("table.user_management.dialogs.delete_title")}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </AlertDialogTrigger>

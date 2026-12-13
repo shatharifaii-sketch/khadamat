@@ -85,12 +85,12 @@ const PaymentMethodSelector = ({
       <p>يمكنك الدفع عن طريق:</p>
       <div className=' shadow-md px-2 pt-2 pb-3 rounded-lg shadow-primary/40 flex flex-col gap-2' dir='ltr'>
         <div className='flex items-end gap-2'>
-          <img src='/logo1.png' />
+          <img src='/logo1.png' alt='' />
         </div>
         <div className='flex items-center w-full gap-2 justify-start px-2'>
           {methodIcons.map((icon, index) => (
             <div key={index}>
-              <img src={`/${icon}`} className='w-8 h-fit' />
+              <img src={`/${icon}`} alt={icon.replace(/\.[a-z]+$/, '')} className='w-8 h-fit' />
             </div>
           ))}
         </div>

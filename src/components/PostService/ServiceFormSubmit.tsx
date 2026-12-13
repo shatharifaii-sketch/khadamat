@@ -38,11 +38,11 @@ const ServiceFormSubmit = ({ isCreating, canPostService: editMode, isEditMode = 
 
 
   return (
-    <div className="pt-6">
+    <div className="border-t pt-6">
       <Button
         type={isEditMode || allowed ? 'submit' : 'button'}
         size="lg"
-        className="w-full text-xl py-6"
+        className="h-12 w-full text-base"
         disabled={isCreating || (!isEditMode && canPostServiceAsync?.allServicesPending)}
         onClick={() => {
           if (isReady && !sub) {

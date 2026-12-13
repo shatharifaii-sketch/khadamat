@@ -65,8 +65,8 @@ const ServiceForm = ({ isEdit, service, closeForm }: Props) => {
     return (
         <div className="space-y-4" dir={lang === "ar" ? "rtl" : "ltr"}>
 
-            <div className="flex flex-col overflow-y-scroll h-127.5 space-x-2 pr-3 text-start">
-                <div className="ml-2">
+            <div className="flex flex-col overflow-y-scroll h-127.5 space-x-2 pe-3 text-start">
+                <div className="ms-2">
                     <Label htmlFor="title">{t("table.service_management.form.title")}</Label>
                     <Input
                         id="title"

@@ -62,6 +62,11 @@ const FindService = () => {
     if (categoryFromUrl) {
       setSelectedCategory(categoryFromUrl);
     }
+    // ?q= comes from the home page search box
+    const queryFromUrl = searchParams.get("q");
+    if (queryFromUrl) {
+      setSearchTerm(queryFromUrl);
+    }
   }, [searchParams]);
 
   const filteredServices = useMemo(() => {
@@ -122,7 +127,6 @@ const FindService = () => {
   };
 
   const handleSearchSubmit = () => {
-    console.log("submitting");
     setSubmittedSearchTerm(searchTerm);
 
     trackSearch.mutate({
@@ -148,13 +152,13 @@ const FindService = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto py-4 md:py-8 px-2 md:px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-10 lg:px-8">
       {/* Header */}
-      <div className="text-center mb-8 px-4">
-        <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-foreground mb-1">
+      <div className="mb-6 space-y-1.5">
+        <h1 className="text-2xl font-bold md:text-4xl">
           {t("find_service.find_the_right_service")}
         </h1>
-        <p className="text-md md:text-xl text-muted-foreground max-w-2xl mx-auto">
+        <p className="max-w-2xl text-muted-foreground md:text-lg">
           {t("find_service.discover_top_services")}
         </p>
       </div>
@@ -168,7 +172,7 @@ const FindService = () => {
         selectedLocation={selectedLocation}
         setSelectedLocation={setSelectedLocation}
         onClearFilters={clearFilters}
-        resultsCount={filteredServices.length}
+        resultsCount={isLoading ? undefined : count}
         handleSearchSubmit={handleSearchSubmit}
         submittedSearchTerm={submittedSearchTerm}
         setSubmittedSearchTerm={setSubmittedSearchTerm}

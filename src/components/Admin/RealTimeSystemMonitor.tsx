@@ -75,12 +75,12 @@ const RealTimeSystemMonitor = () => {
           <div className="flex items-center gap-2">
             {isConnected ? (
               <Badge variant="default" className="bg-green-600">
-                <Wifi className="h-3 w-3 mr-1" />
+                <Wifi className="h-3 w-3" />
                 متصل
               </Badge>
             ) : (
               <Badge variant="destructive">
-                <WifiOff className="h-3 w-3 mr-1" />
+                <WifiOff className="h-3 w-3" />
                 منقطع
               </Badge>
             )}

@@ -198,7 +198,7 @@ const UpdateUserDetails = ({
                 <Select
                   value={phone.countryCode}
                   onValueChange={(e) => handleCountryChange(e)}
-                  dir="rtl"
+                  dir="ltr"
                 >
                   <SelectTrigger className="w-[130px]">
                     <SelectValue placeholder={t("verify_phone.code")} />
@@ -297,7 +297,7 @@ const UpdateUserDetails = ({
         <Button type="submit" disabled={isUpdating}>
           {isUpdating ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               {t("saving_changes")}
             </>
           ) : (

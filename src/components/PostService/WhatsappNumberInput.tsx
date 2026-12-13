@@ -62,7 +62,7 @@ const WhatsappNumberInput = ({
         <Select
           value={whatsappNumber.countryCode}
           onValueChange={(e) => handleCountryChange(e)}
-          dir="rtl"
+          dir="ltr"
         >
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder={t("post_service.country_code_placeholder")} />

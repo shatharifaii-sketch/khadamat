@@ -109,7 +109,7 @@ const SubscriptionPlans = () => {
             <Badge 
               className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-green-600"
             >
-              <Star className="w-3 h-3 mr-1" />
+              <Star className="w-3 h-3" />
               وفر 20 شيكل!
             </Badge>
             <CardHeader className="text-center">

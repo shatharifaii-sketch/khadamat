@@ -200,7 +200,7 @@ const EnhancedAnalyticsDashboard = () => {
                         <Badge variant="outline">{index + 1}</Badge>
                         <span className="text-sm">{search.search_query}</span>
                       </div>
-                      <div className="text-right">
+                      <div className="text-start">
                         <div className="text-sm font-medium">{search.results_count}</div>
                         <div className="text-xs text-muted-foreground">نتيجة</div>
                       </div>

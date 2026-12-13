@@ -58,7 +58,7 @@ export const AnalyticsDashboard = () => {
           <CardContent className="p-6">
             <div className="flex items-center">
               <Search className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
+              <div className="ms-4">
                 <p className="text-sm font-medium text-muted-foreground">إجمالي البحث</p>
                 <p className="text-2xl font-bold">{analyticsSummary?.totalSearches || 0}</p>
               </div>
@@ -70,7 +70,7 @@ export const AnalyticsDashboard = () => {
           <CardContent className="p-6">
             <div className="flex items-center">
               <Eye className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
+              <div className="ms-4">
                 <p className="text-sm font-medium text-muted-foreground">مشاهدات الخدمات</p>
                 <p className="text-2xl font-bold">{analyticsSummary?.totalServiceViews || 0}</p>
               </div>
@@ -82,7 +82,7 @@ export const AnalyticsDashboard = () => {
           <CardContent className="p-6">
             <div className="flex items-center">
               <Activity className="h-8 w-8 text-orange-600" />
-              <div className="ml-4">
+              <div className="ms-4">
                 <p className="text-sm font-medium text-muted-foreground">نقرات التواصل</p>
                 <p className="text-2xl font-bold">{analyticsSummary?.totalContacts || 0}</p>
               </div>
@@ -94,7 +94,7 @@ export const AnalyticsDashboard = () => {
           <CardContent className="p-6">
             <div className="flex items-center">
               <MessageSquare className="h-8 w-8 text-purple-600" />
-              <div className="ml-4">
+              <div className="ms-4">
                 <p className="text-sm font-medium text-muted-foreground">المحادثات</p>
                 <p className="text-2xl font-bold">{analyticsSummary?.totalConversations || 0}</p>
               </div>

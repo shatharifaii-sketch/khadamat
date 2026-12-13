@@ -38,6 +38,7 @@ export interface ServiceImageProps {
   name: string;
   thumbnail_url?: string;
   type?: string;
+  display_order?: number | null;
 }
 
 async function setAvailability({ availability, serviceId, userId }: { availability: AvailabilityType[], serviceId: string, userId: string }): Promise<{ success: boolean, errors: string[] }> {

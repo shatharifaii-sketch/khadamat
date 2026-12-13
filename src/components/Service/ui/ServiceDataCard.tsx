@@ -1,18 +1,9 @@
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Eye } from "lucide-react";
-import ServiceImages from "./ServiceImages";
+import { Award, ExternalLink, Globe, MapPin } from "lucide-react";
 import { useServiceReservation } from "@/hooks/usePublicServices";
-import { cn, platforms, truncateString } from "@/lib/utils";
+import { platforms } from "@/lib/utils";
 import { ServiceViewProps } from "../ServiceView";
 import { useTranslation } from "react-i18next";
 import { ServiceLink } from "@/components/PostService/ServiceLinks";
-import ReviewsComponent from "./ReviewsComponent";
-import { useState } from "react";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import CreateReservationForm from "@/components/Calendar/ReservationsComponents/CreateReservationForm";
-import { ReservationList, useReservationsContext } from "@/contexts/ReservationsContext";
 import ServiceReservations from "@/components/Calendar/ReservationsComponents/ServiceReservations";
 
 interface Props {
@@ -20,170 +11,117 @@ interface Props {
   userId: string;
 }
 
+const Section = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) => (
+  <section className="space-y-3">
+    <h2 className="text-lg font-semibold">{title}</h2>
+    {children}
+  </section>
+);
+
+const Fact = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: React.ReactNode;
+}) => (
+  <div className="flex items-start gap-3 rounded-lg border bg-card p-3">
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+      <Icon className="size-[18px]" />
+    </span>
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="font-semibold wrap-break-word">{value}</p>
+    </div>
+  </div>
+);
+
+/** Main content of the service page: description, facts, links, bookings. */
 const ServiceDataCard = ({ service, userId }: Props) => {
   const { t } = useTranslation("services");
-  const lang = localStorage.getItem("language") || "en";
   const getPlatform = (type: string) => platforms.find((p) => p.value === type);
-  const [makingRes, setMakingRes] = useState<boolean>(false);
 
   const { latestReservation, reservations, availability } =
     useServiceReservation(service.id, userId);
-  
-  const { refresh } = useReservationsContext();
 
   const links = (service?.links ?? []) as ServiceLink[];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardContent className="p-1 md:p-2">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between" dir={lang === "ar" ? "rtl" : "ltr"}>
-              <h3 className="text-xl font-semibold">
-                {t("service.description")}
-              </h3>
-              <div className="flex items-center justify-between text-muted-foreground opacity-70">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1">
-                    <span className="text-lg">{service?.views}</span>
-                    <Eye className="size-6" />
-                  </div>
+    <div className="space-y-8">
+      <Section title={t("service.about")}>
+        <p className="whitespace-pre-line text-base leading-relaxed text-foreground/85">
+          {service?.description}
+        </p>
+      </Section>
 
-                  <ReviewsComponent
-                    avg_rating={service.average_rating}
-                    review_count={service.review_count}
-                  />
-                </div>
-              </div>
-            </div>
-            <p className="text-muted-foreground border border-gray-100 rounded-lg p-2 text-lg text-start font-normal">
-              {service?.description}
-            </p>
-          </div>
-          <div className="mt-5 text-start">
-            <h3 className="text-xl font-semibold">
-              {t("service.attachments")}
-            </h3>
-            <div className="mt-3">
-              <ServiceImages serviceId={service?.id} />
-            </div>
-          </div>
-          <div className="mt-3 flex flex-col gap-2">
-            <p className="flex flex-col">
-              {links.length > 0 ? t("service.links") : ""}
-            </p>
-            <div className="flex flex-row gap-3" dir="rtl">
-              {links.map((link, index) => {
-                const platform = getPlatform(link.type);
-                const Icon = platform?.icon;
-
-                return (
-                  <a
-                    key={index}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-col items-start border px-2 py-1 rounded-md bg-[#eeeade] hover:bg-[#f8f4e7]"
-                    dir="ltr"
-                  >
-                    <div className="flex items-center gap-2">
-                      {Icon && <Icon className="size-4" />}
-                      <span>{platform?.label ?? link.type}</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground" dir="ltr">
-                      {truncateString(link.url, 20)}
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-          <div
-            className={cn(
-              "flex my-5",
-              service?.experience.length > 15 ||
-                service?.location.length > 15 ||
-                service?.price_range.length > 15
-                ? "flex-col"
-                : "flex-col md:flex-row md:items-center md:gap-8",
-            )}
-          >
-            <div className="flex items-start sm:items-center gap-4">
-              <h3 className="text-lg font-semibold text-nowrap">
-                {t("service.price")}
-              </h3>
-              <h2 className="text-xl font-semibold text-primary-ink text-nowrap">
-                {service?.price_range}
-              </h2>
-            </div>
-
-            <Separator
-              orientation="vertical"
-              className="h-5 mt-3 hidden md:block"
-            />
-            <div className="flex items-start sm:items-center gap-4">
-              <h3 className="text-lg font-semibold text-nowrap">
-                {t("service.experience")}
-              </h3>
-              <h2 className="text-xl font-semibold text-primary-ink text-nowrap">
-                {service?.experience}
-              </h2>
-            </div>
-
-            <Separator
-              orientation="vertical"
-              className="h-5 mt-3 hidden md:block"
-            />
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              {service?.is_online ? (
-                <>
-                  <h2 className="text-xl font-semibold text-primary-ink text-nowrap">
-                    {t("service.online")}
-                  </h2>
-                </>
-              ) : (
-                <>
-                  <h3 className="text-lg font-semibold mt-4 text-nowrap">
-                    {t("service.location")}
-                  </h3>
-                  <h2 className="text-xl font-semibold text-primary-ink text-nowrap">
-                    {service?.location}
-                  </h2>
-                </>
-              )}
-            </div>
-          </div>
-          <Separator />
-          <div className="space-y-3" dir={lang === "ar" ? "rtl" : "ltr"}>
-            <h3 className="text-xl font-semibold mt-4 text-start">
-              {t("service.contact_info")}
-            </h3>
-            <div className="space-y-2 text-muted-foreground text-start ">
-              <p>
-                {t("service.provider_name")} {service?.publisher.full_name}
-              </p>
-              <p>
-                {t("service.email")}: {service?.email}
-              </p>
-              <p>
-                {t("service.phone")}: {service?.phone}
-              </p>
-            </div>
-          </div>
-
-          {service.with_appointments && (
-            <ServiceReservations
-              reservations={reservations}
-              latestReservation={latestReservation}
-              canReserve={availability.canReserve}
-              serviceId={service.id}
-              providerId={service.user_id}
-              userId={userId}
+      <Section title={t("service.details")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {service?.experience && (
+            <Fact
+              icon={Award}
+              label={t("service.experience")}
+              value={service.experience}
             />
           )}
-        </CardContent>
-      </CardHeader>
-    </Card>
+          {service?.is_online ? (
+            <Fact icon={Globe} label={t("service.location")} value={t("service.online")} />
+          ) : (
+            <Fact
+              icon={MapPin}
+              label={t("service.location")}
+              value={t(service?.location)}
+            />
+          )}
+        </div>
+      </Section>
+
+      {links.length > 0 && (
+        <Section title={t("service.links").replace(/[:：]\s*$/, "")}>
+          <div className="flex flex-wrap gap-2">
+            {links.map((link, index) => {
+              const platform = getPlatform(link.type);
+              const Icon = platform?.icon ?? ExternalLink;
+              return (
+                <a
+                  key={index}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2 transition-colors hover:border-primary/30 hover:bg-accent/40"
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span className="text-sm font-medium">
+                    {platform?.label ?? link.type}
+                  </span>
+                  <ExternalLink className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary-ink" />
+                </a>
+              );
+            })}
+          </div>
+        </Section>
+      )}
+
+      {service.with_appointments && (
+        <Section title={t("service.with_appointments")}>
+          <ServiceReservations
+            reservations={reservations}
+            latestReservation={latestReservation}
+            canReserve={availability.canReserve}
+            serviceId={service.id}
+            providerId={service.user_id}
+            userId={userId}
+          />
+        </Section>
+      )}
+    </div>
   );
 };
 

@@ -142,7 +142,7 @@ const DateDialog = ({
                   : "flex-row justify-between items-center",
               )}
             >
-              <div className={cn(isMobile ? "" : "mr-2 z-10 fixed")}>
+              <div className={cn(isMobile ? "" : "me-2 z-10 fixed")}>
                 <p className="flex items-center">
                   {truncateString(res.service.title, 15)}
                   <Dot />
@@ -167,7 +167,7 @@ const DateDialog = ({
                     variant="default"
                     className="bg-green-600 hover:bg-green-500 group min-w-12 flex items-center justify-center sticky z-50 transition-transform overflow-hidden"
                   >
-                    <span className="opacity-0 group-hover:opacity-100 -mr-24 group-hover:mr-0 transition-all duration-300 text-green-600 group-hover:text-muted">
+                    <span className="opacity-0 group-hover:opacity-100 -me-24 group-hover:me-0 transition-all duration-300 text-green-600 group-hover:text-muted">
                       {t("event.accept")}
                     </span>
                     <CircleCheck size={18} />
@@ -177,7 +177,7 @@ const DateDialog = ({
                     variant="destructive"
                     className="min-w-12 flex group items-center justify-center sticky z-50 overflow-hidden"
                   >
-                    <span className="opacity-0 group-hover:opacity-100 -mr-24 group-hover:mr-0  transition-all duration-300 text-destructive group-hover:text-muted">
+                    <span className="opacity-0 group-hover:opacity-100 -me-24 group-hover:me-0  transition-all duration-300 text-destructive group-hover:text-muted">
                       {t("event.reject")}
                     </span>
                     <CircleX size={18} />

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { useServiceForm } from "@/hooks/useServiceForm";
 import ServiceFormHeader from "./ServiceFormHeader";
@@ -22,8 +23,22 @@ interface ServiceFormProps {
   serviceToEdit?: Service | null;
 }
 
+/** Groups related fields under a heading, separated by a rule. */
+const FormSection = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) => (
+  <section className="space-y-5 border-t pt-8 first:border-t-0 first:pt-0">
+    <h2 className="text-base font-semibold">{title}</h2>
+    {children}
+  </section>
+);
+
 const ServiceForm = ({ serviceToEdit }: ServiceFormProps) => {
-  const lang = localStorage.getItem("language") || "en";
+  const { t } = useTranslation("services");
   const {
     formData,
     handleInputChange,
@@ -53,17 +68,14 @@ const ServiceForm = ({ serviceToEdit }: ServiceFormProps) => {
   );
 
   return (
-    <Card dir={lang === "ar" ? "rtl" : "ltr"}>
+    <Card className="shadow-sm">
       <ServiceFormHeader
         isEditMode={isEditMode}
         hasPendingService={!!pendingService && !isEditMode}
       />
-      <CardContent className="px-2 py-1" dir={lang == "ar" ? "rtl" : "ltr"}>
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-3 md:space-y-6"
-          dir={lang == "ar" ? "rtl" : "ltr"}
-        >
+      <CardContent className="p-5 pt-0 md:p-8 md:pt-0">
+        <form onSubmit={handleSubmit} className="space-y-10">
+          <FormSection title={t("post_service.section_basics")}>
           <ServiceBasicInfo
             title={formData.title}
             category={formData.category}
@@ -79,8 +91,10 @@ const ServiceForm = ({ serviceToEdit }: ServiceFormProps) => {
             categoryError={getFieldError("category")}
             descriptionError={getFieldError("description")}
           />
+          </FormSection>
 
-          <div className="w-full grid grid-cols-2 gap-7 items-end justify-center">
+          <FormSection title={t("post_service.section_pricing")}>
+          <div className="grid items-end gap-4 sm:grid-cols-2">
             <ServicePricing
               price={formData.price}
               onPriceChange={(value) => handleInputChange("price", value)}
@@ -100,6 +114,15 @@ const ServiceForm = ({ serviceToEdit }: ServiceFormProps) => {
             />
           </div>
 
+          <ServiceExperience
+            experience={formData.experience}
+            onExperienceChange={(value) =>
+              handleInputChange("experience", value)
+            }
+          />
+          </FormSection>
+
+          <FormSection title={t("post_service.section_contact")}>
           <ServiceLocation
             is_online={formData.is_online}
             onOnlineChange={(value) => handleInputChange("is_online", value)}
@@ -131,13 +154,9 @@ const ServiceForm = ({ serviceToEdit }: ServiceFormProps) => {
             error={getFieldError("whatsapp_number")}
           />
 
-          <ServiceExperience
-            experience={formData.experience}
-            onExperienceChange={(value) =>
-              handleInputChange("experience", value)
-            }
-          />
+          </FormSection>
 
+          <FormSection title={t("post_service.section_media")}>
           {/* <ServicePortfolio onImagesChange={(images) => {
             handleInputChange('images', images);
           }} /> */}
@@ -145,6 +164,7 @@ const ServiceForm = ({ serviceToEdit }: ServiceFormProps) => {
             onMediaChange={handleMediaChange}
             serviceMedia={serviceToEdit?.service_media}
           />
+          </FormSection>
 
           <ServiceFormSubmit
             savePendingService={() => {

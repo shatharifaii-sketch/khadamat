@@ -1,61 +1,49 @@
-import { GeneratedAvatar } from '@/components/GeneratedAvatar';
-import { Avatar, AvatarImage } from '@/components/ui/avatar';
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator';
-import { PublicReview } from '@/hooks/UseServiceReviews'
-import { Tables } from '@/integrations/supabase/types'
-import { truncateString } from '@/lib/utils';
-import { StarIcon, Stars } from 'lucide-react'
+import { GeneratedAvatar } from "@/components/GeneratedAvatar";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Card } from "@/components/ui/card";
+import { PublicReview } from "@/hooks/UseServiceReviews";
+import { StarIcon } from "lucide-react";
 
 interface Props {
-    review: PublicReview;
+  review: PublicReview;
 }
 
-const ReviewCard = ({
-    review
-}: Props) => {
-    return (
-        <Card className='md:min-w-96 min-w-62 py-1 md:py-2 md:p-4 hover:shadow-md transition-shadow cursor-pointer min-h-[160px] md:min-h-[250px]'>
-            <CardHeader className='flex flex-row justify-between items-center px-5 py-2 md:px-8 md:py-5'>
-                <div className='flex gap-2 items-center'>
-                    {
-                        review?.reviewer.profile_image_url ? (
-                            <Avatar className='size-7'>
-                                <AvatarImage
-                                    src={review.reviewer.profile_image_url}
-                                />
-                            </Avatar>
-                        ) : (
-                            <GeneratedAvatar
-                                seed={review.reviewer.full_name}
-                                variant="initials"
-                                className="size-7"
-                            />
-                        )
-                    }
-                    <h3>{review.reviewer.full_name}</h3>
-                </div>
-                <div className='flex mt-2 items-center justify-start gap-2' dir='ltr'>
-                    <div className='flex gap-1'>
-                        {[...Array(5)].map((_, index) => (
-                        <StarIcon
-                            key={index} 
-                            size={18}
-                            fill={index < review.rating ? '#fbbf24' : 'none'}
-                            stroke={index < review.rating ? '#fbbf24' : '#d1d5db'}
-                        />
-                    ))}
-                    </div>
-                    <span className='text-muted-foreground opacity-60'>{review.rating}/5</span>
-                </div>
-            </CardHeader>
-            <CardContent className='pt-4'>
-                <p className='text-sm text-muted-foreground text-start'>
-                    {truncateString(review.review_body, 200)}
-                </p>
-            </CardContent>
-        </Card>
-    )
-}
+const ReviewCard = ({ review }: Props) => (
+  <Card className="flex h-full flex-col gap-3 p-4 shadow-none transition-colors hover:border-primary/25 hover:bg-accent/20">
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        {review?.reviewer.profile_image_url ? (
+          <Avatar className="size-8">
+            <AvatarImage src={review.reviewer.profile_image_url} />
+          </Avatar>
+        ) : (
+          <GeneratedAvatar
+            seed={review.reviewer.full_name}
+            variant="initials"
+            className="size-8"
+          />
+        )}
+        <p className="truncate text-sm font-semibold">
+          {review.reviewer.full_name}
+        </p>
+      </div>
+      <div className="flex shrink-0 gap-0.5" dir="ltr" aria-label={`${review.rating}/5`}>
+        {[...Array(5)].map((_, index) => (
+          <StarIcon
+            key={index}
+            className={
+              index < review.rating
+                ? "size-3.5 fill-amber-400 stroke-amber-400"
+                : "size-3.5 stroke-border"
+            }
+          />
+        ))}
+      </div>
+    </div>
+    <p className="line-clamp-4 text-sm leading-relaxed text-muted-foreground">
+      {review.review_body}
+    </p>
+  </Card>
+);
 
-export default ReviewCard
+export default ReviewCard;

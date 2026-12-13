@@ -1,30 +1,31 @@
-import { Eye, Loader, Loader2 } from 'lucide-react'
-import { Skeleton } from '../ui/skeleton'
+import { Skeleton } from "../ui/skeleton";
 
-const ServiceLoading = () => {
-  return (
-    <div>
-      <div className='flex flex-row justify-between items-center mb-4'>
-        <div className='flex flex-row gap-4 justify-start items-center'>
-          <Skeleton className='size-10 rounded-full border' />
-          <Skeleton className='h-8 min-w-37.5 border' />
-        </div>
-        
+/** Mirrors the service page layout while it loads. */
+const ServiceLoading = () => (
+  <div
+    role="status"
+    aria-busy="true"
+    className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-x-10"
+  >
+    <div className="space-y-5">
+      <Skeleton className="aspect-[16/10] w-full rounded-xl" />
+      <div className="space-y-3">
+        <Skeleton className="h-6 w-28 rounded-full" />
+        <Skeleton className="h-8 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
       </div>
-
-      <div>
-        <div className='h-105 w-full bg-card rounded-md'>
-          <div className='flex items-center px-10 py-7 justify-between'>
-            <Skeleton className='h-10 w-37.5 rounded-md' />
-            <div className='flex items-center gap-2'>
-              <Loader className='animate-spin text-muted-foreground/60' />
-              <Eye className='size-6 text-muted-foreground/60' />
-            </div>
-          </div>
-        </div>
+      <div className="space-y-2 pt-4">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-2/3" />
       </div>
     </div>
-  )
-}
+    <div className="space-y-4">
+      <Skeleton className="h-52 w-full rounded-xl" />
+      <Skeleton className="h-32 w-full rounded-xl" />
+    </div>
+  </div>
+);
 
-export default ServiceLoading
+export default ServiceLoading;

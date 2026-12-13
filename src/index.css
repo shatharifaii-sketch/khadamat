@@ -406,11 +406,9 @@
     --ring: oklch(1 0 0);
   }
 
-  /* Right-to-left helper used on a few pages (the font comes from body) */
-  .arabic {
-    direction: rtl;
-    text-align: right;
-  }
+  /* Legacy class, kept as a no-op: direction now comes from <html dir>,
+     which i18n sets for the current language. */
+  .arabic {}
 
   .text-large {
     font-size: 1.125rem;
@@ -458,5 +456,23 @@
 @media (width < 48rem) {
   body:has(.mobile-tabbar) {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Auth pages: soft warm glow behind the card. */
+@layer components {
+  .auth-backdrop {
+    background:
+      radial-gradient(60rem 30rem at 50% -10%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%),
+      var(--background);
+  }
+}
+
+/* Home hero: soft warm glow at the top. */
+@layer components {
+  .hero-backdrop {
+    background:
+      radial-gradient(50rem 22rem at 50% 0%, color-mix(in oklab, var(--primary) 11%, transparent), transparent 70%),
+      linear-gradient(to bottom, var(--brand-soft), var(--background));
   }
 }

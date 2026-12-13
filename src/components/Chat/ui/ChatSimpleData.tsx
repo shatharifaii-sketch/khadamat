@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { GeneratedAvatar } from '@/components/GeneratedAvatar';
 import ReportDrawer from '@/components/ReportDrawer';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
@@ -17,29 +18,13 @@ interface Props {
 }
 
 const ChatSimpleData = ({ user }: Props) => {
+  const { t } = useTranslation('chat');
   return (
-    <div className='flex justify-between items-center'>
-      <div>
-        <Popover>
-          <PopoverTrigger className='hover:bg-muted p-2 rounded-full'>
-            <EllipsisVertical className='size-6 text-muted-foreground' />
-          </PopoverTrigger>
-          <PopoverContent className='p-1 w-fit'>
-            <ReportDrawer
-              itemId={user.id}
-              itemType='user'
-              itemLabel={user.full_name}
-            />
-          </PopoverContent>
-        </Popover>
-      </div>
-      <div className='flex items-center gap-2 justify-end'>
-        <h1 className='text-xl md:text-2xl'>{user.full_name}</h1>
+    <div className='flex items-center justify-between gap-3'>
+      <div className='flex min-w-0 items-center gap-3'>
         {user.profile_image_url ? (
           <Avatar className='size-10'>
-            <AvatarImage
-              src={user.profile_image_url}
-            />
+            <AvatarImage src={user.profile_image_url} />
           </Avatar>
         ) : (
           <GeneratedAvatar
@@ -48,7 +33,24 @@ const ChatSimpleData = ({ user }: Props) => {
             className="size-10"
           />
         )}
+        <h1 className='truncate text-lg font-semibold'>{user.full_name}</h1>
       </div>
+      <Popover>
+        <PopoverTrigger
+          aria-label={t('more_options')}
+          className='flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
+        >
+          <EllipsisVertical className='size-5' />
+        </PopoverTrigger>
+        <PopoverContent align='end' className='w-fit p-1'>
+          <ReportDrawer
+            itemId={user.id}
+            itemType='user'
+            itemLabel={user.full_name}
+            showLabel
+          />
+        </PopoverContent>
+      </Popover>
     </div>
   )
 }

@@ -18,19 +18,19 @@ function UserTransactions() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="text-right">
+                            <TableHead className="text-start">
                                 {t("transactions.date")}
                             </TableHead>
-                            <TableHead className="text-right">
+                            <TableHead className="text-start">
                                 {t("transactions.amount")}
                             </TableHead>
-                            <TableHead className="text-right">
+                            <TableHead className="text-start">
                                 {t("transactions.subscription_type")}
                             </TableHead>
-                            <TableHead className="text-right">
+                            <TableHead className="text-start">
                                 {t("transactions.status")}
                             </TableHead>
-                            <TableHead className='text-right'>
+                            <TableHead className='text-start'>
                                 {t("transactions.receipt")}
                             </TableHead>
                         </TableRow>

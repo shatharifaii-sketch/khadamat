@@ -16,12 +16,18 @@ interface ReportProps {
     itemId: string;
     itemType: string;
     itemLabel: string;
+    /** Extra classes for the trigger button (e.g. "w-full"). */
+    triggerClassName?: string;
+    /** Always show the text label, also on mobile. */
+    showLabel?: boolean;
 }
 
 const ReportDrawer = ({
     itemId,
     itemType,
-    itemLabel
+    itemLabel,
+    triggerClassName,
+    showLabel = false
 }: ReportProps) => {
     const { t } = useTranslation("services");
     const lang = localStorage.getItem("language") || "en"
@@ -77,9 +83,13 @@ const ReportDrawer = ({
         <>
             <Drawer open={openDrawer} onOpenChange={setOpenDrawer}>
                 <DrawerTrigger asChild>
-                    <Button variant="outline" className="max-w-full">
+                    <Button
+                        variant="outline"
+                        className={cn("max-w-full", triggerClassName)}
+                        aria-label={t("service.report.report_button")}
+                    >
                         <Flag />
-                        <span className={cn(isMobile ? "hidden" : "block")}>{t("service.report.report_button")}</span>
+                        <span className={cn("truncate", isMobile && !showLabel && "hidden")}>{t("service.report.report_button")}</span>
                     </Button>
                 </DrawerTrigger>
                 <DrawerContent className={cn(

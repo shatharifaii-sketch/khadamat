@@ -5,7 +5,6 @@ import useStripe from "@/hooks/use-stripe";
 import { cn } from "@/lib/utils";
 import {
   CheckCircle2,
-  Home,
   LoaderCircle,
   Sparkles,
   ShoppingBag
@@ -58,23 +57,15 @@ const ExtraServicePaymentSuccess = () => {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-background to-muted/40 flex flex-col items-center justify-center px-4 py-12">
+    <div className="auth-backdrop flex min-h-dvh flex-col items-center justify-center px-4 py-12">
       {/* HEADER */}
       <div className="text-center mb-8">
         <Link
-          to="/"
-          className="inline-flex items-center space-x-2 space-x-reverse mb-6"
-        >
-          <div className="bg-primary text-primary-foreground p-2 rounded-xl shadow-md">
-            <Home size={24} />
-          </div>
-
-          <img
-            src="/application_logo_cut.png"
-            className="h-12"
-            alt="cut logo"
-          />
-        </Link>
+            to="/"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
+          </Link>
       </div>
 
       {/* LOADING */}
@@ -192,10 +183,7 @@ const ExtraServicePaymentSuccess = () => {
 
                 <ul
                   className={cn(
-                    "space-y-2 text-sm text-muted-foreground",
-                    lang === "ar"
-                      ? "list-disc pr-5"
-                      : "list-disc pl-5"
+                    "list-disc space-y-2 ps-5 text-sm text-muted-foreground",
                   )}
                 >
                   <li>

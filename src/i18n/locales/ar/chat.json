@@ -18,6 +18,14 @@
     "send_message_error": "حدث خطأ في ارسال الرسالة. يرجى المحاولة مرة أخرى.",
     "send_button": "إرسال",
     "message_placeholder": "اكتب رسالة",
+    "conversation_unavailable": "المحادثة غير متوفرة",
+    "delete_message": "احذف الرسالة",
+    "message_options": "خيارات الرسالة",
+    "more_options": "خيارات إضافية",
+    "attach_image": "إرفاق صورة",
+    "remove_attachment": "إزالة المرفق",
+    "no_conversations_description": "عندما تتواصل مع مقدم خدمة ستظهر محادثاتك هنا.",
+    "browse_services": "تصفح الخدمات",
     "convos_title": "المحادثات",
     "convos_your_message": "أنت",
     "convos_no_messages": "الرسائل غير موجودة",
@@ -52,7 +60,9 @@
             },
             "rejected": "مرفوض",
             "accepted": "مقبول",
-            "delete_not_allowed": "لا يمكن حذف الاتفاق!"
+            "delete_not_allowed": "لا يمكن حذف الاتفاق!",
+            "accept": "قبول العرض",
+            "reject": "رفض العرض"
         }
     }
 }

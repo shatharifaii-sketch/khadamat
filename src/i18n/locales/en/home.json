@@ -4,12 +4,16 @@
         "subtitle": "In one place",
         "description": "A platform that connects professional service providers with people looking for services in an easy and secure way",
         "find_service": "Find a Service",
-        "post_service": "Post Your Service"
+        "post_service": "Post Your Service",
+        "search_placeholder": "What service do you need? e.g. photography, cleaning…",
+        "search_button": "Search"
     },
     "auth": {
         "welcome_message": "Welcome to our platform!",
         "description": "We are glad to have you on board. Explore the available services or post your own service.",
-        "become_member": "Subscriptions"
+        "become_member": "Subscriptions",
+        "greeting": "Hello, {{name}} 👋",
+        "what_looking": "What are you looking for today?"
     },
     "subscriptions": {
         "drawer": {
@@ -30,7 +34,7 @@
         "error": "An error occurred while loading top categories. Please try again.",
         "empty": "No popular categories are currently available."
     },
-    "active_providers":{
+    "active_providers": {
         "title": "Active Service Providers",
         "description": "Discover the most active professional service providers on our platform",
         "loading": "Loading active service providers...",
@@ -90,5 +94,6 @@
         "subtitle_2": "Be among the first service providers on our platform",
         "post_service": "Start Offering Services",
         "find_service": "Find a Service Now"
-    }
+    },
+    "see_all": "See all"
 }

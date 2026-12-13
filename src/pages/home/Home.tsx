@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import HomeSearch from "@/components/Home/HomeSearch";
+import { categories } from "@/components/FindService/ServiceCategories";
 import { Plus, Search } from "lucide-react";
 
 import { useHomeStats } from "@/hooks/useHomeStats";
@@ -24,45 +26,58 @@ const Home = () => {
     console.error("Error loading home stats:", error);
   }
 
+  const seekerSteps = [1, 2, 3].map((n) => ({
+    title: t(`how_it_works.step_${n}`),
+    desc: t(`how_it_works.step_${n}_desc`),
+  }));
+  const providerSteps = [1, 2, 3].map((n) => ({
+    title: t(`how_it_works.provider_step_${n}`),
+    desc: t(`how_it_works.provider_step_${n}_desc`),
+  }));
+
   return (
     <>
-      {/* Hero Section */}
-      <section className="relative pt-14 md:pt-20 pb-10 px-2 md:px-4 text-center bg-linear-to-br from-accent/30 to-primary/10">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl md:text-6xl font-bold text-foreground mb-2 md:mb-6">
+      {/* Hero */}
+      <section className="hero-backdrop px-4 pb-10 pt-12 md:pb-12 md:pt-20">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-3xl font-bold leading-tight md:text-5xl">
             {t("hero.title")}
-            <span className="text-primary-ink block mt-2">
-              {t("hero.subtitle")}
-            </span>
+            <span className="mt-1 block text-primary-ink">{t("hero.subtitle")}</span>
           </h1>
-          <p className="text-lg md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
             {t("hero.description")}
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link to="/find-service">
-              <Button
-                size="lg"
-                className="text-xl py-6 px-8 flex items-center gap-3"
-              >
-                <Search size={24} />
-                {t("hero.find_service")}
-              </Button>
-            </Link>
-            <Link to="/post-service">
-              <Button
-                variant="outline"
-                size="lg"
-                className="text-xl py-6 px-8 flex items-center gap-3"
-              >
-                <Plus size={24} />
+
+          <HomeSearch className="mx-auto mt-8 max-w-xl" />
+
+          {/* Quick category links */}
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {categories
+              .filter((c) => c.value !== "other")
+              .map((c) => (
+                <Link
+                  key={c.value}
+                  to={`/find-service?category=${c.value}`}
+                  className="flex h-8 items-center gap-1.5 rounded-full border bg-card/80 px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-accent/60"
+                >
+                  <c.icon className="size-3.5 text-primary-ink" />
+                  {t(c.label, { ns: "services" })}
+                </Link>
+              ))}
+          </div>
+
+          <div className="mt-8 flex justify-center">
+            <Button asChild variant="outline" size="lg" className="h-11">
+              <Link to="/post-service">
+                <Plus />
                 {t("hero.post_service")}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
+      {/* Stats */}
       <StatsSection
         serviceProvidersCount={homeStats?.serviceProvidersCount || 0}
         publishedServicesCount={homeStats?.publishedServicesCount || 0}
@@ -76,129 +91,42 @@ const Home = () => {
       />
 
       {/* How it Works */}
-      <section className="py-7 md:py-14 px-4 bg-muted/50">
-        <div className="max-w-6xl mx-auto">
-          <div
-            className="text-center mb-12"
-            dir={lang === "ar" ? "rtl" : "ltr"}
-          >
-            <h2 className="text-xl md:text-4xl font-bold text-foreground mb-4">
-              {t("how_it_works.title")}
-            </h2>
-            <p className="text-md md:text-xl text-muted-foreground">
+      <section className="bg-muted/50 px-4 py-12 md:py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-8 text-center md:mb-10">
+            <h2 className="text-2xl font-bold md:text-3xl">{t("how_it_works.title")}</h2>
+            <p className="mt-2 text-muted-foreground md:text-lg">
               {t("how_it_works.description")}
             </p>
           </div>
 
-          <div
-            className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-12"
-            dir={lang === "ar" ? "rtl" : "ltr"}
-          >
-            {/* For Service Seekers */}
-            <Card className="px-2 md:p-8">
-              <CardHeader className="text-center">
-                <Search className="text-primary-ink mx-auto mb-2 md:mb-4 size-8 md:size-16" />
-                <CardTitle className="text-lg md:text-2xl mb-4">
-                  {t("how_it_works.for_seekers")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4">
-                    <div className="text-sm md:text-md bg-primary text-primary-foreground rounded-full min-w-6 min-h-6 md:min-w-8 md:min-h-8 flex items-center justify-center font-bold">
-                      1
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-sm md:text-large md:mb-1 text-start">
-                        {t("how_it_works.step_1")}
-                      </h4>
-                      <p className="text-muted-foreground text-xs md:text-md text-start">
-                        {t("how_it_works.step_1_desc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <div className="text-sm md:text-md bg-primary text-primary-foreground rounded-full min-w-6 min-h-6 md:min-w-8 md:min-h-8 flex items-center justify-center font-bold">
-                      2
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-sm md:text-large md:mb-1 text-start">
-                        {t("how_it_works.step_2")}
-                      </h4>
-                      <p className="text-muted-foreground text-xs md:text-md text-start">
-                        {t("how_it_works.step_2_desc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <div className="text-sm md:text-md bg-primary text-primary-foreground rounded-full min-w-6 min-h-6 md:min-w-8 md:min-h-8 flex items-center justify-center font-bold">
-                      3
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-sm md:text-large md:mb-1 text-start">
-                        {t("how_it_works.step_3")}
-                      </h4>
-                      <p className="text-muted-foreground text-xs md:text-md text-start">
-                        {t("how_it_works.step_3_desc")}
-                      </p>
-                    </div>
-                  </div>
+          <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+            {[
+              { icon: Search, title: t("how_it_works.for_seekers"), steps: seekerSteps },
+              { icon: Plus, title: t("how_it_works.for_providers"), steps: providerSteps },
+            ].map((col) => (
+              <Card key={col.title} className="p-5 shadow-sm md:p-7">
+                <div className="mb-5 flex items-center gap-3">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                    <col.icon className="size-5" />
+                  </span>
+                  <h3 className="text-lg font-semibold md:text-xl">{col.title}</h3>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* For Service Providers */}
-            <Card className="px-2 md:p-8">
-              <CardHeader className="text-center">
-                <Plus className="text-primary-ink mx-auto mb-2 md:mb-4 size-8 md:size-16" />
-                <CardTitle className="text-lg md:text-2xl mb-4">
-                  {t("how_it_works.for_providers")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4">
-                    <div className="text-sm md:text-md bg-primary text-primary-foreground rounded-full min-w-6 min-h-6 md:min-w-8 md:min-h-8 flex items-center justify-center font-bold">
-                      1
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-sm md:text-large md:mb-1 text-start">
-                        {t("how_it_works.provider_step_1")}
-                      </h4>
-                      <p className="text-muted-foreground text-xs md:text-md text-start">
-                        {t("how_it_works.provider_step_1_desc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <div className="text-sm md:text-md bg-primary text-primary-foreground rounded-full min-w-6 min-h-6 md:min-w-8 md:min-h-8 flex items-center justify-center font-bold">
-                      2
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-sm md:text-large md:mb-1 text-start">
-                        {t("how_it_works.provider_step_2")}
-                      </h4>
-                      <p className="text-muted-foreground text-xs md:text-md text-start">
-                        {t("how_it_works.provider_step_2_desc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <div className="text-sm md:text-sm bg-primary text-primary-foreground rounded-full min-w-6 min-h-6 md:min-w-8 md:min-h-8 flex items-center justify-center font-bold">
-                      3
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-sm md:text-large md:mb-1 text-start">
-                        {t("how_it_works.provider_step_3")}
-                      </h4>
-                      <p className="text-muted-foreground text-xs md:text-md text-start">
-                        {t("how_it_works.provider_step_3_desc")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                <ol className="space-y-4">
+                  {col.steps.map((step, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-semibold">{step.title}</p>
+                        <p className="text-sm text-muted-foreground">{step.desc}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
@@ -209,20 +137,19 @@ const Home = () => {
       <section
         className={
           user && hasSubscription
-            ? "py-8 md:py-14 px-1 md:px-4 bg-primary text-primary-foreground"
-            : "py-8 md:py-14 px-1 md:px-4 bg-brand-soft text-foreground"
+            ? "px-4 py-12 md:py-16 bg-primary text-primary-foreground"
+            : "px-4 py-12 md:py-16 bg-brand-soft text-foreground"
         }
-        dir={lang === "ar" ? "rtl" : "ltr"}
       >
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-2xl md:text-4xl font-bold mb-3 md:mb-6">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="mb-3 text-2xl font-bold md:text-4xl">
             {t("cta.title")}
           </h2>
           <p
             className={
               user && hasSubscription
-                ? "text-xl mb-4 md:mb-8 opacity-90"
-                : "text-xl mb-4 md:mb-8 text-muted-foreground"
+                ? "mb-6 text-lg opacity-90 md:mb-8"
+                : "mb-6 text-lg text-muted-foreground md:mb-8"
             }
           >
             {homeStats?.serviceProvidersCount &&
@@ -232,24 +159,17 @@ const Home = () => {
           </p>
           {user && hasSubscription ? (
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/post-service">
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  className="text-xl py-6 px-8"
-                >
-                  {t("cta.post_service")}
-                </Button>
-              </Link>
-              <Link to="/find-service">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="text-xl py-6 px-8 bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary-ink"
-                >
-                  {t("cta.find_service")}
-                </Button>
-              </Link>
+              <Button asChild size="lg" variant="secondary" className="h-12 px-6">
+                <Link to="/post-service">{t("cta.post_service")}</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-12 border-primary-foreground bg-transparent px-6 text-primary-foreground hover:bg-primary-foreground hover:text-primary-ink"
+              >
+                <Link to="/find-service">{t("cta.find_service")}</Link>
+              </Button>
             </div>
           ) : (
             <div>

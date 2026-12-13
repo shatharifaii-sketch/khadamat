@@ -1,3 +1,4 @@
+import { categories } from "@/components/FindService/ServiceCategories";
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -75,7 +76,7 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
   return (
     <Card>
       <CardHeader className='flex flex-col gap-3'>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-start" dir={lang === "en" ? "ltr" : "rtl"}>{t("table.service_management.title")}</CardTitle>
           <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
             <DialogTrigger asChild>
@@ -101,7 +102,7 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel className='text-right px-3 text-muted-foreground'>
+              <SelectLabel className='text-start px-3 text-muted-foreground'>
                 {t("table.service_management.sort.label")}
               </SelectLabel>
               <SelectItem value="date-desc">{t("table.service_management.sort.newest")}</SelectItem>
@@ -114,41 +115,48 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
         
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table className="min-w-[640px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
-              <TableHead className='text-end'>{t("table.service_management.table.title")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.category")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.provider")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.views")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.status")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.actions")}</TableHead>
+              <TableHead>{t("table.service_management.table.title")}</TableHead>
+              <TableHead>{t("table.service_management.table.category")}</TableHead>
+              <TableHead>{t("table.service_management.table.provider")}</TableHead>
+              <TableHead>{t("table.service_management.table.views")}</TableHead>
+              <TableHead>{t("table.service_management.table.status")}</TableHead>
+              <TableHead className="w-px text-end">{t("table.service_management.table.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
+            {!services?.length && (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                  {t("table.empty")}
+                </TableCell>
+              </TableRow>
+            )}
             {services?.map((service) => (
               <TableRow key={service.id}>
-                <TableCell className="font-medium max-w-xs truncate">
-                  {truncateString(service.title, 20)}
+                <TableCell className="max-w-[16rem] truncate font-medium">
+                  {service.title}
                 </TableCell>
-                <TableCell>{service.category}</TableCell>
-                <TableCell>{service.publisher?.full_name || 'غير محدد'}</TableCell>
+                <TableCell>{t(categories.find((cat) => cat.value === service.category)?.label ?? service.category, { ns: "services" })}</TableCell>
+                <TableCell>{service.publisher?.full_name || "-"}</TableCell>
                 <TableCell>{service.views}</TableCell>
                 <TableCell>
                   <Badge variant={service.status === 'published' ? 'default' : 'secondary'}>
                     {service.status === 'published' ? t("table.service_management.status.published") : service.status === 'draft' ? t("table.service_management.status.draft") : t("table.service_management.status.disabled")}
                   </Badge>
                 </TableCell>
-                <TableCell className='flex justify-center'>
-                  <div className="flex gap-2">
-                    <Button variant='link' size='sm' className='outline-primary outline-solid outline-1'>
-                      <NavLink to={`/find-service/${service.id}`} className="flex items-center justify-center">
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <Button asChild size="sm" variant="outline" aria-label={service.title}>
+                      <NavLink to={`/find-service/${service.id}`}>
                         <Eye className="size-4" />
                       </NavLink>
                     </Button>
                     <Dialog open={editingService?.id === service.id} onOpenChange={(open) => !open && setEditingService(null)}>
                       <DialogTrigger asChild>
-                        <Button size="sm" variant="outline" onClick={() => setEditingService(service)}>
+                        <Button size="sm" variant="outline" onClick={() => setEditingService(service)} aria-label={t("table.service_management.edit_service")}>
                           <Edit className="size-4" />
                         </Button>
                       </DialogTrigger>
@@ -163,7 +171,7 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
 
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="destructive">
+                        <Button size="sm" variant="destructive" aria-label={t("table.service_management.delete_dialog.title")}>
                           <Trash2 className="size-4" />
                         </Button>
                       </AlertDialogTrigger>

@@ -95,16 +95,16 @@ const ServicePortfolio = ({ onMediaChange }: ServicePortfolioProps) => {
               <button
                 type="button"
                 onClick={() => removeImage(item.id, item.type)}
-                className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute -top-2 -end-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <X size={16} />
               </button>
-              <div className="absolute bottom-2 left-2 right-2 bg-black/50 text-white text-xs p-1 rounded truncate opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute bottom-2 start-2 end-2 bg-black/50 text-white text-xs p-1 rounded truncate opacity-0 group-hover:opacity-100 transition-opacity">
                 {item.name}
               </div>
 
               {item.type === "video" && (
-                <div className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
+                <div className="absolute top-2 start-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
                   VIDEO
                 </div>
               )}

@@ -55,9 +55,9 @@ const ProviderProfileModal = ({ service, isOpen, onClose }: ProviderProfileModal
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto arabic">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-right text-2xl">ملف مقدم الخدمة</DialogTitle>
+          <DialogTitle className="text-start text-2xl">ملف مقدم الخدمة</DialogTitle>
         </DialogHeader>
         
         {isLoading ? (
@@ -67,7 +67,7 @@ const ProviderProfileModal = ({ service, isOpen, onClose }: ProviderProfileModal
         ) : (
           <div className="space-y-6">
             <div className="flex items-center gap-4 justify-end">
-              <div className="text-right">
+              <div className="text-start">
                 <h2 className="text-xl font-semibold">{providerName}</h2>
                 {profile?.location && (
                   <div className="flex items-center gap-1 justify-end mt-1">
@@ -83,7 +83,7 @@ const ProviderProfileModal = ({ service, isOpen, onClose }: ProviderProfileModal
             </div>
 
             {profile?.bio && (
-              <div className="text-right">
+              <div className="text-start">
                 <h3 className="font-semibold mb-2 flex items-center gap-2 justify-end">
                   <User size={16} />
                   نبذة شخصية
@@ -93,7 +93,7 @@ const ProviderProfileModal = ({ service, isOpen, onClose }: ProviderProfileModal
             )}
 
             {profile?.experience_years && (
-              <div className="text-right">
+              <div className="text-start">
                 <h3 className="font-semibold mb-2 flex items-center gap-2 justify-end">
                   <Briefcase size={16} />
                   سنوات الخبرة
@@ -103,7 +103,7 @@ const ProviderProfileModal = ({ service, isOpen, onClose }: ProviderProfileModal
             )}
 
             {providerServices && providerServices.length > 0 && (
-              <div className="text-right">
+              <div className="text-start">
                 <h3 className="font-semibold mb-3 flex items-center gap-2 justify-end">
                   <Calendar size={16} />
                   الخدمات المتاحة ({providerServices.length})
@@ -123,7 +123,7 @@ const ProviderProfileModal = ({ service, isOpen, onClose }: ProviderProfileModal
             )}
 
             {profile?.created_at && (
-              <div className="text-right pt-4 border-t">
+              <div className="text-start pt-4 border-t">
                 <p className="text-sm text-muted-foreground">
                   عضو منذ: {new Date(profile.created_at).toLocaleDateString('ar-SA')}
                 </p>

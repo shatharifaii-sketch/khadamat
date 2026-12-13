@@ -1,70 +1,86 @@
-import { categories } from '@/components/FindService/ServiceCategories';
-import { GeneratedAvatar } from '@/components/GeneratedAvatar';
-import { Avatar, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router-dom';
+import { Badge } from "@/components/ui/badge";
+import { CalendarCheck, Eye, Globe, MapPin } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import ReviewsComponent from "./ReviewsComponent";
 
 interface Props {
-  publisherId: string;
   title: string;
-  category: string;
-  publisherName?: string;
-  publisherImage?: string;
+  categoryName: string;
+  location?: string;
+  isOnline?: boolean;
+  views: number;
+  averageRating: number;
+  reviewCount: number;
   updatedAt: string;
-  serviceId: string;
+  withAppointments?: boolean;
 }
 
 const ServiceHeader = ({
   title,
-  category,
-  publisherName,
-  publisherImage,
+  categoryName,
+  location,
+  isOnline,
+  views,
+  averageRating,
+  reviewCount,
   updatedAt,
-  publisherId,
-  serviceId
+  withAppointments,
 }: Props) => {
-  const { user } = useAuth();
-  const { t } = useTranslation("services");
+  const { t, i18n } = useTranslation("services");
 
-  const categoryLabel = categories.find(cat => cat.value === category)?.label || category;
+  const updated = updatedAt
+    ? new Intl.DateTimeFormat(i18n.language === "ar" ? "ar" : "en", {
+        dateStyle: "medium",
+      }).format(new Date(updatedAt))
+    : null;
 
   return (
-    <div className='flex flex-col gap-3'>
-      <div className='flex flex-col gap-3'>
-        <h1 className='md:text-4xl text-wrap text-2xl'>{title}</h1>
-        <div className='flex items-center justify-between'>
-          <Badge variant="secondary" className="text-sm font-medium text-center px-3 py-1 w-fit">
-            {t(categoryLabel)}
+    <header className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="soft" className="px-3 py-1 text-[13px]">
+          {categoryName}
+        </Badge>
+        {withAppointments && (
+          <Badge variant="success" className="px-3 py-1 text-[13px]">
+            <CalendarCheck />
+            {t("service.booking_available")}
           </Badge>
-          <p className='text-start md:text-end text-muted-foreground text-sm px-2'>{updatedAt.split('T')[0]}</p>
-        </div>
-      </div>
-      <NavLink
-        to={user?.id === publisherId 
-          ? '/account' 
-          : `/profile/${publisherId}?serviceId=${encodeURIComponent(serviceId)}`
-        }
-        state={{ root: "service" }}
-        className='flex items-center justify-start gap-2 hover:text-primary-ink transition-colors w-fit'>
-        {publisherImage ? (
-          <Avatar className='size-7'>
-            <AvatarImage
-              src={publisherImage}
-            />
-          </Avatar>
-        ) : (
-          <GeneratedAvatar
-            seed={publisherName}
-            variant="initials"
-            className="size-7"
-          />
         )}
-        <h2 className='text-sm md:text-lg font-semibold'>{publisherName}</h2>
-      </NavLink>
-    </div>
-  )
-}
+      </div>
 
-export default ServiceHeader
+      <h1 className="text-2xl leading-tight font-bold wrap-break-word md:text-3xl">
+        {title}
+      </h1>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        {isOnline ? (
+          <span className="flex items-center gap-1.5">
+            <Globe className="size-4" />
+            {t("service.online")}
+          </span>
+        ) : (
+          location && (
+            <span className="flex items-center gap-1.5">
+              <MapPin className="size-4" />
+              {t(location)}
+            </span>
+          )
+        )}
+        <ReviewsComponent
+          avg_rating={averageRating}
+          review_count={reviewCount}
+          className="[&_svg]:size-4"
+        />
+        <span className="flex items-center gap-1.5">
+          <Eye className="size-4" />
+          {views}
+        </span>
+        {updated && (
+          <span>{t("service.updated", { date: updated })}</span>
+        )}
+      </div>
+    </header>
+  );
+};
+
+export default ServiceHeader;
