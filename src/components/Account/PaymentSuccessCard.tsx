@@ -68,7 +68,7 @@ const PaymentSuccessCard = () => {
             className="border-green-600 text-green-600 hover:bg-green-50"
           >
             انشر خدمة جديدة
-            <ArrowRight className="w-3 h-3 mr-1" />
+            <ArrowRight className="w-3 h-3 rtl:rotate-180" />
           </Button>
         </div>
       </CardContent>

@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useChat } from "@/contexts/ChatContext";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Handshake, Paperclip, SendHorizonal, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,7 +22,6 @@ const ChatMessageInput = ({
 }: Props) => {
   const { t } = useTranslation("chat");
 
-  const isMobile = useIsMobile();
 
   const [creatingDeal, setCreatingDeal] = useState<boolean>(false);
   const [file, setFile] = useState<File | null>(null);
@@ -40,7 +38,6 @@ const ChatMessageInput = ({
   useEffect(() => {
     if (attachment) {
       setPreviewURL(attachment);
-      console.log(attachment);
     } else {
       setPreviewURL(null);
     }
@@ -82,7 +79,7 @@ const ChatMessageInput = ({
                 <div className='min-w-[200px] relative max-w-[250px]'>
                     <Button onClick={() => {
                         setReplyToMessage(null);
-                    }} className='absolute bg-red-500 rounded-full top-[-10px] right-[-10px] cursor-pointer text-white size-6 p-1' variant='destructive'>
+                    }} className='absolute bg-red-500 rounded-full top-[-10px] end-[-10px] cursor-pointer text-white size-6 p-1' variant='destructive'>
                         <X className='size-5' />
                     </Button>
                     <p>
@@ -99,8 +96,9 @@ const ChatMessageInput = ({
               setFile(null);
               setPreviewURL(null);
             }}
-            className="absolute bg-red-500 rounded-full top-[-10px] right-[-10px] cursor-pointer text-white size-6 p-1"
+            className="absolute -top-2.5 -end-2.5 size-6 rounded-full p-1"
             variant="destructive"
+            aria-label={t("remove_attachment")}
           >
             <X className="size-5" />
           </Button>
@@ -111,64 +109,61 @@ const ChatMessageInput = ({
           />
         </div>
       )}
-      <form
-        className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 w-full gap-1"
-        dir="ltr"
-        onSubmit={handleSendMessage}
-      >
-        <div className="flex-1 mb-1 col-span-2">
+      <form className="w-full space-y-2" onSubmit={handleSendMessage}>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+          className="hidden"
+        />
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            onClick={handleOpenFilePicker}
+            disabled={!!previewURL}
+            aria-label={t("attach_image")}
+            className="shrink-0 text-muted-foreground"
+          >
+            <Paperclip />
+          </Button>
           <Input
             type="text"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t("message_placeholder")}
-            className="w-full col-span-2"
+            aria-label={t("message_placeholder")}
+            dir="auto"
+            className="h-11 flex-1 rounded-full px-4"
           />
-        </div>
-        <div className="flex flex-col gap-3 pb-2 col-span-1 lg:col-span-2">
-          <div className="flex items-center gap-2">
-            <div className="w-1/3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-              />
+          <Dialog open={creatingDeal} onOpenChange={setCreatingDeal}>
+            <DialogTrigger asChild>
               <Button
                 type="button"
-                onClick={handleOpenFilePicker}
-                variant={previewURL ? "ghost" : "outline"}
-                disabled={!!previewURL}
-                className="w-full"
+                variant="outline"
+                className="h-11 shrink-0 rounded-full"
+                aria-label={t("create_deal")}
               >
-                <Paperclip />
+                <Handshake />
+                <span className="hidden sm:inline">{t("create_deal")}</span>
               </Button>
-            </div>
-            <div className="flex items-center justify-between gap-2 w-full">
-              <Button type="submit" variant="default" className="w-1/2">
-                <SendHorizonal className="w-20 h-20" />
-                {t("send_button")}
-              </Button>
-
-              <Dialog open={creatingDeal} onOpenChange={setCreatingDeal}>
-                <DialogTrigger asChild>
-                  <Button type="button" variant="outline" className="w-1/2">
-                    <Handshake className="w-20 h-20" />
-                    {isMobile ? "" : t("create_deal")}
-                  </Button>
-                </DialogTrigger>
-
-                <DialogContent>
-                  <ChatDealCreateForm
-                    onSuccess={() => setCreatingDeal(false)}
-                  />
-                </DialogContent>
-              </Dialog>
-            </div>
-          </div>
+            </DialogTrigger>
+            <DialogContent>
+              <ChatDealCreateForm onSuccess={() => setCreatingDeal(false)} />
+            </DialogContent>
+          </Dialog>
+          <Button
+            type="submit"
+            size="icon"
+            className="size-11 shrink-0 rounded-full"
+            aria-label={t("send_button")}
+          >
+            <SendHorizonal className="rtl:rotate-180" />
+          </Button>
         </div>
-        <p className="text-muted-foreground text-sm col-span-3 lg:col-span-4">{t("deal_suggestion")}</p>
+        <p className="px-1 text-xs text-muted-foreground">{t("deal_suggestion")}</p>
       </form>
     </div>
   );

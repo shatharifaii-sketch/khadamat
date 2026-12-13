@@ -11,7 +11,6 @@ import { useTranslation } from "react-i18next";
 
 const PostService = () => {
   const { t } = useTranslation("services");
-  const lang = localStorage.getItem("language") || "en";
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const editServiceId = searchParams.get("edit");
@@ -23,7 +22,7 @@ const PostService = () => {
   // Wait for auth to load
   if (loading || isLoading) {
     return (
-      <div className="min-h-screen bg-background arabic">
+      <div className="min-h-screen bg-background">
         <div className="max-w-4xl mx-auto py-12 px-4">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
@@ -111,16 +110,13 @@ const PostService = () => {
   }
 
   return (
-      <div className="max-w-4xl mx-auto py-6 md:py-12 px-2 md:px-4" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-10">
         <PostServiceHeader isEditMode={isEditMode}>
           {isEditMode && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h3 className="text-lg font-semibold text-blue-900 mb-1">
-                {t("post_service.edit_service_title")}
-              </h3>
-              <p className="text-blue-700">
+            <div className="rounded-lg border border-primary/20 bg-brand-soft px-4 py-3 text-brand-soft-foreground">
+              <p className="text-sm">
                 {t("post_service.editing_service")}{" "}
-                <span className="font-medium">{service?.title}</span>
+                <span className="font-semibold">{service?.title}</span>
               </p>
             </div>
           )}

@@ -306,7 +306,6 @@ export const useChatDeals = ({
         throw error;
       }
 
-      console.log("deals", data);
 
       return data as ChatDeal[];
     },
@@ -366,7 +365,7 @@ export const useChatDeals = ({
   } = useMutation({
     mutationKey: ["accept-deal"],
     mutationFn: acceptDealWithId,
-    onSuccess: async ({ success, error, data }) => {
+    onSuccess: async ({ error, data }) => {
       if (error) {
         toast.error(t(error));
       }
@@ -408,7 +407,7 @@ export const useChatDeals = ({
   } = useMutation({
     mutationKey: ["reject-deal"],
     mutationFn: rejectDealWithId,
-    onSuccess: async ({ success, error, data }) => {
+    onSuccess: async ({ error, data }) => {
       if (error) {
         toast.error(t(error));
       }

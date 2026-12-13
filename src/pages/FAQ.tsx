@@ -1,4 +1,3 @@
-import Navigation from '@/components/Navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useTranslation } from 'react-i18next';
 
@@ -28,10 +27,10 @@ const FAQ = () => {
               value={`item-${index}`}
               className="border border-border rounded-lg px-6 data-[state=open]:bg-muted/50"
             >
-              <AccordionTrigger className="text-right text-lg font-medium hover:no-underline py-6">
+              <AccordionTrigger className="text-start text-lg font-medium hover:no-underline py-6">
                 {faq.question}
               </AccordionTrigger>
-              <AccordionContent className="text-right text-muted-foreground pb-6 leading-relaxed text-start">
+              <AccordionContent className="text-start text-muted-foreground pb-6 leading-relaxed text-start">
                 {faq.answer}
               </AccordionContent>
             </AccordionItem>
@@ -44,7 +43,7 @@ const FAQ = () => {
           </p>
           <a 
             href="/contact" 
-            className="text-primary hover:underline font-medium"
+            className="text-primary-ink hover:underline font-medium"
           >
             {t("contact.action")}
           </a>

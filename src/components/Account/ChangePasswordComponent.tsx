@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Label } from '../ui/label';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
@@ -93,13 +93,15 @@ const ChangePasswordComponent = () => {
     }, [changePassword.isSuccess, changePassword.isError, changePassword.mutateAsync, changePassword.error?.message, t]);
 
     return (
-        <>
-            <Label>{t("new_password")}</Label>
+        <div className="flex flex-col gap-2 text-start">
+            <Label>{t("password")}</Label>
+            {/* Mirrors the email field: current value (masked) + action below */}
+            <Input value="••••••••" readOnly disabled aria-hidden tabIndex={-1} />
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                     <Button
                         variant="outline"
-                        className="w-full"
+                        className="w-fit min-w-32"
                     >
                         {t("change_password")}
                     </Button>
@@ -158,7 +160,7 @@ const ChangePasswordComponent = () => {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </>
+        </div>
     )
 }
 

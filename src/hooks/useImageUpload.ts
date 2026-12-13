@@ -106,7 +106,6 @@ export const useImageUpload = () => {
       let thumbnailURL: string | null = null;
 
       if (type === "video") {
-        console.log('Generating thumbnail for video:', type);
         const thumbnailBlob = await generateVideoThumbnail(file);
 
         const thumbnailFile = new File(
@@ -117,13 +116,11 @@ export const useImageUpload = () => {
           }
         )
 
-        console.log('Uploading thumbnail to path:', thumbnailPath);
 
-        const { data: thumbnailData, error: thumbnailError } = await supabase.storage
+        const { error: thumbnailError } = await supabase.storage
           .from("video-thumbnails")
           .upload(thumbnailPath, thumbnailFile);
 
-        console.log('Thumbnail upload response:', { thumbnailData, thumbnailError });
 
         if (thumbnailError) {
           console.error('Thumbnail upload error:', thumbnailError);
@@ -320,7 +317,6 @@ export const useImageUpload = () => {
         return;
       }
 
-      console.log('File deleted successfully');
 
 
       queryClient.invalidateQueries({ queryKey: ['admin-data'] });

@@ -1,29 +1,21 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
-import { Skeleton } from '@/components/ui/skeleton'
-import React from 'react'
+import { Skeleton } from "@/components/ui/skeleton";
 
-const LoadingReviews = () => {
-    return (
-        <div className='flex w-full gap-4 mx-auto items-center justify-start overflow-x-auto'>
-            {[1, 2].map((item, index) => (
-                <Card className='w-96 p-4' key={index}>
-                    <CardHeader className='flex justify-between items-center flex-row'>
-                        <div className='flex  items-center gap-2'>
-                            <Skeleton key={index} className='size-9 rounded-full' />
-                            <Skeleton className='h-6 w-20 rounded-md' />
-                        </div>
-                    </CardHeader>
-                    <Separator />
-                    <CardContent className='pt-4'>
-                        <Skeleton className='h-4 w-full mb-2 rounded-md' />
-                        <Skeleton className='h-4 w-full mb-2 rounded-md' />
-                        <Skeleton className='h-4 w-3/4 rounded-md' />
-                    </CardContent>
-                </Card>
-            ))}
+const LoadingReviews = () => (
+  <div className="space-y-4" role="status" aria-busy="true">
+    <Skeleton className="h-6 w-40" />
+    <div className="grid gap-3 sm:grid-cols-2">
+      {[0, 1].map((i) => (
+        <div key={i} className="space-y-3 rounded-xl border p-4">
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="size-8 rounded-full" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-3/4" />
         </div>
-    )
-}
+      ))}
+    </div>
+  </div>
+);
 
-export default LoadingReviews
+export default LoadingReviews;

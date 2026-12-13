@@ -1,9 +1,6 @@
 import { User } from "@/components/Admin/ui/UserForm";
 import { locations } from "@/components/FindService/ServiceCategories";
 import { ServiceLink } from "@/components/PostService/ServiceLinks";
-import { Service } from "@/hooks/useAdminFunctionality";
-import { Json } from "@/integrations/supabase/types";
-import { isValid } from "date-fns";
 
 export interface ValidationResult {
   isValid: boolean;
@@ -73,12 +70,6 @@ export const validateAdminUserForm = (form: Partial<User>): ValidationResult => 
 
   return { isValid: true, message: "" }
 }
-
-export const validateAdminServiceForm = (formData: Partial<Service>) => {
-  if (!formData.is_online && (formData.location.length === 0 || formData.location)) {
-    return { isValid: false, message: "no_location"}
-  }
-} 
 
 export const validateEmail = (email: string): ValidationResult => {
   if (!email.trim()) {

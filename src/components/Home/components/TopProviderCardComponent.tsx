@@ -3,17 +3,13 @@ import { GeneratedAvatar } from "@/components/GeneratedAvatar";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import {
   Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { TopProviderType } from "@/hooks/useProfile";
-import { truncateString, validateWhatsappPhone } from "@/lib/utils";
-import React, { useState } from "react";
+import { validateWhatsappPhone } from "@/lib/utils";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 interface Props {
   provider: TopProviderType;
@@ -28,47 +24,35 @@ const TopProviderCardComponent = ({ provider }: Props) => {
 
   const validWA = validateWhatsappPhone(provider.phone);
   return (
-    <Card className="w-52 h-71">
-      <CardHeader className="p-4 text-center h-56">
-        <div
-          className="
-          mx-auto mb-3
-          flex
-          items-center justify-center
-          text-primary
-          transition-colors
-          group-hover:bg-primary/15
-        "
-        >
-          {provider.profile_image_url ? (
-            <Avatar className="size-32">
-              <AvatarImage src={provider.profile_image_url} />
-            </Avatar>
-          ) : (
-            <GeneratedAvatar
-              seed={provider.full_name}
-              variant="initials"
-              className="size-32"
-            />
-          )}
-        </div>
-
-        <CardTitle className="line-clamp-1 text-lg font-semibold">
-          <NavLink to={`/profile/${provider.id}`}>
-            {truncateString(provider.full_name, 15)}
-          </NavLink>
-        </CardTitle>
-
-        <CardDescription className="mt-1 text-xs">
-          {provider.services.length}{" "}
-          {provider.services.length > 1
-            ? t("active_providers.services")
-            : t("active_providers.service")}
-        </CardDescription>
-      </CardHeader>
-      <CardFooter className="p-2">
+    <Card className="flex w-52 shrink-0 snap-start flex-col items-center p-4 text-center shadow-sm transition-shadow hover:shadow-md">
+      <NavLink
+        to={`/profile/${provider.id}`}
+        className="flex flex-col items-center gap-3 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {provider.profile_image_url ? (
+          <Avatar className="size-20 ring-4 ring-accent">
+            <AvatarImage src={provider.profile_image_url} className="object-cover" />
+          </Avatar>
+        ) : (
+          <GeneratedAvatar
+            seed={provider.full_name}
+            variant="initials"
+            className="size-20 ring-4 ring-accent"
+          />
+        )}
+        <span className="line-clamp-1 max-w-full font-semibold">
+          {provider.full_name}
+        </span>
+      </NavLink>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        {provider.services.length}{" "}
+        {provider.services.length > 1
+          ? t("active_providers.services")
+          : t("active_providers.service")}
+      </p>
+      <div className="mt-auto w-full pt-4">
         <ContactOptions
-          className="flex-1"
+          className="w-full"
           providerId={provider.id}
           userId={user?.id}
           providerName={provider.full_name}
@@ -79,7 +63,7 @@ const TopProviderCardComponent = ({ provider }: Props) => {
           phone={provider.phone}
           whatsappNumber={validWA.valid ? validWA.formatted : null}
         />
-      </CardFooter>
+      </div>
     </Card>
   );
 };

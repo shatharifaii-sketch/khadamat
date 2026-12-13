@@ -43,14 +43,12 @@ const ProviderAvailbilityForm = ({
   availability,
   onAvailabilityChange,
   updating,
-  serviceId,
   errors,
   isSubmitting,
   isDirty = false,
   onClose
 }: Props) => {
   const { t } = useTranslation("reservations");
-  const lang = localStorage.getItem("language") || "en";
 
   const handleDayChange = (
     dayOfWeek: number,
@@ -84,9 +82,6 @@ const ProviderAvailbilityForm = ({
     onChange(false);
   };
 
-  const handleSave = () => {
-    console.log("SAVING: ");
-  };
 
   return (
     <>
@@ -115,7 +110,7 @@ const ProviderAvailbilityForm = ({
           <Label>{t("availability_form.days")}</Label>
 
           <div className="mt-2 rounded-md bg-muted p-2 flex flex-col gap-2">
-            {weekDays.map((day, index) => {
+            {weekDays.map((day) => {
               const availabilityIndex = availability.findIndex(
                 (item) => item.dayOfWeek === day.value,
               );

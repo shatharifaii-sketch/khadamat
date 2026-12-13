@@ -1,5 +1,5 @@
 import { Label } from '../ui/label'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTrigger } from '../ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader } from '../ui/dialog'
 import { Button } from '../ui/button'
 import { User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
@@ -68,7 +68,7 @@ const ChangeEmailComponent = ({
     }, [confirmEmail.isSuccess, confirmEmail.mutate, confirmEmail.isError]);
 
     return (
-        <>
+        <div className="flex flex-col gap-2 text-start">
             <Label>{t("email")}</Label>
             <Input
                 readOnly={!changeEmail}
@@ -80,6 +80,7 @@ const ChangeEmailComponent = ({
             {error && <p className="text-destructive">{error}</p>}
             <div className='flex gap-2'>
                 <Button
+                    variant={changeEmail ? "default" : "outline"}
                     className='min-w-32'
                     onClick={() => {
                         if (changeEmail) {
@@ -120,7 +121,7 @@ const ChangeEmailComponent = ({
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </>
+        </div>
     )
 }
 

@@ -9,7 +9,6 @@ import {
 import { useAuth } from "./AuthContext";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { toMinutes } from "@/lib/utils";
 import { toast } from "sonner";
 import { useServices } from "@/hooks/useServices";
 import { useQueryClient } from "@tanstack/react-query";
@@ -65,33 +64,7 @@ export interface ReservationList {
   }
 }
 
-interface ProviderAvailability {
-  id: string;
-  from_time: string;
-  to_time: string;
-  from_date: string;
-  to_date: string;
-  provider: {
-    id: string;
-    full_name: string;
-  };
-  created_at: string;
-  service: {
-    id: string;
-    title: string;
-  };
-}
 
-interface ProviderAvailabilityList {
-  id: string;
-  from_time: string;
-  to_time: string;
-  from_date: string;
-  to_date: string;
-  provider_id: string;
-  service_id: string;
-  created_at: string;
-}
 
 export type ReservationForm = {
   providerId: string;
@@ -158,7 +131,6 @@ export const ReservationsProvider = ({
   children: React.ReactNode;
 }) => {
   const { t } = useTranslation("reservations");
-  const lang = localStorage.getItem("language") || "en";
   const queryClient = useQueryClient();
 
   const { saveService } = useServices();
@@ -508,7 +480,6 @@ export const ReservationsProvider = ({
   };
 
   const markSeen = async ({ reservationId }: { reservationId: string }) => {
-    console.log(reservationId);
     if (!reservationId || !user?.id) {
       const error = "no_reservation_found";
       toast.error(error);

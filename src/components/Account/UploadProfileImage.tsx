@@ -1,7 +1,6 @@
 import React, { useRef, useState } from "react"
 import { Button } from "../ui/button";
-import { Loader, Upload, X } from "lucide-react";
-import { Label } from "../ui/label";
+import { Loader, Upload } from "lucide-react";
 import { useProfileImageUpload, useSaveProfileImage } from "@/hooks/useProfileImageUpload";
 import { Avatar, AvatarImage } from "../ui/avatar";
 import { GeneratedAvatar } from "../GeneratedAvatar";
@@ -20,7 +19,7 @@ const UploadProfileImage = ({ userImage, userName, userId }: Props) => {
     const isMobile = useIsMobile();
     const [changeProfileImage, setChangeProfileImage] = useState(false);
     const [userPhoto, setUserPhoto] = useState<string | null>(userImage);
-    const { mutate: saveProfileImage, data, isPending, isError, isSuccess } = useSaveProfileImage();
+    const { mutate: saveProfileImage, data, isPending, isSuccess } = useSaveProfileImage();
 
 
     const { image, uploading, handleFileSelect, removeImage, setImage } = useProfileImageUpload();
@@ -76,7 +75,7 @@ const UploadProfileImage = ({ userImage, userName, userId }: Props) => {
                 <div className="relative rounded-lg">
                     {isPending && (
                         <div className="absolute inset-0 flex items-center justify-center z-10 backdrop-blur-xs rounded-lg bg-muted-foreground/30">
-                            <Loader className="animate-spin text-primary" />
+                            <Loader className="animate-spin text-primary-ink" />
                         </div>
                     )}
                     {userPhoto ? (

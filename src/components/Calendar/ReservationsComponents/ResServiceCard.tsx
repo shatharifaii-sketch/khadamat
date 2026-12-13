@@ -12,7 +12,7 @@ import { Dot } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ProviderAvailbilityForm from "./ProviderAvailbilityForm";
-import { useForm, UseFormSetValue } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import {
   providerAvailabilityFormSchema,
   ProviderAvailabilityFormValues,
@@ -48,13 +48,11 @@ const ResServiceCard = ({ service, userId }: Props) => {
   });
 
   const onSubmit = async (values: ProviderAvailabilityFormValues) => {
-    console.log(values);
 
     updateAvailability(values);
   };
 
   const {
-  handleSubmit,
   watch,
   setValue,
   formState: { isSubmitting, isDirty, errors },
@@ -89,9 +87,7 @@ const ResServiceCard = ({ service, userId }: Props) => {
 
           <DialogContent>
             <form
-              onSubmit={form.handleSubmit(onSubmit, (errors) => {
-                console.log("FORM VALIDATION ERRORS", errors);
-              })}
+              onSubmit={form.handleSubmit(onSubmit)}
             >
               <ProviderAvailbilityForm
                 check={watch("withAppointments")}

@@ -24,7 +24,6 @@ import { Separator } from "@/components/ui/separator";
 import { cn, formatTime } from "@/lib/utils";
 import useReservations from "@/hooks/useReservations";
 import { useReservationsContext } from "@/contexts/ReservationsContext";
-import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Props {
@@ -89,10 +88,6 @@ const CreateReservationForm = ({
     setPending(true);
 
     if (!success || error) {
-      console.log(error);
-      // toast(t("error_occured"), {
-      //   description: error ? t(error) : "unknown_error"
-      // })
       return;
     }
 
@@ -112,9 +107,7 @@ const CreateReservationForm = ({
       <div className={cn("min-h-0", isMobile && "overflow-y-auto")}>
         <form
           id="reservation-form"
-          onSubmit={form.handleSubmit(onSubmit, (errors) => {
-            console.log("FORM VALIDATION ERRORS:", errors);
-          })}
+          onSubmit={form.handleSubmit(onSubmit)}
         >
           <FieldGroup>
             <Controller
@@ -152,7 +145,7 @@ const CreateReservationForm = ({
                 <FieldLabel
                   className={cn(
                     timeFormat === "12h"
-                      ? "text-primary"
+                      ? "text-primary-ink"
                       : "text-muted-foreground",
                   )}
                 >
@@ -169,7 +162,7 @@ const CreateReservationForm = ({
                 <FieldLabel
                   className={cn(
                     timeFormat === "24h"
-                      ? "text-primary"
+                      ? "text-primary-ink"
                       : "text-muted-foreground",
                   )}
                 >

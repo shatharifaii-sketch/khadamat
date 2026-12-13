@@ -2,8 +2,6 @@ import { AvailabilityType } from "@/contexts/ReservationsContext";
 import { supabase } from "@/integrations/supabase/client";
 import { ProviderAvailabilityFormValues } from "@/types/reservations";
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
-import z from "zod";
 
 interface Props {
   providerId: string;

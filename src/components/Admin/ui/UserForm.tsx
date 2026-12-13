@@ -196,7 +196,7 @@ const UserForm = ({ editingUser, closeForm }: Props) => {
             <Select
               value={countryCode}
               onValueChange={(e) => setCountryCode(e)}
-              dir="rtl"
+              dir="ltr"
             >
               <SelectTrigger className="col-span-2">
                 <SelectValue

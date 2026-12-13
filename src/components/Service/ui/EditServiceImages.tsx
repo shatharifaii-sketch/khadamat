@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Upload, X, ImageIcon } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { useImageUpload } from '@/hooks/useImageUpload';
 import ServiceImageComponent from './ServiceImageComponent';
 import { useTranslation } from 'react-i18next';

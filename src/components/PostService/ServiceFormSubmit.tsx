@@ -4,12 +4,10 @@ import SubscriptionsModal from './SubscriptionsModal';
 import { Drawer, DrawerContent } from '../ui/drawer';
 import ErrorBoundary from '../ErrorBoundary';
 import { useServiceForm } from '@/hooks/useServiceForm';
-import PaymentModal from './PaymentModal';
 import { DialogTitle } from '@radix-ui/react-dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 interface ServiceFormSubmitProps {
   isCreating: boolean;
@@ -18,7 +16,7 @@ interface ServiceFormSubmitProps {
   savePendingService?: () => void;
 }
 
-const ServiceFormSubmit = ({ isCreating, canPostService: editMode, isEditMode = false, savePendingService }: ServiceFormSubmitProps) => {
+const ServiceFormSubmit = ({ isCreating, isEditMode = false }: ServiceFormSubmitProps) => {
   const { t } = useTranslation("services");
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -38,11 +36,11 @@ const ServiceFormSubmit = ({ isCreating, canPostService: editMode, isEditMode = 
 
 
   return (
-    <div className="pt-6">
+    <div className="border-t pt-6">
       <Button
         type={isEditMode || allowed ? 'submit' : 'button'}
         size="lg"
-        className="w-full text-xl py-6"
+        className="h-12 w-full text-base"
         disabled={isCreating || (!isEditMode && canPostServiceAsync?.allServicesPending)}
         onClick={() => {
           if (isReady && !sub) {

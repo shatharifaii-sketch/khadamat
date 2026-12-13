@@ -1,18 +1,14 @@
 import { SavedService } from "@/hooks/useProfile";
-import React from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
+import { Card } from "../ui/card";
 import { useTranslation } from "react-i18next";
-import { Bookmark, Dot } from "lucide-react";
+import { BookmarkX, Globe, MapPin } from "lucide-react";
 import { Button } from "../ui/button";
 import { Link } from "react-router-dom";
-import { truncateString } from "@/lib/utils";
-import { UseMutateFunction } from "@tanstack/react-query";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "../ui/tooltip";
 
 interface Props {
   service: SavedService["service"];
@@ -22,38 +18,49 @@ interface Props {
 
 const SavedServiceComponent = ({ service, remSavedService, isRemoving }: Props) => {
   const { t } = useTranslation("account");
-  const lang = localStorage.getItem("language") || "en";
 
   return (
-    <Card className="text-start" dir={lang == "en" ? "ltr" : "rtl"}>
-      <CardHeader className="flex flex-row items-start justify-between">
-        <div>
-          <CardTitle>
-            <Link to={`/find-service/${service.id}`}>
-            {truncateString(service.title, 15)}
-            </Link>
-          </CardTitle>
-          <CardDescription>
-            <p className="text-start">{service.phone}</p>
-          </CardDescription>
-        </div>
-
-        <Button disabled={isRemoving} variant="secondary" onClick={remSavedService}>
-            <Bookmark fill="fill" />
-            {t("saved_service.remove_service")}
-        </Button>
-      </CardHeader>
-      <CardContent>
-        <div className="flex">
-          <p className="text-muted-foreground">
+    <Card className="flex items-start gap-3 p-4 shadow-none transition-colors hover:border-primary/25">
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <Link
+          to={`/find-service/${service.id}`}
+          className="line-clamp-1 font-semibold transition-colors hover:text-primary-ink"
+        >
+          {service.title}
+        </Link>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            {service.is_online ? (
+              <Globe className="size-3.5" />
+            ) : (
+              <MapPin className="size-3.5" />
+            )}
             {service.is_online
               ? t("saved_service.is_online")
-              : service.location || ""}
-          </p>
-          <Dot />
-          <p>{service.price_range}</p>
+              : t(service.location || "")}
+          </span>
+          {service.price_range && (
+            <span className="font-medium text-primary-ink">
+              {service.price_range}
+            </span>
+          )}
         </div>
-      </CardContent>
+      </div>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            disabled={isRemoving}
+            onClick={remSavedService}
+            aria-label={t("saved_service.remove_service")}
+            className="text-muted-foreground hover:text-destructive"
+          >
+            <BookmarkX />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("saved_service.remove_service")}</TooltipContent>
+      </Tooltip>
     </Card>
   );
 };

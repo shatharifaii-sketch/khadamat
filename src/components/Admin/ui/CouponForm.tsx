@@ -19,20 +19,11 @@ const couponTypes = [
     {
         label: 'fixed',
         value: 'قيمة ثابتة'
-    }//,
-    // {
-    //     label: "first_month_free",
-    //     value: "الشهر الأول مجاناً"
-    // },
-    // {
-    //     label: "three_months_for_one",
-    //     value: "الاشهر الثلائة الاولى مجاناً"
-    // }
+    }
 ];
 
 const CouponForm = ({ closeForm }: Props) => {
     const { t } = useTranslation("admin");
-    const lang = localStorage.getItem("language") || "en";
 
     const { createCoupon, createCouponSuccess } = useAdminFunctionality();
 
@@ -53,7 +44,6 @@ const CouponForm = ({ closeForm }: Props) => {
     }, [createCouponSuccess, closeForm]);
 
     const handleSubmit = () => {
-        console.log(formData);
 
         createCoupon.mutate(formData);
     }
@@ -61,8 +51,8 @@ const CouponForm = ({ closeForm }: Props) => {
     return (
         <div className="space-y-4">
 
-            <div className="flex flex-col overflow-y-scroll h-[510px] space-x-2 pr-3">
-                <div className="ml-2">
+            <div className="flex flex-col overflow-y-scroll h-[510px] space-x-2 pe-3">
+                <div className="ms-2">
                     <Label htmlFor="code">{t("table.coupons_management.form.code")}</Label>
                     <Input
                         id="code"

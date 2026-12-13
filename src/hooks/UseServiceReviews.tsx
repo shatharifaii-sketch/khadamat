@@ -75,7 +75,6 @@ export const useServiceReviews = (serviceId: string) => {
     const createReview = useMutation({
         mutationFn: async (formData: { review_body: string, rating: number }) => {
             if (!userAllowed.allowed) {
-                console.log('User not allowed to review');
                 throw new Error(t("service_reviewed_already") || 'You already reviewed this Service | لقد قمت بتقييم هذه الخدمة من قبل')
             }
 
@@ -105,7 +104,6 @@ export const useServiceReviews = (serviceId: string) => {
     const updateReview = useMutation({
         mutationFn: async (formData: { review_id: string, review_body: string, rating: number }) => {
             if (userAllowed.reviews?.map(r => r.id).indexOf(formData.review_id) === -1 || admin) {
-                console.log('User not allowed to update this review');
                 throw new Error('You are not allowed to update this review');
             }
 
@@ -144,7 +142,6 @@ export const useServiceReviews = (serviceId: string) => {
     const deleteReview = useMutation({
         mutationFn: async (reviewId: string) => {
             if (userAllowed.reviews?.map(r => r.id).indexOf(reviewId) === -1) {
-                console.log('User not allowed to delete this review');
                 throw new Error('You are not allowed to delete this review');
             }
 

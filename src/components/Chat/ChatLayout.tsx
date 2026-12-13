@@ -1,13 +1,10 @@
-import { Conversation } from "@/hooks/useConversations";
 import { useServiceImages } from "@/hooks/useServices";
 import React, { Suspense, useEffect, useState } from "react";
-import ServiceImages from "../Service/ui/ServiceImages";
 import ChatServiceData from "./ui/ChatServiceData";
 import ChatDeals from "./ui/ChatDeals";
 import ErrorBoundary from "../ErrorBoundary";
 import ChatDealsLoader from "./ui/ChatDealsLoader";
 import { CloudAlert } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
 
 export interface ChatServiceProps {
   id: string;
@@ -46,10 +43,16 @@ const ChatLayout = ({
   }, [serviceImages]);
 
   return (
-    <div className="grid grid-cols-1 gap-5 mx-auto">
-      <div className="flex gap-5 justify-center items-center lg:items-start flex-col lg:flex-row">
+    <div className="grid grid-cols-1 gap-5">
+      <div
+        className={
+          service
+            ? "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]"
+            : "grid gap-5"
+        }
+      >
         {service && (
-          <div className="w-full min-w-[200px]">
+          <div className="w-full lg:col-start-2 lg:row-start-1">
             <ChatServiceData
               service={service}
               images={images}
@@ -57,7 +60,7 @@ const ChatLayout = ({
             />
           </div>
         )}
-        <div className="md:min-w-[500px] lg:min-w-[800px] w-full">
+        <div className="w-full min-w-0 lg:col-start-1 lg:row-start-1">
           {children}
         </div>
       </div>

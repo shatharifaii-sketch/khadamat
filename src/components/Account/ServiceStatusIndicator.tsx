@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, Clock, AlertCircle, Eye } from 'lucide-react';
+import { CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface ServiceStatusIndicatorProps {
@@ -8,7 +8,7 @@ interface ServiceStatusIndicatorProps {
   isNewlyPublished?: boolean;
 }
 
-const ServiceStatusIndicator = ({ status, views = 0, isNewlyPublished = false }: ServiceStatusIndicatorProps) => {
+const ServiceStatusIndicator = ({ status, isNewlyPublished = false }: ServiceStatusIndicatorProps) => {
   const { t } = useTranslation("account");
   const lang = localStorage.getItem("language") || "en";
 
@@ -57,7 +57,7 @@ const ServiceStatusIndicator = ({ status, views = 0, isNewlyPublished = false }:
   return (
     <div className="flex items-center gap-2 text-start" dir={lang === "ar" ? "rtl" : "ltr"}>
       <Badge className={`${className} flex items-center gap-2`}>
-        <Icon className="w-3 h-3 mr-1" />
+        <Icon className="w-3 h-3" />
         {label}
       </Badge>
       

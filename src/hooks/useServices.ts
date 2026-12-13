@@ -1,17 +1,12 @@
-import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { billingTables } from '@/lib/billing';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { PublicService } from './usePublicServices';
-import { useParams } from 'react-router-dom';
-import { useImageUpload } from './useImageUpload';
 import { ServiceFormData } from '@/types/service';
-import { ServiceLink } from '@/components/PostService/ServiceLinks';
 import { useTranslation } from 'react-i18next';
 import { AvailabilityType } from '@/contexts/ReservationsContext';
-import { Json } from '@/integrations/supabase/types';
 
 export interface Service {
   id?: string;
@@ -38,6 +33,7 @@ export interface ServiceImageProps {
   name: string;
   thumbnail_url?: string;
   type?: string;
+  display_order?: number | null;
 }
 
 async function setAvailability({ availability, serviceId, userId }: { availability: AvailabilityType[], serviceId: string, userId: string }): Promise<{ success: boolean, errors: string[] }> {
@@ -74,9 +70,7 @@ async function setAvailability({ availability, serviceId, userId }: { availabili
 
 async function handleSaveService({
   serviceId,
-  userId,
-  isSaved
-}: { serviceId: string, userId: string, isSaved: boolean }): Promise<{ success: boolean, error: string, serviceId?: string }> {
+  userId}: { serviceId: string, userId: string, isSaved: boolean }): Promise<{ success: boolean, error: string, serviceId?: string }> {
   if (!serviceId || !userId) {
     return {
       success: false,
@@ -132,7 +126,6 @@ export const useServices = () => {
   const { t } = useTranslation("responses");
 
   const saveImages = async ({serviceId, images}: {serviceId: string, images: ServiceFormData['media']}) => {
-    console.log('saving service images: ', images);
       if (!user || images.length === 0 || !serviceId) {
         console.error('No user or images found when trying to upload service images');
 
@@ -140,7 +133,7 @@ export const useServices = () => {
       }
 
       for (const image of images) {
-        const { data, error } = await supabase
+        const { error } = await supabase
           .from('service_media')
           .insert({
             service_id: serviceId,
@@ -218,7 +211,6 @@ export const useServices = () => {
 
       if (!existingProfile) {
         // Profile doesn't exist, create it as a service provider
-        console.log('Creating profile for user:', user.id);
         const { error: profileCreateError } = await supabase
           .from('profiles')
           .insert({
@@ -233,7 +225,6 @@ export const useServices = () => {
         }
       } else if (!existingProfile.is_service_provider) {
         // Profile exists but is not marked as service provider, update it
-        console.log('Updating profile to mark as service provider:', user.id);
         const { error: profileUpdateError } = await supabase
           .from('profiles')
           .update({ is_service_provider: true })
@@ -261,7 +252,6 @@ export const useServices = () => {
       }
       
       // Update services_used count to reflect actual service count
-      console.log('Updating services_used count...');
       const { error: updateError } = await supabase
         .from(billingTables.subscriptions)
         .update({ 
@@ -277,7 +267,6 @@ export const useServices = () => {
         console.warn('Service created but quota count update failed');
       }
       
-      console.log('Service created successfully:', data);
       return data;
     },
     onSuccess: () => {
@@ -303,8 +292,6 @@ export const useServices = () => {
         throw new Error(t("unauthorized") || 'يجب تسجيل الدخول أولاً');
       }
       
-      console.log('Updating service:', serviceData.id);
-      console.log('Service data:', serviceData);
       
       const { data, error } = await supabase
         .from('services')
@@ -332,7 +319,6 @@ export const useServices = () => {
         throw new Error(t("service_update_error") || ('فشل في تحديث الخدمة: ' + error.message));
       }
       
-      console.log('Service updated successfully:', data);
       return data;
     },
     onSuccess: () => {
@@ -372,12 +358,11 @@ export const useServices = () => {
 
   const {
     mutate: setProviderAvailability,
-    isPending,
     isError
   } = useMutation({
     mutationKey: ["set-availability"],
     mutationFn: setAvailability,
-    onSuccess: ({ success, errors }) => {
+    onSuccess: ({ errors }) => {
       if (errors.length > 0) {
         toast.error(t("error_setting_availability"));
         return;
@@ -385,8 +370,7 @@ export const useServices = () => {
 
       toast.success(t("availability_set"));
     },
-    onError: (error) => {
-      console.log(error);
+    onError: () => {
     }
   });
 
@@ -398,7 +382,7 @@ export const useServices = () => {
   } = useMutation({
     mutationKey: ["save-service"],
     mutationFn: handleSaveService,
-    onSuccess: ({ success, error, serviceId }) => {
+    onSuccess: ({ error, serviceId }) => {
       if (error) {
         toast.error(t(error))
         return;
@@ -423,6 +407,12 @@ export const useServices = () => {
               id,
               full_name,
               profile_image_url
+            ),
+            media:service_media (
+              url,
+              type,
+              thumbnail_url,
+              display_order
             )
           `,
       ).eq("status", "published").order("views", { ascending: false }).limit(10)
@@ -467,6 +457,12 @@ export const useCategoryServices = (category: string, serviceId: string) => {
       id,
       full_name,
       profile_image_url
+    ),
+    media:service_media (
+      url,
+      type,
+      thumbnail_url,
+      display_order
     )
   `)
       .eq('category', category)
@@ -482,10 +478,9 @@ export const useCategoryServices = (category: string, serviceId: string) => {
 
 export const useServiceImages = (serviceId: string) => {
   const { data: images } = useSuspenseQuery({
-    queryKey: ['service-media'],
+    queryKey: ['service-media', serviceId],
     queryFn: async () => {
       if (!serviceId) {
-        console.log('No service id found when trying to fetch service images');
 
         return []
       }

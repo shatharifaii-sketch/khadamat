@@ -18,6 +18,14 @@
     "send_message_error": "Error sending message. Please try again.",
     "send_button": "Send",
     "message_placeholder": "Aa",
+    "conversation_unavailable": "This conversation is not available",
+    "delete_message": "Delete message",
+    "message_options": "Message options",
+    "more_options": "More options",
+    "attach_image": "Attach image",
+    "remove_attachment": "Remove attachment",
+    "no_conversations_description": "When you contact a provider, your conversations will appear here.",
+    "browse_services": "Browse services",
     "convos_title": "Conversations",
     "convos_your_message": "You",
     "convos_no_messages": "No messages",
@@ -52,7 +60,9 @@
             },
             "accepted": "Accepted",
             "rejected": "Rejected",
-            "delete_not_allowed": "Deal can't be deleted!"
+            "delete_not_allowed": "Deal can't be deleted!",
+            "accept": "Accept deal",
+            "reject": "Reject deal"
         }
     }
 }

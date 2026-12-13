@@ -22,7 +22,6 @@ const ServiceLinks = ({
 }: Props) => {
     const { t } = useTranslation("services");
     const addLink = () => {
-        console.log(socialLinks);
         onChange([...socialLinks, { type: "", url: "" }]);
     };
 
@@ -52,7 +51,6 @@ const ServiceLinks = ({
                     <Select
                         value={link.type}
                         onValueChange={(value) => updateLink(index, "type", value)}
-                        dir="rtl"
                     >
                         <SelectTrigger className="col-span-4">
                             <SelectValue placeholder={t("post_service.link_type_placeholder")} />

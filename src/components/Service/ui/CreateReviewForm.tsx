@@ -15,7 +15,6 @@ interface Props {
 
 const CreateReviewForm = ({ serviceId, closeForm }: Props) => {
     const { t } = useTranslation("services");
-    const lang = localStorage.getItem("language") || "en";
 
     const { createReview, createReviewLoading } = useServiceReviews(serviceId);
     const [formData, setFormData] = useState({
@@ -24,7 +23,6 @@ const CreateReviewForm = ({ serviceId, closeForm }: Props) => {
     })
 
     const handleSubmit = () => {
-        console.log(formData);
         createReview.mutate(formData, {
             onSuccess: () => {
                 closeForm();

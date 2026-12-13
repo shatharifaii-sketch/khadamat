@@ -5,22 +5,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useHomeStats } from "@/hooks/useHomeStats";
-import { cn } from "@/lib/utils";
 import { MoreHorizontal } from "lucide-react";
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const TopCategoriesList = () => {
   const { t } = useTranslation("home");
-  const lang = localStorage.getItem("language") || "en";
 
-  const isMobile = useIsMobile();
   const navigate = useNavigate();
 
-  const { data: homeStats, isLoading, error } = useHomeStats();
+  const { data: homeStats } = useHomeStats();
   const categoriesWithServices =
   [...(homeStats?.categoriesWithServices ?? [])]
     .filter((service) => service.category !== "other")
@@ -28,27 +24,11 @@ const TopCategoriesList = () => {
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const container = scrollRef.current;
-    if (!container) return;
-
-    container.scrollLeft += lang === "ar" ? -e.deltaY : e.deltaY;
-  };
 
   return (
     <div
       ref={scrollRef}
-      dir={lang === "ar" ? "rtl" : "ltr"}
-      className={cn(
-        "flex flex-row gap-2 overflow-x-auto scrollbar-hide py-5",
-        lang === "ar"
-          ? isMobile
-            ? "px-5 gap-1"
-            : "px-16"
-          : isMobile
-            ? "px-5 gap-1"
-            : "px-16",
-      )}
+      className="-mx-4 flex flex-row items-stretch gap-3 overflow-x-auto scrollbar-hide snap-x px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-1 lg:px-1"
     >
       {categoriesWithServices.map((category, index) => {
         const Icon =
@@ -65,11 +45,11 @@ const TopCategoriesList = () => {
             tabIndex={0}
             className="
       group
-      min-w-36 sm:min-w-40
+      min-w-36 shrink-0 snap-start sm:min-w-40
       border-border/60
       bg-card
       transition-all duration-200
-      hover:-translate-y-1
+      hover:-translate-y-0.5
       hover:border-primary/40
       hover:shadow-md
       focus-visible:outline-none
@@ -81,6 +61,12 @@ const TopCategoriesList = () => {
             onClick={() => {
               navigate(`/find-service?category=${category.category}`);
             }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                navigate(`/find-service?category=${category.category}`);
+              }
+            }}
           >
             <CardHeader className="p-4 text-center">
               <div
@@ -90,7 +76,7 @@ const TopCategoriesList = () => {
           items-center justify-center
           rounded-xl
           bg-primary/10
-          text-primary
+          text-primary-ink
           transition-colors
           group-hover:bg-primary/15
         "

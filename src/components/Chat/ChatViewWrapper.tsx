@@ -20,9 +20,6 @@ interface ConversationViewProps {
 
 const ChatViewWrapper = ({
   conversationId,
-  clientId,
-  serviceId,
-  providerId,
 }: ConversationViewProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -43,8 +40,8 @@ const ChatViewWrapper = ({
       service={conversation?.service ? conversation.service : null}
       conversationId={conversationId}
     >
-      <Card>
-        <CardHeader className="rounded-t-md border-b-2">
+      <Card className="overflow-hidden shadow-sm">
+        <CardHeader className="border-b px-4 py-3">
           <ChatSimpleData
             user={
               user?.id === conversation.client.id
@@ -56,16 +53,16 @@ const ChatViewWrapper = ({
         <CardContent
           className={cn(
             attachment
-              ? "min-h-[350px] max-h-[400px]"
-              : "min-h-[480px] lg:min-h-[600px] max-h-[500px]",
-            "overflow-y-auto",
+              ? "h-[42dvh] min-h-[300px]"
+              : "h-[58dvh] min-h-[360px]",
+            "overflow-y-auto p-0",
           )}
         >
           <ChatConversationView
           //setReplyToMessage={setReplyToMessage}
           />
         </CardContent>
-        <CardFooter className="border-t-2 py-2 md:py-4">
+        <CardFooter className="border-t px-3 py-3 md:px-4">
           <ChatMessageInput
             attachment={attachment}
             setAttachment={setAttachment}

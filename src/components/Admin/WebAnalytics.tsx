@@ -19,17 +19,15 @@ interface Props {
 
 const WebAnalytics = ({
   topPaths,
-  visitsPerDay,
   deviceStats
 }: Props) => {
   const { t } = useTranslation("admin");
-  const lang = localStorage.getItem("language") || "en";
 
   const [showPercent, setShowPercent] = useState<boolean>(false);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 mt-5 gap-5">
-      <Card className="">
+    <div className="mt-6 grid gap-6 md:grid-cols-2">
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle>{t("table.analytics.web_analytics.title")}</CardTitle>
         </CardHeader>
@@ -41,9 +39,9 @@ const WebAnalytics = ({
               topPaths.length > 0 ? (
                   <div>
                     {topPaths.map((path, index) => (
-                      <div key={index} className={cn("px-2 py-1 rounded-md flex items-center justify-between", index % 2 === 0 ? "bg-muted" : "")}>
-                        <span className="px-2">{path.path}</span>
-                        <span className="px-2">{path.count}</span>
+                      <div key={index} className={cn("flex items-center justify-between gap-3 rounded-md px-2 py-1.5", index % 2 === 0 ? "bg-muted" : "")}>
+                        <span dir="ltr" className="min-w-0 truncate px-2 font-mono text-xs">{path.path}</span>
+                        <span className="shrink-0 px-2 font-semibold">{path.count}</span>
                       </div>
                     ))}
                   </div>
@@ -57,13 +55,13 @@ const WebAnalytics = ({
         </CardContent>
       </Card>
 
-      <Card className="">
-          <CardHeader className="flex flex-row items-center justify-between" dir="rtl">
+      <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>{t("table.analytics.platforms_used.title")}</CardTitle>
             <div className="flex items-center gap-2 flex-row-reverse">
-              <Hash size={16} className={cn(!showPercent ? "text-primary" : "text-muted-foreground")} />
+              <Hash size={16} className={cn(!showPercent ? "text-primary-ink" : "text-muted-foreground")} />
               <Switch checked={showPercent} onCheckedChange={setShowPercent} dir="ltr" />
-              <Percent size={16} className={cn(showPercent ? "text-primary" : "text-muted-foreground")} />
+              <Percent size={16} className={cn(showPercent ? "text-primary-ink" : "text-muted-foreground")} />
             </div>
           </CardHeader>
           <CardContent>
@@ -80,7 +78,7 @@ const WebAnalytics = ({
                   </div>
                 </div>
               ) : (
-                <p className="text-muted-foreground">لا يوجد بيانات</p>
+                <p className="text-muted-foreground">{t("table.analytics.web_analytics.no_data")}</p>
               )
             }
           </CardContent>

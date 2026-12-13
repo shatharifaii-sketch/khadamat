@@ -11,8 +11,6 @@ const ReservationsServices = () => {
 
   const {
     reservationsServices,
-    isReservationsServicesError,
-    isReservationsServicesLoading,
   } = useReservations({
     providerId: user?.id,
   });

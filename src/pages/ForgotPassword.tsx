@@ -1,34 +1,24 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEmail } from "@/hooks/useEmail";
-import { useProfile } from "@/hooks/useProfile";
-import { Home } from "lucide-react"
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { toast } from "sonner";
 
-type FormError = {
-  message: string,
-  field: string
-}
 
 const ForgotPassword = () => {
   const { t } = useTranslation("auth");
-  const lang = localStorage.getItem("language") || "en";
 
   const [email, setEmail] = useState('');
-  const [errors, setErrors] = useState<{ message: string, field: string }[]>([]);
 
   const { sendPasswordUpdateEmail } = useEmail();
 
 
   const handleResetPassword = async () => {
     // Perform password reset logic here
-    console.log('Password reset email sent to:', email);
 
     try {
       await sendPasswordUpdateEmail.mutateAsync({ email });
@@ -40,15 +30,15 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 arabic">
+    <div className="auth-backdrop flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center space-x-2 space-x-reverse mb-6">
-            <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-              <Home size={24} />
-            </div>
-            <img src="/application_logo_cut.png" className='h-10' alt="cut logo" />
+          <Link
+            to="/"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
           </Link>
         </div>
 

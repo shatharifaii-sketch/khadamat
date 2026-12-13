@@ -1,118 +1,71 @@
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
-import { usePublicServices } from "@/hooks/usePublicServices";
+import {
+  PUBLIC_PAGE_SIZE,
+  usePublicServices,
+  type PublicServiceSort,
+} from "@/hooks/usePublicServices";
 import EnhancedSearchFilters from "@/components/FindService/EnhancedSearchFilters";
 import EnhancedServiceCard from "@/components/FindService/EnhancedServiceCard";
 import EmptyState from "@/components/FindService/EmptyState";
 import LoadingGrid from "@/components/FindService/LoadingGrid";
-import { categories } from "@/components/FindService/ServiceCategories";
 import { useAnalytics } from "@/hooks/useAnalytics";
-import ErrorBoundary from "@/components/ErrorBoundary";
 import { useTranslation } from "react-i18next";
-import PaginationComponent from "@/components/PaginationComponent";
+import PagePagination from "@/components/PagePagination";
 import { useDebounce } from "@/hooks/useDebounce";
+import { cn } from "@/lib/utils";
 
 const FindService = () => {
   const { t } = useTranslation("services");
   const [searchParams] = useSearchParams();
+  const resultsRef = useRef<HTMLDivElement>(null);
 
-  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState<string>(searchParams.get("q") ?? "");
   const debouncedSearch = useDebounce(searchTerm, 400);
-
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [selectedLocation, setSelectedLocation] = useState<string>("all");
-
   const [submittedSearchTerm, setSubmittedSearchTerm] = useState("");
 
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    searchParams.get("category") ?? "all",
+  );
+  const [selectedLocation, setSelectedLocation] = useState<string>("all");
+  const [sort, setSort] = useState<PublicServiceSort>("recommended");
   const [page, setPage] = useState(1);
-  const [cursorHistory, setCursorHistory] = useState<number[]>([0]);
-  const cursor = cursorHistory[page - 1];
 
-  const filterKey = `${selectedLocation}|${selectedCategory}|${debouncedSearch}`;
-  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-  if (prevFilterKey !== filterKey) {
-    setPrevFilterKey(filterKey);
-    setPage(1);
-    setCursorHistory([null]);
-  }
-
-  const {
-    data: {
-      services = [],
-      hasNextPage = false,
-      nextCursor = null,
-      count = 0,
-    } = {},
-    error,
-    isLoading,
-  } = usePublicServices({
-    servicesCursor: cursor,
-    search: debouncedSearch,
-    location: selectedLocation,
-    category: selectedCategory
-  });
-
-  const { trackSearch } = useAnalytics();
-
-  // Set initial category from URL parameters
+  // Links like /find-service?category=… or ?q=… (home page) while already here
   useEffect(() => {
-    const categoryFromUrl = searchParams.get("category");
-    if (categoryFromUrl) {
-      setSelectedCategory(categoryFromUrl);
-    }
+    const category = searchParams.get("category");
+    if (category) setSelectedCategory(category);
+    const q = searchParams.get("q");
+    if (q) setSearchTerm(q);
   }, [searchParams]);
 
-  const filteredServices = useMemo(() => {
-    if (!services) return [];
+  // Any filter change starts again from page 1
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, selectedCategory, selectedLocation, sort]);
 
-    return services.filter((service) => {
-      // Enhanced search that includes category labels and handles bilingual search
-      const matchesSearch =
-        searchTerm === "" ||
-        (() => {
-          const searchLower = searchTerm.toLowerCase();
+  const {
+    data: { services = [], count = 0 } = {},
+    error,
+    isLoading,
+    isPlaceholderData,
+  } = usePublicServices({
+    page,
+    sort,
+    search: debouncedSearch,
+    location: selectedLocation,
+    category: selectedCategory,
+  });
 
-          // Find category label for current service
-          const categoryData = categories.find(
-            (cat) => cat.value === service.category,
-          );
-          const categoryLabel = categoryData?.label || "";
+  // Stay inside the available pages (e.g. results shrank in the background)
+  useEffect(() => {
+    const last = Math.max(1, Math.ceil(count / PUBLIC_PAGE_SIZE));
+    if (!isLoading && page > last) setPage(last);
+  }, [count, page, isLoading]);
 
-          // Search in title, description, category value, and category label
-          return (
-            service.title.toLowerCase().includes(searchLower) ||
-            service.description.toLowerCase().includes(searchLower) ||
-            service.category.toLowerCase().includes(searchLower) ||
-            categoryLabel.includes(searchTerm) || // Arabic search
-            // Handle common English terms for categories
-            (searchLower === "photography" &&
-              service.category === "photography") ||
-            (searchLower === "plumbing" && service.category === "plumbing") ||
-            (searchLower === "marketing" &&
-              service.category === "digital-marketing") ||
-            (searchLower === "design" &&
-              service.category === "graphic-design") ||
-            (searchLower === "development" &&
-              service.category === "web-development") ||
-            (searchLower === "printing" && service.category === "printing") ||
-            (searchLower === "nanny" && service.category === "nanny") ||
-            (searchLower === "dj" && service.category === "dj") ||
-            (searchLower === "hauling" && service.category === "hauling")
-          );
-        })();
-
-      const matchesCategory =
-        selectedCategory === "all" || service.category === selectedCategory;
-
-      const matchesLocation =
-        selectedLocation === "all" ||
-        service.location.toLowerCase().includes(selectedLocation.toLowerCase());
-
-      return matchesSearch && matchesCategory && matchesLocation;
-    });
-  }, [services, searchTerm, selectedCategory, selectedLocation]);
+  const { trackSearch } = useAnalytics();
 
   const clearFilters = () => {
     setSearchTerm("");
@@ -122,21 +75,24 @@ const FindService = () => {
   };
 
   const handleSearchSubmit = () => {
-    console.log("submitting");
     setSubmittedSearchTerm(searchTerm);
-
     trackSearch.mutate({
       query: searchTerm,
       category: selectedCategory !== "all" ? selectedCategory : undefined,
       location: selectedLocation !== "all" ? selectedLocation : undefined,
-      resultsCount: filteredServices.length, // number of matches
+      resultsCount: count,
     });
+  };
+
+  const goToPage = (next: number) => {
+    setPage(next);
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   if (error) {
     return (
-      <div className="max-w-6xl mx-auto py-12 px-4">
-        <Alert className="max-w-2xl mx-auto">
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <Alert className="mx-auto max-w-2xl">
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>{t("find_service.error_loading_services")}</AlertTitle>
           <AlertDescription>
@@ -148,18 +104,17 @@ const FindService = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto py-4 md:py-8 px-2 md:px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-10 lg:px-8">
       {/* Header */}
-      <div className="text-center mb-8 px-4">
-        <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-foreground mb-1">
+      <div className="mb-6 space-y-1.5">
+        <h1 className="text-2xl font-bold md:text-4xl">
           {t("find_service.find_the_right_service")}
         </h1>
-        <p className="text-md md:text-xl text-muted-foreground max-w-2xl mx-auto">
+        <p className="max-w-2xl text-muted-foreground md:text-lg">
           {t("find_service.discover_top_services")}
         </p>
       </div>
 
-      {/* Enhanced Search and Filters */}
       <EnhancedSearchFilters
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
@@ -168,38 +123,45 @@ const FindService = () => {
         selectedLocation={selectedLocation}
         setSelectedLocation={setSelectedLocation}
         onClearFilters={clearFilters}
-        resultsCount={filteredServices.length}
+        resultsCount={isLoading ? undefined : count}
         handleSearchSubmit={handleSearchSubmit}
         submittedSearchTerm={submittedSearchTerm}
         setSubmittedSearchTerm={setSubmittedSearchTerm}
+        sort={sort}
+        onSortChange={setSort}
       />
 
       {/* Results */}
-      {isLoading ? (
-        <LoadingGrid />
-      ) : filteredServices.length === 0 ? (
-        <EmptyState onClearFilters={clearFilters} />
-      ) : (
-        <Suspense fallback={<LoadingGrid />}>
-          <ErrorBoundary>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
-              {filteredServices.map((service) => (
-                <EnhancedServiceCard key={service.id} service={service} />
-              ))}
-            </div>
-          </ErrorBoundary>
-        </Suspense>
-      )}
+      <div ref={resultsRef} className="scroll-mt-24">
+        {isLoading ? (
+          <LoadingGrid count={PUBLIC_PAGE_SIZE} />
+        ) : services.length === 0 ? (
+          <EmptyState onClearFilters={clearFilters} />
+        ) : (
+          <div
+            aria-busy={isPlaceholderData}
+            className={cn(
+              "grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4",
+              isPlaceholderData && "opacity-60",
+            )}
+          >
+            {services.map((service) => (
+              <EnhancedServiceCard key={service.id} service={service} />
+            ))}
+          </div>
+        )}
 
-      <PaginationComponent
-        cursor={nextCursor}
-        page={page}
-        setPage={setPage}
-        setCursorHistory={setCursorHistory}
-        hasNextPage={hasNextPage}
-        count={count}
-        cursorHistory={cursorHistory}
-      />
+        {count > 0 && (
+          <PagePagination
+            ns="services"
+            page={page}
+            totalCount={count}
+            pageSize={PUBLIC_PAGE_SIZE}
+            onPageChange={goToPage}
+            className="mt-8"
+          />
+        )}
+      </div>
     </div>
   );
 };

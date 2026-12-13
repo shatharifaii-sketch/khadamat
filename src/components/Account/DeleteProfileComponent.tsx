@@ -74,7 +74,7 @@ const DeleteProfileComponent = ({
 
             {isDeleting && (
                 <div className="fixed inset-0 z-9999 bg-background/50 backdrop-blur-lg flex items-center justify-center">
-                    <Shredder className="text-primary size-40" />
+                    <Shredder className="text-primary-ink size-40" />
                 </div>
             )}
         </div>

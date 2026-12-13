@@ -129,7 +129,7 @@ const Contact = () => {
                 return (
                   <div key={index} className="flex items-start gap-4">
                     <div className="bg-primary/10 p-3 rounded-lg">
-                      <Icon size={24} className="text-primary" />
+                      <Icon size={24} className="text-primary-ink" />
                     </div>
                     <div>
                       <h3 className="font-semibold text-large mb-1 text-start">{t(info.title)}</h3>
@@ -236,7 +236,7 @@ const Contact = () => {
                 </div>
 
                 <Button type="submit" size="lg" className="w-full text-xl py-6" disabled={sendContactEmail.isPending}>
-                  <Send size={20} className="ml-2" />
+                  <Send size={20} className="" />
                   {sendContactEmail.isPending ? t("sending") : t("send")}
                 </Button>
               </form>
@@ -248,7 +248,7 @@ const Contact = () => {
       {/* Quick Response Promise */}
       <Card className="mt-12 bg-primary/5 border-primary/20">
         <CardContent className="p-8 text-center">
-          <h3 className="text-2xl font-bold text-primary mb-4">
+          <h3 className="text-2xl font-bold text-primary-ink mb-4">
             {t("quick_response_promise")}
           </h3>
           <p className="text-xl-large text-muted-foreground mb-6">
@@ -256,7 +256,7 @@ const Contact = () => {
           </p>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="text-center">
-              <div className="text-3xl font-bold text-primary mb-2">
+              <div className="text-3xl font-bold text-primary-ink mb-2">
                 {t("urgent_response_time")}
               </div>
               <div className="text-large text-muted-foreground">
@@ -264,7 +264,7 @@ const Contact = () => {
               </div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-primary mb-2">
+              <div className="text-3xl font-bold text-primary-ink mb-2">
                 {t("general_inquiry_time")}
               </div>
               <div className="text-large text-muted-foreground">
@@ -272,7 +272,7 @@ const Contact = () => {
               </div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-primary mb-2">
+              <div className="text-3xl font-bold text-primary-ink mb-2">
                 {t("collaboration_requests")}
               </div>
               <div className="text-large text-muted-foreground">

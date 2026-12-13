@@ -112,14 +112,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         console.error("Error getting session:", error);
       }
       setSession(session);
-      // const [, payload] = session!.access_token.split('.');
-      // const claims = JSON.parse(atob(payload));
-      // console.log({
-      //   alg: JSON.parse(atob(session!.access_token.split('.')[0])).alg,
-      //   kid: claims.kid,
-      //   issuer: claims.iss,
-      //   expiresAt: claims.exp
-      // })
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -210,7 +202,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (error) {
       return { data: null, error: mapAuthError(error) }
     } else {
-      console.log("Sign in successful", userId);
       const { error } = await supabase.from("user_activity").insert({
         activity_type: "login",
         user_id: data.user?.id,
@@ -233,7 +224,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const userId: string | undefined = session?.user?.id;
 
   const signOut = async () => {
-    console.log("Signing out...");
 
     // Log activity **before** signing out
     const { error: activityError } = await supabase
@@ -255,7 +245,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setSession(null);
       setLoading(false);
     });
-    console.log("Sign out successful");
   };
 
   const tryPhoneSignIn = async () => {
@@ -350,7 +339,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return { error };
     }
 
-    const { data: user, error: userError } = await supabase.auth.signInWithPassword({
+    const { error: userError } = await supabase.auth.signInWithPassword({
       phone: `+${phone.countryCode}${phone.number}`,
       password
     })
@@ -366,7 +355,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       throw userError;
     } else {
-      console.log("Sign in successful", userId);
       const { error } = await supabase.from("user_activity").insert({
         activity_type: "login",
         user_id: data.user?.id,

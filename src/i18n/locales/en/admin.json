@@ -70,7 +70,10 @@
                 "newest": "Newest",
                 "oldest": "Oldest",
                 "name_ar": "Name (Arabic)",
-                "name_en": "Name (English)"
+                "name_en": "Name (English)",
+                "name_asc": "Title (A–Z)",
+                "name_desc": "Title (Z–A)",
+                "most_viewed": "Most viewed"
             },
             "table": {
                 "title": "Title",
@@ -138,7 +141,10 @@
                 "newest": "Newest",
                 "oldest": "Oldest",
                 "name_ar": "Name (Arabic)",
-                "name_en": "Name (English)"
+                "name_en": "Name (English)",
+                "name_asc": "Title (A–Z)",
+                "name_desc": "Title (Z–A)",
+                "most_viewed": "Most viewed"
             },
             "table": {
                 "title": "Title",
@@ -182,7 +188,7 @@
                 "accept_button": "Publish service",
                 "offline_fallback": "Online",
                 "with_appointments": "Reservations",
-                "provider":"Service Provider"
+                "provider": "Service Provider"
             }
         },
         "user_management": {
@@ -317,7 +323,19 @@
                 "creating": "Creating...",
                 "نسبة مئوية": "Percentage",
                 "قيمة ثابتة": "Fixed amount"
+            },
+            "types": {
+                "fixed": "Fixed",
+                "percentage": "Percentage"
             }
-        }
+        },
+        "empty": "No results"
+    },
+    "pagination": {
+        "label": "Pagination",
+        "showing": "{{from}}–{{to}} of {{total}}",
+        "previous": "Previous page",
+        "next": "Next page",
+        "page": "Page {{page}}"
     }
 }

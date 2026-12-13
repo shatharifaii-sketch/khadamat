@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 export interface BaseConversation {
@@ -86,22 +85,6 @@ export interface EnrichedConversation {
     last_message_sender_name: string | null;
 }
 
-const removeEmptyConvo = async (conversationId: string) => {
-    try {
-        const { error } = await supabase.from('conversations').delete().eq('id', conversationId);
-
-        if (error) {
-            console.error(error);
-            return false;
-        }
-
-
-        return [];
-    } catch (error) {
-        console.error(error);
-        return [];
-    }
-}
 
 const getConvoMessagesData = async (conversationId: string, userId: string) => {
     const { data: messages, error } = await supabase.from('messages').select(
@@ -125,70 +108,15 @@ const getConvoMessagesData = async (conversationId: string, userId: string) => {
     return { lastMessage, unreadMessagesCount };
 }
 
-export const useConversations = () => {
+/**
+ * Starting (or reopening) a conversation only needs a mutation. Kept separate
+ * from useConversations so contact buttons on service cards don't load the
+ * whole conversation list with a suspense query (which made the find-service
+ * grid suspend when results changed).
+ */
+export const useStartConversation = () => {
     const { user } = useAuth();
-    const { t } = useTranslation("responses")
-
-    const getConversations = useSuspenseQuery({
-        queryKey: ['get-conversations', user?.id],
-        queryFn: async () => {
-            if (!user) return [];
-            const { data: conversations, error } = await supabase.from('conversations')
-                .select(`
-                *,
-                provider:conversations_provider_id_fkey (
-                    id,
-                    full_name,
-                    profile_image_url
-                ),
-                client:conversations_client_id_fkey (
-                    id,
-                    full_name,
-                    profile_image_url
-                ),
-                service:conversations_service_id_fkey (
-                    id,
-                    title,
-                    description,
-                    price_range,
-                    location,
-                    phone,
-                    email,
-                    created_at,
-                    updated_at
-                )
-                `)
-                .or(`client_id.eq.${user.id},provider_id.eq.${user.id}`)
-                .order('last_message_at', { ascending: false })
-                .returns<Conversation[]>();
-
-            if (error) {
-                console.error(error);
-                throw error;
-            }
-
-            const enrichedConversations = await Promise.all(
-                conversations.map(async (convo) => {
-                    const { lastMessage, unreadMessagesCount } = await getConvoMessagesData(convo.id, user!.id);
-
-                    if (!lastMessage) {
-                        //await removeEmptyConvo(convo.id);
-                        return null;
-                    }
-
-                    return {
-                        ...convo,
-                        last_message: lastMessage?.content,
-                        unread_messages_count: unreadMessagesCount,
-                        last_message_sender_id: lastMessage?.sender_id,
-                        last_message_sender_name: lastMessage?.sender.full_name
-                    }
-                })
-            )
-
-            return enrichedConversations.filter(Boolean) as EnrichedConversation[];
-        }
-    })
+    const { t } = useTranslation("responses");
 
     const startConversation = useMutation({
         mutationKey: ['start-conversation'],
@@ -263,6 +191,78 @@ export const useConversations = () => {
             }
         }
     });
+
+    return {
+        startConversation,
+        startConversationSuccess: startConversation.isSuccess
+    }
+}
+
+export const useConversations = () => {
+    const { user } = useAuth();
+    const { t } = useTranslation("responses")
+
+    const getConversations = useSuspenseQuery({
+        queryKey: ['get-conversations', user?.id],
+        queryFn: async () => {
+            if (!user) return [];
+            const { data: conversations, error } = await supabase.from('conversations')
+                .select(`
+                *,
+                provider:conversations_provider_id_fkey (
+                    id,
+                    full_name,
+                    profile_image_url
+                ),
+                client:conversations_client_id_fkey (
+                    id,
+                    full_name,
+                    profile_image_url
+                ),
+                service:conversations_service_id_fkey (
+                    id,
+                    title,
+                    description,
+                    price_range,
+                    location,
+                    phone,
+                    email,
+                    created_at,
+                    updated_at
+                )
+                `)
+                .or(`client_id.eq.${user.id},provider_id.eq.${user.id}`)
+                .order('last_message_at', { ascending: false })
+                .returns<Conversation[]>();
+
+            if (error) {
+                console.error(error);
+                throw error;
+            }
+
+            const enrichedConversations = await Promise.all(
+                conversations.map(async (convo) => {
+                    const { lastMessage, unreadMessagesCount } = await getConvoMessagesData(convo.id, user!.id);
+
+                    if (!lastMessage) {
+                        return null;
+                    }
+
+                    return {
+                        ...convo,
+                        last_message: lastMessage?.content,
+                        unread_messages_count: unreadMessagesCount,
+                        last_message_sender_id: lastMessage?.sender_id,
+                        last_message_sender_name: lastMessage?.sender.full_name
+                    }
+                })
+            )
+
+            return enrichedConversations.filter(Boolean) as EnrichedConversation[];
+        }
+    })
+
+    const { startConversation } = useStartConversation();
 
     return {
         conversations: getConversations.data,

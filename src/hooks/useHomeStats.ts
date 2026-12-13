@@ -42,7 +42,6 @@ export const useHomeStats = () => {
   return useQuery({
     queryKey: ['home-stats'],
     queryFn: async (): Promise<HomeStats> => {
-      console.log('Fetching home statistics...');
       
       // Get count of service providers by counting distinct users with published services
       const { data: serviceProviders, error: providersError } = await supabase

@@ -10,7 +10,7 @@ interface Props {
   conversationId: string;
 }
 
-const ChatDeals = ({ service, conversationId }: Props) => {
+const ChatDeals = ({ conversationId }: Props) => {
   const { t } = useTranslation("chat");
   const lang = localStorage.getItem("language") || "en";
   const isMobile = useIsMobile();
@@ -39,7 +39,7 @@ const ChatDeals = ({ service, conversationId }: Props) => {
     <div
       className={cn(
         "w-full text-start flex flex-col gap-2",
-        isMobile ? "mt-5" : "mr-2",
+        isMobile ? "mt-5" : "me-2",
       )}
       dir={lang == "en" ? "ltr" : "rtl"}
     >

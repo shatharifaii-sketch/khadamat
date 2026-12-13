@@ -1,41 +1,60 @@
-import { useConversations } from '@/hooks/useConversations'
-import ConvoLayout from './ConvoLayout';
-import { Separator } from '../ui/separator';
-import { ChevronLeft, List, Menu, SendHorizonal } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import ConvoLink from './ui/ConvoLink';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTranslation } from 'react-i18next';
+import { useConversations } from "@/hooks/useConversations";
+import ConvoLayout from "./ConvoLayout";
+import { MessagesSquare } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import ConvoLink from "./ui/ConvoLink";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
+import { useEffect } from "react";
+import { EmptyState } from "../ui/empty-state";
+import { Button } from "../ui/button";
 
 const ConversationsViewWrapper = () => {
-    const { t } = useTranslation("chat")
-    const { user } = useAuth();
-    const navigate = useNavigate();
+  const { t } = useTranslation("chat");
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
-    if (!user) {
-        navigate('/login');
-    }
-    
-    const { conversations } = useConversations();
+  useEffect(() => {
+    if (!user) navigate("/auth");
+  }, [user, navigate]);
 
-    return (
-        <ConvoLayout>
-            {conversations && conversations.length > 0 ? (conversations.map((convo) => (
-                <div key={convo.id}>
-                    <Link to={convo.client_id && convo.provider_id ? `/chat/${convo.id}/${convo.client_id}${convo.service_id ? `/${convo.service_id}` : ''}/${convo.provider_id}` : ""} key={convo.id} className='py-2 flex justify-between items-center hover:bg-muted px-2'>
-                        <ConvoLink convo={convo} />
-                    </Link>
-                    <Separator />
-                </div>
-            ))) : (
-                <div className='flex flex-col items-center justify-center gap-10'>
-                    <p className='text-muted-foreground'>{t("no_conversations")}</p>
-                    <List className='size-32 text-muted-foreground/60 border-4 border-muted-foreground/60 rounded-lg' />
-                </div>
-            )
-            }
-        </ConvoLayout>
-    )
-}
+  const { conversations } = useConversations();
 
-export default ConversationsViewWrapper
+  return (
+    <ConvoLayout>
+      {conversations && conversations.length > 0 ? (
+        <ul className="divide-y">
+          {conversations.map((convo) => (
+            <li key={convo.id}>
+              <Link
+                to={
+                  convo.client_id && convo.provider_id
+                    ? `/chat/${convo.id}/${convo.client_id}${convo.service_id ? `/${convo.service_id}` : ""}/${convo.provider_id}`
+                    : ""
+                }
+                className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-hidden"
+              >
+                <ConvoLink convo={convo} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          size="inline"
+          icon={MessagesSquare}
+          title={t("no_conversations")}
+          description={t("no_conversations_description")}
+          className="m-4"
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link to="/find-service">{t("browse_services")}</Link>
+            </Button>
+          }
+        />
+      )}
+    </ConvoLayout>
+  );
+};
+
+export default ConversationsViewWrapper;

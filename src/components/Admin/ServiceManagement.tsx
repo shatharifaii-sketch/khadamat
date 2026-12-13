@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { ArrowUpDown } from "lucide-react";
+import { categories } from "@/components/FindService/ServiceCategories";
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -6,17 +8,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from '@/components/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
-import { useAdminFunctionality, useServices } from '@/hooks/useAdminFunctionality';
+import { useAdminFunctionality, useServices, type AdminSort } from "@/hooks/useAdminFunctionality";
+import { useAdminTableState } from "@/hooks/useAdminTableState";
 import ServiceForm from './ui/ServiceForm';
 import { NavLink } from 'react-router-dom';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { SelectLabel } from '@radix-ui/react-select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
-import PaginationComponent from '../PaginationComponent';
-import { truncateString } from '@/lib/utils';
+import TablePagination from '../PagePagination';
 import SearchComponent from './ui/SearchComponent';
-import { useDebounce } from '@/hooks/useDebounce';
 
 
 export interface UserProfile {
@@ -25,33 +25,15 @@ export interface UserProfile {
   is_service_provider: boolean;
 }
 
-interface ServiceManagementProps {
-  count?: number
-}
 
-type SortOption = "name-desc" | "name-asc" | "date-asc" | "date-desc";
 
-export const ServiceManagement = ({ count }: ServiceManagementProps) => {
+export const ServiceManagement = () => {
   const { t } = useTranslation("admin");
   const lang = localStorage.getItem("language") || "en";
+  const table = useAdminTableState();
+  const { servicesList: services, totalCount } = useServices(table.query);
+  useEffect(() => table.clampPage(totalCount), [totalCount]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [page, setPage] = useState(1);
-  const [cursorHistory, setCursorHistory] = useState<number[]>([0]);
-  const cursor = cursorHistory[page - 1];
-  const [sortOption, setSortOption] = useState<SortOption>('date-asc');
-
-  const [search, setSearch] = useState<string>("");
-    const debouncedSearch = useDebounce(search, 400);
-  
-    const filterKey = `${sortOption}|${debouncedSearch}`;
-    const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-    if (prevFilterKey !== filterKey) {
-      setPrevFilterKey(filterKey);
-      setPage(1);
-      setCursorHistory([null]);
-    }
-
-  const { servicesList: services, hasNextPage, nextCursor, servicesCount } = useServices({ servicesCursor: cursor, sort: sortOption, search: debouncedSearch });
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingService, setEditingService] = useState(null);
@@ -75,7 +57,7 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
   return (
     <Card>
       <CardHeader className='flex flex-col gap-3'>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-start" dir={lang === "en" ? "ltr" : "rtl"}>{t("table.service_management.title")}</CardTitle>
           <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
             <DialogTrigger asChild>
@@ -92,63 +74,69 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
             </DialogContent>
           </Dialog>
         </div>
-        <div className='grid grid-cols-2 gap-4'>
-          <SearchComponent page='services' search={search} setSearch={setSearch} />
-          <Select value={sortOption} onValueChange={(value) => setSortOption(value as SortOption)}>
-          <SelectTrigger disabled={true}>
-            <SelectValue placeholder={t("table.service_management.sort_placeholder")} />
-            <span>under fixing</span>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel className='text-right px-3 text-muted-foreground'>
-                {t("table.service_management.sort.label")}
-              </SelectLabel>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <SearchComponent page='services' search={table.search} setSearch={table.setSearch} />
+          <Select value={table.sort} onValueChange={(value) => table.setSort(value as AdminSort)}>
+            <SelectTrigger aria-label={t("table.service_management.sort.label")}>
+              <div className="flex min-w-0 items-center gap-2">
+                <ArrowUpDown className="size-4 shrink-0 text-muted-foreground" />
+                <SelectValue className="min-w-0 truncate" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
               <SelectItem value="date-desc">{t("table.service_management.sort.newest")}</SelectItem>
               <SelectItem value="date-asc">{t("table.service_management.sort.oldest")}</SelectItem>
-              <SelectItem value="name-desc">{t("table.service_management.sort.name_desc")}</SelectItem> <SelectItem value="name-asc">{t("table.service_management.sort.name_asc")}</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+              <SelectItem value="name-asc">{t("table.service_management.sort.name_asc")}</SelectItem>
+              <SelectItem value="name-desc">{t("table.service_management.sort.name_desc")}</SelectItem>
+              <SelectItem value="views-desc">{t("table.service_management.sort.most_viewed")}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table aria-busy={table.isStale} className="min-w-[640px] transition-opacity aria-busy:opacity-60 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
-              <TableHead className='text-end'>{t("table.service_management.table.title")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.category")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.provider")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.views")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.status")}</TableHead>
-              <TableHead className='text-end'>{t("table.service_management.table.actions")}</TableHead>
+              <TableHead>{t("table.service_management.table.title")}</TableHead>
+              <TableHead>{t("table.service_management.table.category")}</TableHead>
+              <TableHead>{t("table.service_management.table.provider")}</TableHead>
+              <TableHead>{t("table.service_management.table.views")}</TableHead>
+              <TableHead>{t("table.service_management.table.status")}</TableHead>
+              <TableHead className="w-px text-end">{t("table.service_management.table.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
+            {!services?.length && (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                  {t("table.empty")}
+                </TableCell>
+              </TableRow>
+            )}
             {services?.map((service) => (
               <TableRow key={service.id}>
-                <TableCell className="font-medium max-w-xs truncate">
-                  {truncateString(service.title, 20)}
+                <TableCell className="max-w-[16rem] truncate font-medium">
+                  {service.title}
                 </TableCell>
-                <TableCell>{service.category}</TableCell>
-                <TableCell>{service.publisher?.full_name || 'غير محدد'}</TableCell>
+                <TableCell>{t(categories.find((cat) => cat.value === service.category)?.label ?? service.category, { ns: "services" })}</TableCell>
+                <TableCell>{service.publisher?.full_name || "-"}</TableCell>
                 <TableCell>{service.views}</TableCell>
                 <TableCell>
                   <Badge variant={service.status === 'published' ? 'default' : 'secondary'}>
                     {service.status === 'published' ? t("table.service_management.status.published") : service.status === 'draft' ? t("table.service_management.status.draft") : t("table.service_management.status.disabled")}
                   </Badge>
                 </TableCell>
-                <TableCell className='flex justify-center'>
-                  <div className="flex gap-2">
-                    <Button variant='link' size='sm' className='outline-primary outline-solid outline-1'>
-                      <NavLink to={`/find-service/${service.id}`} className="flex items-center justify-center">
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <Button asChild size="sm" variant="outline" aria-label={service.title}>
+                      <NavLink to={`/find-service/${service.id}`}>
                         <Eye className="size-4" />
                       </NavLink>
                     </Button>
                     <Dialog open={editingService?.id === service.id} onOpenChange={(open) => !open && setEditingService(null)}>
                       <DialogTrigger asChild>
-                        <Button size="sm" variant="outline" onClick={() => setEditingService(service)}>
+                        <Button size="sm" variant="outline" onClick={() => setEditingService(service)} aria-label={t("table.service_management.edit_service")}>
                           <Edit className="size-4" />
                         </Button>
                       </DialogTrigger>
@@ -163,7 +151,7 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
 
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="destructive">
+                        <Button size="sm" variant="destructive" aria-label={t("table.service_management.delete_dialog.title")}>
                           <Trash2 className="size-4" />
                         </Button>
                       </AlertDialogTrigger>
@@ -189,14 +177,10 @@ export const ServiceManagement = ({ count }: ServiceManagementProps) => {
           </TableBody>
         </Table>
 
-        <PaginationComponent
-          cursor={nextCursor}
-          page={page}
-          setPage={setPage}
-          setCursorHistory={setCursorHistory}
-          hasNextPage={hasNextPage}
-          count={servicesCount}
-          cursorHistory={cursorHistory}
+        <TablePagination
+          page={table.page}
+          totalCount={totalCount}
+          onPageChange={table.setPage}
         />
       </CardContent>
     </Card>

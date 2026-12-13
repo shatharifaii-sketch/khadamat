@@ -43,9 +43,6 @@ const PendingServiceHandler = () => {
       const canPost = canPostService;
 
       if (canPost) {
-        console.log(
-          "User can post service, creating pending service... 22222222",
-        );
         setProcessingStatus("creating");
 
         await createService.mutateAsync({
@@ -79,7 +76,6 @@ const PendingServiceHandler = () => {
         }, 2000);
       } else {
         // Still no subscription, show status
-        console.log("Subscription not yet active, waiting...");
         setProcessingStatus("idle");
 
         if (retryCount >= 3) {
@@ -143,15 +139,15 @@ const PendingServiceHandler = () => {
   if (!pendingService || !user) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-sm">
+    <div className="fixed bottom-4 end-4 z-50 max-w-sm">
       <Card className="border-primary/20 bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/80">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center gap-3">
             {processingStatus === "checking" && (
-              <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              <Loader2 className="h-5 w-5 animate-spin text-primary-ink" />
             )}
             {processingStatus === "creating" && (
-              <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              <Loader2 className="h-5 w-5 animate-spin text-primary-ink" />
             )}
             {processingStatus === "success" && (
               <CheckCircle className="h-5 w-5 text-green-500" />
@@ -195,12 +191,12 @@ const PendingServiceHandler = () => {
             >
               {isProcessing ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   جاري المحاولة...
                 </>
               ) : (
                 <>
-                  <RefreshCw className="mr-2 h-4 w-4" />
+                  <RefreshCw className="h-4 w-4" />
                   إعادة المحاولة
                 </>
               )}

@@ -1,13 +1,13 @@
 import { GeneratedAvatar } from '@/components/GeneratedAvatar';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from "sonner";
 import { PublicReview, useServiceReviews } from '@/hooks/UseServiceReviews'
 import { DialogDescription } from '@radix-ui/react-dialog';
 import { Edit, Loader2, StarIcon, Trash } from 'lucide-react';
@@ -25,7 +25,6 @@ const ReviewDialog = ({
 }: Props) => {
     const { t } = useTranslation("services");
     const lang = localStorage.getItem("language") || "en";
-    const { toast } = useToast();
     const { user } = useAuth();
     const [editing, setEditing] = useState<boolean>(false);
     const { updateReview, deleteReview, updateReviewLoading, deleteReviewLoading } = useServiceReviews(review.service.id);
@@ -56,10 +55,7 @@ const ReviewDialog = ({
             onSuccess: (newReview) => {
                 setLocalReview(newReview);
                 setEditing(false);
-                toast({
-                    title: t("service.reviews.dialog.update_toast_title"),
-                    description: t("service.reviews.dialog.update_toast_message"),
-                });
+                toast.success(t("service.reviews.dialog.update_toast_title"), { description: t("service.reviews.dialog.update_toast_message") });
             },
         });
         setEditing(false);
@@ -70,17 +66,14 @@ const ReviewDialog = ({
         deleteReview.mutate(review.id, {
             onSuccess: () => {
                 closeDialog();
-                toast({
-                    title: t("service.reviews.dialog.delete_toast_title"),
-                    description: t("service.reviews.dialog.delete_toast_message"),
-                });
+                toast.success(t("service.reviews.dialog.delete_toast_title"), { description: t("service.reviews.dialog.delete_toast_message") });
             },
         });
     }
 
     return (
         <>
-            <DialogTitle className='text-md md:text-lg font-bold text-start pr-10 flex md:flex-row flex-col gap-2'>
+            <DialogTitle className='text-md md:text-lg font-bold text-start pe-10 flex md:flex-row flex-col gap-2'>
                 <span className='text-sm md:text-lg'>{t("service.reviews.dialog.title")}</span>
                 <span className='text-lg md:text-xl'>{localReview.service.title}</span>
             </DialogTitle>
@@ -106,7 +99,7 @@ const ReviewDialog = ({
                 </div>
                 <div className='flex items-center justify-start gap-2' dir='ltr'>
                     {editing ? (
-                        <div className='flex gap-5 items-center justify-between' dir='rtl'>
+                        <div className='flex gap-5 items-center justify-between'>
                             <Label htmlFor="review_body">{t("service.reviews.dialog.rating_label")}</Label>
                             <div className='flex items-center gap-2'>
                                 <div className='flex items-center'>
@@ -168,9 +161,9 @@ const ReviewDialog = ({
                 )}
             </DialogDescription>
             <DialogFooter className='mt-4'>
-                <div className='flex-1 justify-between items-center flex' dir='rtl'>
+                <div className='flex-1 justify-between items-center flex gap-2'>
                     {user?.id === localReview.reviewer.id && (
-                        <span className='text-xs text-muted-foreground mr-2'>
+                        <span className='text-xs text-muted-foreground'>
                             {editing ? (
                                 <Button onClick={handleSubmitUpdatedData}>
                                     {t("service.reviews.dialog.save_button")}
@@ -181,14 +174,14 @@ const ReviewDialog = ({
                                         <Edit className='size-4' />
                                         {t("service.reviews.dialog.edit_review")}
                                     </Button>
-                                    <Button onClick={handleDeleteReview} className='outline-solid outline-1' size='sm' variant='destructive' disabled={deleteReviewLoading}>
+                                    <Button onClick={handleDeleteReview} className='outline-solid outline-1' size='sm' variant='destructive' disabled={deleteReviewLoading} aria-label={t('service.reviews.dialog.delete_review')}>
                                         <Trash className='size-4' />
                                     </Button>
                                 </div>
                             )}
                         </span>
                     )}
-                    <span className='text-sm text-muted-foreground ml-2'>
+                    <span className='text-sm text-muted-foreground'>
                         {
                             new Date(localReview.created_at).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-EG', {
                                 year: 'numeric',

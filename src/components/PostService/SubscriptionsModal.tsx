@@ -5,11 +5,11 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
-import { cn, isMobile } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Badge } from "../ui/badge";
 import { Star } from "lucide-react";
 import { SubscriptionTierType, useSubscriptionTiers } from "@/hooks/useSubscriptionTiers";
@@ -27,7 +27,6 @@ import {
 import { User } from "../Admin/ui/UserForm";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Subscription } from "@/hooks/useSubscription";
 
 interface SubscriptionsModalProps {
   cardClassName?: string;
@@ -49,6 +48,11 @@ interface SubscriptionCardProps {
   success: boolean;
 }
 
+/** True when the tier's class_name gives it a solid orange background. */
+function isOnPrimary(className?: string | null) {
+  return /(^|\s)(bg|from)-primary(\/(6\d|7\d|8\d|9\d|100))?(?![\w/-])/.test(className ?? "");
+}
+
 const SubscriptionCard = ({
   subscription,
   yearly,
@@ -57,7 +61,6 @@ const SubscriptionCard = ({
   onSelect,
   onNavigate,
   isCreatingCheckoutSessionPending,
-  setDrawerOpen,
   success,
 }: SubscriptionCardProps) => {
   const { t } = useTranslation("subscriptions");
@@ -70,6 +73,11 @@ const SubscriptionCard = ({
     }
   }, [success]);
 
+  // A tier whose class_name gives it a solid orange background (the
+  // highlighted plan) gets the on-primary class (see index.css): grey text,
+  // tints, borders and the orange button then switch to light versions.
+  const onPrimary = isOnPrimary(subscription.class_name);
+
   return (
     <Card
       className={cn(
@@ -77,6 +85,7 @@ const SubscriptionCard = ({
         "rounded-2xl border-2 transition-all duration-200",
         "hover:-translate-y-1 hover:shadow-xl",
         subscription.class_name,
+        onPrimary && "on-primary",
         cardClassName,
       )}
     >
@@ -99,7 +108,7 @@ const SubscriptionCard = ({
               subscription.badge_class_name,
             )}
           >
-            <Star className="mr-1.5 h-4 w-4 fill-current" />
+            <Star className="h-4 w-4 fill-current" />
             {t(subscription.free_trial_period_text)}
           </Badge>
         </div>
@@ -163,7 +172,8 @@ const SubscriptionCard = ({
     <div
       className={cn(
         "rounded-2xl border-2 p-5 max-h-100 overflow-y-auto",
-        selectedSubscription.class_name
+        selectedSubscription.class_name,
+        isOnPrimary(selectedSubscription.class_name) && "on-primary",
       )}
     >
       <div className="flex items-start justify-between gap-4">
@@ -184,7 +194,7 @@ const SubscriptionCard = ({
             selectedSubscription.badge_class_name,
           )}
         >
-          <Star className="mr-1 h-4 w-4 fill-current" />
+          <Star className="h-4 w-4 fill-current" />
           {t(selectedSubscription.free_trial_period_text)}
         </Badge>
       </div>
@@ -196,14 +206,14 @@ const SubscriptionCard = ({
           {yearly ? t("yearly") : t("monthly")}
         </span>
 
-        <div className="text-right">
+        <div className="text-start">
           <span className="text-3xl font-bold">
             {yearly
               ? selectedSubscription.price_yearly_value
               : selectedSubscription.price_monthly_value}
           </span>
 
-          <span className="ml-1 text-sm text-muted-foreground">
+          <span className="ms-1 text-sm text-muted-foreground">
             {yearly
               ? t("yearly_ils")
               : t("monthly_ils")}
@@ -271,13 +281,11 @@ const SubscriptionCard = ({
 
 const SubscriptionsModal = ({
   cardClassName,
-  switchClassName,
   user,
   setDrawerOpen,
   asDrawer = true,
 }: SubscriptionsModalProps) => {
   const { t } = useTranslation("subscriptions");
-  const lang = localStorage.getItem("language") || "en";
 
   const [yearly, setYearly] = useState<boolean>(false);
   const [selectedSubscription, setSelectedSubscription] = useState(null);
@@ -299,7 +307,8 @@ const SubscriptionsModal = ({
       toast.error(t("login_required"));
       return navigate("/auth");
     }
-    const res = createCheckoutSession({
+
+    createCheckoutSession({
       priceId: price_id,
       userId: user.id,
       email: user.email,
@@ -330,7 +339,7 @@ const SubscriptionsModal = ({
             {t("description")}
           </p>
         </div>
-        <div className="rounded-2xl border bg-linear-to-b from-muted/40 to-background p-5 lg:p-6">
+        <div className="rounded-2xl border bg-card text-card-foreground shadow-sm p-5 lg:p-6">
           <div className="text-center mb-6">
             <p className="text-xl font-bold">{t("choose_plan")}</p>
 
@@ -340,7 +349,7 @@ const SubscriptionsModal = ({
           </div>
 
           <div className="flex flex-col items-center justify-center">
-            <div className="inline-flex items-center gap-1 rounded-full border bg-background p-1 shadow-xs" dir="rtl">
+            <div className="inline-flex items-center gap-1 rounded-full border bg-background p-1 shadow-xs">
               <span
                 className={cn(
                   "text-start rounded-full px-4 py-2 text-sm font-medium transition-all",
@@ -372,7 +381,7 @@ const SubscriptionsModal = ({
             </div>
 
             <div className="mt-4 rounded-full bg-primary/10 px-4 py-2">
-              <p className="text-sm font-medium text-primary">
+              <p className="text-sm font-medium text-primary-ink">
                 {t("start_for_free")}
               </p>
             </div>

@@ -20,17 +20,6 @@ import { errorMessages } from "@/types/analytics";
 import { validateAdminUserForm } from "@/utils/formValidation";
 import { toSearchTerm } from "@/utils/utils";
 
-interface UserProfile {
-  id: string;
-  full_name: string;
-  phone?: string;
-  location?: string;
-  bio?: string;
-  is_service_provider: boolean;
-  created_at: string;
-  profile_image_url?: string;
-  experience_years?: number;
-}
 
 export interface Service {
   id: string;
@@ -69,26 +58,8 @@ export interface Service {
   with_appointments: boolean;
 }
 
-type Pagination = {
-  usersCursor?: number | null;
-  servicesCursor?: number | null;
-  pendingServicesCursor?: number | null;
-  couponsCursor?: number | null;
-  search?: string;
-  sort?: "name-desc" | "name-asc" | "date-asc" | "date-desc" | "code-name";
-};
 
-interface UploadedImage {
-  id: string;
-  url: string;
-  name: string;
-  file?: File;
-}
 
-interface SaveImageProps {
-  url: string;
-  serviceId: string;
-}
 
 export const PAGE_SIZE = 10;
 
@@ -294,63 +265,89 @@ export const useAdminData = () => {
   };
 };
 
-export const useUsers = ({ usersCursor, sort, search }: Pagination) => {
+/**
+ * Admin tables use page/offset pagination: `.range()` + an exact count in the
+ * same request. The old keyset version ordered by created_at but paged on
+ * *_index, which only works while both happen to agree, and it can't sort by
+ * name or jump to page N. Admin lists are small, so offsets are cheap here.
+ */
+export type AdminSort =
+  | "date-desc"
+  | "date-asc"
+  | "name-asc"
+  | "name-desc"
+  | "views-desc"
+  | "code-asc";
+
+type AdminListParams = {
+  page: number;
+  sort?: AdminSort;
+  search?: string;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function applySort<Q extends { order: (...args: any[]) => Q }>(
+  query: Q,
+  sort: AdminSort | undefined,
+  nameColumn: string,
+): Q {
+  let q = query;
+  switch (sort) {
+    case "date-asc":
+      q = q.order("created_at", { ascending: true });
+      break;
+    case "name-asc":
+      q = q.order(nameColumn, { ascending: true, nullsFirst: false });
+      break;
+    case "name-desc":
+      q = q.order(nameColumn, { ascending: false, nullsFirst: false });
+      break;
+    case "views-desc":
+      q = q.order("views", { ascending: false });
+      break;
+    case "code-asc":
+      q = q.order("code", { ascending: true });
+      break;
+    case "date-desc":
+    default:
+      q = q.order("created_at", { ascending: false });
+  }
+  // Tie-breaker so rows with equal values never swap between pages
+  return q.order("id", { ascending: true });
+}
+
+const pageRange = (page: number) => {
+  const from = (Math.max(1, page) - 1) * PAGE_SIZE;
+  return [from, from + PAGE_SIZE - 1] as const;
+};
+
+export const useUsers = ({ page, sort, search }: AdminListParams) => {
   const term = toSearchTerm(search ?? "");
 
-  const { data: usersData, isLoading: usersDataLoading } = useSuspenseQuery({
-    queryKey: ["admin-users-data", usersCursor, sort, search],
+  const { data: usersData } = useSuspenseQuery({
+    queryKey: ["admin-users-data", page, sort, term],
     queryFn: async () => {
-      console.log(sort);
       let listQuery = supabase
         .from("profiles_with_email")
         .select("*", { count: "exact" });
 
-      // switch (sort) {
-      //   case "date-asc":
-      //     listQuery = listQuery.order("created_at", { ascending: true });
-
-      //     break;
-      //   case "date-desc":
-      //     listQuery = listQuery.order("created_at", { ascending: false });
-
-      //     break;
-      //   case "name-asc":
-      //     listQuery = listQuery.order("full_name", { ascending: true });
-
-      //     break;
-      //   case "name-desc":
-      //     listQuery = listQuery.order("full_name", { ascending: false });
-
-      //     break;
-      //   default:
-      //     listQuery = listQuery.order("user_index", {
-      //       ascending: true,
-      //     });
-      // }
       if (term) {
         listQuery = listQuery.or(
           `full_name.ilike.*${term}*,email.ilike.*${term}*,phone.ilike.*${term}*`,
         );
       }
 
-      listQuery = listQuery.order("created_at", { ascending: true });
-      listQuery = listQuery.limit(PAGE_SIZE + 1);
-
-      if (usersCursor !== null) {
-        listQuery = listQuery.gt("user_index", usersCursor);
-      }
-
-      const { data, error, count } = await listQuery;
+      listQuery = applySort(listQuery, sort, "full_name");
+      const [from, to] = pageRange(page);
+      const { data, error, count } = await listQuery.range(from, to);
 
       if (error) throw error;
-
-      return { rows: data, total: count ?? 0 };
+      return { rows: data ?? [], total: count ?? 0 };
     },
   });
 
   const {
-    data: { roles, counts },
-    isLoading: rolesQueryLoading,
+    data: { roles },
   } = useSuspenseQuery({
     queryKey: ["user-roles"],
     staleTime: 1000 * 60 * 10,
@@ -365,316 +362,103 @@ export const useUsers = ({ usersCursor, sort, search }: Pagination) => {
     },
   });
 
-  const { rows } = usersData;
-
   const adminSet = useMemo(
     () =>
       new Set(roles.filter((r) => r.role === "admin").map((r) => r.user_id)),
     [roles],
   );
 
-  const profiles = useMemo(() => {
-    return rows.map((profile) => ({
-      ...profile,
-      is_admin: adminSet.has(profile.id),
-    }));
-  }, [rows, adminSet]);
+  const usersList = useMemo(
+    () =>
+      usersData.rows.map((profile) => ({
+        ...profile,
+        is_admin: adminSet.has(profile.id),
+      })),
+    [usersData.rows, adminSet],
+  );
 
-  const hasNextPage = rows.length > PAGE_SIZE;
-
-  const nextCursor = hasNextPage ? rows[PAGE_SIZE - 1].user_index : null;
-
-  return {
-    usersList: profiles.slice(0, PAGE_SIZE),
-    nextCursor,
-    hasNextPage,
-    isLoading: usersDataLoading || rolesQueryLoading,
-    numOfUsers: term ? usersData.total : counts.userCount,
-  };
+  return { usersList, totalCount: usersData.total };
 };
 
-export const useServices = ({ servicesCursor, sort, search }: Pagination) => {
+const SERVICE_SELECT = `
+  *,
+  publisher:fk_services_user_id (
+    full_name
+  ),
+  service_media (
+    id,
+    name,
+    url,
+    thumbnail_url,
+    type
+  )
+`;
+
+const useAdminServiceList = (
+  status: "published" | "pending-approval",
+  { page, sort, search }: AdminListParams,
+) => {
   const term = toSearchTerm(search ?? "");
 
-  const [
-    { data: servicesData, isLoading: servicesDataLoading },
-    { data: servicesCount },
-  ] = useSuspenseQueries({
-    queries: [
-      {
-        queryKey: ["admin-services-data", servicesCursor, sort, term],
-        queryFn: async () => {
-          let listQuery = supabase
-            .from("services")
-            .select(
-              `
-              *,
-              publisher:fk_services_user_id (
-                full_name
-              ),
-              service_media (
-                id,
-                name,
-                url,
-                thumbnail_url,
-                type
-              )
-            `,
-            )
-            .eq("status", "published");
-
-          // switch (sort) {
-          //   case "date-asc":
-          //     listQuery = listQuery.order("created_at", { ascending: true });
-
-          //     break;
-          //   case "date-desc":
-          //     listQuery = listQuery.order("created_at", { ascending: false });
-
-          //     break;
-          //   case "name-asc":
-          //     listQuery = listQuery.order("title", { ascending: true });
-
-          //     break;
-          //   case "name-desc":
-          //     listQuery = listQuery.order("title", { ascending: false });
-
-          //     break;
-          //   default:
-          //     listQuery = listQuery.order("service_index", {
-          //       ascending: true,
-          //     });
-          // }
-
-          if (term) listQuery = listQuery.ilike("title", `%${term}%`);
-          listQuery = listQuery.order("created_at", { ascending: true });
-          listQuery = listQuery.limit(PAGE_SIZE + 1);
-
-          if (servicesCursor != null) {
-            listQuery = listQuery.gt("service_index", servicesCursor);
-          }
-
-          const { data, error } = await listQuery;
-
-          if (error) throw error;
-
-          return data;
-        },
-      },
-      {
-        queryKey: ["admin-services-count", term],
-        queryFn: async () => {
-          let countQuery = supabase
-            .from("services")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "published");
-
-          if (term) countQuery = countQuery.ilike("title", `%${term}%`);
-
-          const { count, error } = await countQuery;
-          if (error) throw error;
-          return count ?? 0;
-        },
-      },
+  const { data } = useSuspenseQuery({
+    queryKey: [
+      status === "published"
+        ? "admin-services-data"
+        : "admin-pending-services-data",
+      page,
+      sort,
+      term,
     ],
+    queryFn: async () => {
+      let listQuery = supabase
+        .from("services")
+        .select(SERVICE_SELECT, { count: "exact" })
+        .eq("status", status);
+
+      if (term) listQuery = listQuery.ilike("title", `%${term}%`);
+
+      listQuery = applySort(listQuery, sort, "title");
+      const [from, to] = pageRange(page);
+      const { data, error, count } = await listQuery.range(from, to);
+
+      if (error) throw error;
+      return { rows: data ?? [], total: count ?? 0 };
+    },
   });
 
-  const hasNextPage = servicesData.length > PAGE_SIZE;
-  const nextCursor = hasNextPage
-    ? servicesData[PAGE_SIZE - 1].service_index
-    : null;
-
-  return {
-    servicesList: servicesData.slice(0, PAGE_SIZE),
-    nextCursor,
-    hasNextPage,
-    servicesCount,
-    servicesDataLoading,
-  };
+  return data;
 };
 
-export const usePendingServices = ({
-  pendingServicesCursor,
-  sort,
-  search,
-}: Pagination) => {
+export const useServices = (params: AdminListParams) => {
+  const { rows, total } = useAdminServiceList("published", params);
+  return { servicesList: rows, totalCount: total };
+};
+
+export const usePendingServices = (params: AdminListParams) => {
+  const { rows, total } = useAdminServiceList("pending-approval", params);
+  return { pendingServicesList: rows, totalCount: total };
+};
+
+export const useCoupons = ({ page, sort, search }: AdminListParams) => {
   const term = toSearchTerm(search ?? "");
 
-  const [
-    { data: rows, isLoading: pendingServicesDataLoading },
-    { data: pendServicesCount },
-  ] = useSuspenseQueries({
-    queries: [
-      {
-        queryKey: [
-          "admin-pending-services-data",
-          pendingServicesCursor,
-          sort,
-          term,
-        ],
-        queryFn: async () => {
-          let listQuery = supabase
-            .from("services")
-            .select(
-              `
-              *,
-              publisher:fk_services_user_id (
-                full_name
-              ),
-              service_media (
-                id,
-                name,
-                url,
-                thumbnail_url,
-                type
-              )
-            `,
-            )
-            .eq("status", "pending-approval");
+  const { data } = useSuspenseQuery({
+    queryKey: ["admin-coupons-data", page, sort, term],
+    queryFn: async () => {
+      let listQuery = supabase.from("coupons").select("*", { count: "exact" });
 
-          // switch (sort) {
-          //   case "date-asc":
-          //     listQuery = listQuery.order("created_at", { ascending: true });
+      if (term) listQuery = listQuery.ilike("code", `%${term}%`);
 
-          //     break;
-          //   case "date-desc":
-          //     listQuery = listQuery.order("created_at", { ascending: false });
+      listQuery = applySort(listQuery, sort, "code");
+      const [from, to] = pageRange(page);
+      const { data, error, count } = await listQuery.range(from, to);
 
-          //     break;
-          //   case "name-asc":
-          //     listQuery = listQuery.order("title", { ascending: true });
-
-          //     break;
-          //   case "name-desc":
-          //     listQuery = listQuery.order("title", { ascending: false });
-
-          //     break;
-          //   default:
-          //     listQuery = listQuery.order("service_index", {
-          //       ascending: true,
-          //     });
-          // }
-
-          if (term) listQuery = listQuery.ilike("title", `%${term}%`);
-          listQuery = listQuery.order("created_at", { ascending: true });
-          listQuery = listQuery.limit(PAGE_SIZE + 1);
-
-          if (pendingServicesCursor != null) {
-            listQuery = listQuery.gt("service_index", pendingServicesCursor);
-          }
-
-          const { data, error } = await listQuery;
-
-          if (error) throw error;
-
-          return data;
-        },
-      },
-      {
-        queryKey: ["pending-services-count", term],
-        queryFn: async () => {
-          let countQuery = supabase
-            .from("services")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "pending-approval");
-
-          if (term) countQuery = countQuery.ilike("title", `%${term}%`);
-
-          const { count, error } = await countQuery;
-          if (error) throw error;
-          return count ?? 0;
-        },
-      },
-    ],
+      if (error) throw error;
+      return { rows: data ?? [], total: count ?? 0 };
+    },
   });
 
-  const hasNextPage = rows.length > PAGE_SIZE;
-
-  const nextCursor = hasNextPage ? rows[PAGE_SIZE - 1].service_index : null;
-
-  return {
-    pendingServicesList: rows.slice(0, PAGE_SIZE),
-    hasNextPage,
-    nextCursor,
-    pendServicesCount,
-    pendingServicesDataLoading,
-  };
-};
-
-export const useCoupons = ({ couponsCursor, sort, search }: Pagination) => {
-  const term = toSearchTerm(search ?? "");
-  const [{ data: rows, isLoading: couponsDataLoading }, { data: couponCount }] =
-    useSuspenseQueries({
-      queries: [
-        {
-          queryKey: ["admin-coupons-data", couponsCursor, sort, term],
-          queryFn: async () => {
-            let listQuery = supabase.from("coupons").select("*");
-
-            // switch (sort) {
-            //   case "date-asc":
-            //     listQuery = listQuery.order("created_at", { ascending: true });
-
-            //     break;
-            //   case "date-desc":
-            //     listQuery = listQuery.order("created_at", { ascending: false });
-
-            //     break;
-            //   case "code-name":
-            //     listQuery = listQuery.order("code", { ascending: true });
-
-            //     break;
-            //   default:
-            //     listQuery = listQuery.order("coupon_index", {
-            //       ascending: true,
-            //     });
-            // }
-
-            if (term) {
-              listQuery = listQuery.ilike("code", `%${term}%`);
-            }
-            listQuery = listQuery.order("created_at", { ascending: true });
-            listQuery = listQuery.limit(PAGE_SIZE + 1);
-
-            if (couponsCursor != null) {
-              listQuery = listQuery.gt("coupon_index", couponsCursor);
-            }
-
-            const { data, error } = await listQuery;
-
-            if (error) throw error;
-
-            return data;
-          },
-        },
-        {
-          queryKey: ["coupons-count", term],
-          queryFn: async () => {
-            let countQuery = supabase
-              .from("services")
-              .select("id", { count: "exact", head: true })
-              .eq("status", "pending-approval");
-
-            if (term) countQuery = countQuery.ilike("title", `%${term}%`);
-
-            const { count, error } = await countQuery;
-            if (error) throw error;
-            return count ?? 0;
-          },
-        },
-      ],
-    });
-
-  const hasNextPage = rows.length > PAGE_SIZE;
-  const nextCursor = hasNextPage ? rows[PAGE_SIZE - 1].coupon_index : null;
-
-  return {
-    couponsList: rows.slice(0, PAGE_SIZE),
-    hasNextPage,
-    nextCursor,
-    couponCount,
-    couponsDataLoading,
-  };
+  return { couponsList: data.rows, totalCount: data.total };
 };
 
 export const useAdminFunctionality = () => {
@@ -698,7 +482,6 @@ export const useAdminFunctionality = () => {
         throw new Error(res.message);
       }
 
-      console.log("Creating user...");
 
       // Admin rights are checked on the server from the login session.
       const { data, error: errorCode } = await invokeEdge<{ user: { id: string } }>(
@@ -731,7 +514,7 @@ export const useAdminFunctionality = () => {
         await sendPasswordUpdateEmail.mutateAsync({ email: formData.email! });
       }
 
-      const { data: profile, error: profileError } = await supabase
+      const { error: profileError } = await supabase
         .from("profiles")
         .update({
           full_name: formData.full_name,
@@ -794,45 +577,6 @@ export const useAdminFunctionality = () => {
     },
   });
 
-  const setupRealTimeSubscriptions = () => {
-    // Real-time subscription for new users
-    const profilesChannel = supabase
-      .channel("profiles-realtime")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "profiles" },
-        (payload) => {
-          console.log("New user registered:", payload.new);
-          toast(t("new_user"), {
-            description: `انضم ${payload.new.full_name || t("new_user")} للموقع`,
-          });
-          queryClient.invalidateQueries({ queryKey: ["admin-data"] });
-        },
-      )
-      .subscribe();
-
-    // Real-time subscription for new services
-    const servicesChannel = supabase
-      .channel("services-realtime")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "services" },
-        (payload) => {
-          console.log("New service posted:", payload.new);
-          toast(t("new_service"), {
-            description: `${t("new_service_added")}: ${payload.new.title}`,
-          });
-          queryClient.invalidateQueries({ queryKey: ["admin-data"] });
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(profilesChannel);
-      supabase.removeChannel(servicesChannel);
-    };
-  };
-
   const updateUser = useMutation({
     mutationFn: async (formData: Partial<User>) => {
       if (!admin) {
@@ -846,7 +590,6 @@ export const useAdminFunctionality = () => {
             message: "",
           };
 
-      console.log(res);
 
       if (!res.isValid) {
         toast.error(t(res.message));
@@ -880,7 +623,7 @@ export const useAdminFunctionality = () => {
         }
       }
 
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("profiles")
         .update({
           full_name: formData.full_name,
@@ -1272,29 +1015,8 @@ export const useAdminFunctionality = () => {
     },
   });
 
-  const isUserMember = async (id: string) => {
-    if (!id || id.length < 1) {
-      console.error("error getting user data");
-      throw new Error("no_id");
-    }
-
-    const { count, error } = await supabase
-      .from(billingTables.subscriptions)
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", id)
-      .eq("status", "active");
-
-    if (error) {
-      console.error("error getting user data");
-      throw new Error("error_getting_user_sub");
-    }
-
-    return count > 0;
-  };
-
   return {
     deleteUser,
-    setupRealTimeSubscriptions,
     updateUser,
     deleteService,
     updateService,
@@ -1313,6 +1035,5 @@ export const useAdminFunctionality = () => {
     serviceProviders,
     loadingServiceProviders,
     errorLoadingServiceProviders,
-    isUserMember,
   };
 };

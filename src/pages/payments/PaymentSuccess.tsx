@@ -5,7 +5,6 @@ import useStripe from "@/hooks/use-stripe";
 import { cn } from "@/lib/utils";
 import {
   CheckCircle2,
-  Home,
   LoaderCircle,
   Sparkles,
   ShoppingBag
@@ -18,7 +17,6 @@ type PaymentState = "idle" | "loading" | "success" | "error";
 
 const ExtraServicePaymentSuccess = () => {
   const { t } = useTranslation("subscriptions");
-  const lang = localStorage.getItem("language") || "en";
 
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get("session_id");
@@ -45,7 +43,6 @@ const ExtraServicePaymentSuccess = () => {
         setPaymentData(result);
         setState("success");
       } catch (error) {
-        console.log(error);
         setState("error");
       }
     };
@@ -58,29 +55,21 @@ const ExtraServicePaymentSuccess = () => {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-background to-muted/40 flex flex-col items-center justify-center px-4 py-12">
+    <div className="auth-backdrop flex min-h-dvh flex-col items-center justify-center px-4 py-12">
       {/* HEADER */}
       <div className="text-center mb-8">
         <Link
-          to="/"
-          className="inline-flex items-center space-x-2 space-x-reverse mb-6"
-        >
-          <div className="bg-primary text-primary-foreground p-2 rounded-xl shadow-md">
-            <Home size={24} />
-          </div>
-
-          <img
-            src="/application_logo_cut.png"
-            className="h-12"
-            alt="cut logo"
-          />
-        </Link>
+            to="/"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
+          </Link>
       </div>
 
       {/* LOADING */}
       {state === "loading" && (
         <div className="flex flex-col items-center gap-4">
-          <LoaderCircle className="size-10 animate-spin text-primary" />
+          <LoaderCircle className="size-10 animate-spin text-primary-ink" />
 
           <p className="text-muted-foreground">
             {t("payment_success.loading")}
@@ -141,7 +130,7 @@ const ExtraServicePaymentSuccess = () => {
               {/* PRODUCT INFO */}
               <div className="border rounded-2xl p-5 bg-muted/40">
                 <div className="flex items-center gap-2 mb-4">
-                  <Sparkles className="size-5 text-primary" />
+                  <Sparkles className="size-5 text-primary-ink" />
 
                   <h2 className="font-semibold text-lg">
                     {t("payment_success.extra_service_title")}
@@ -192,10 +181,7 @@ const ExtraServicePaymentSuccess = () => {
 
                 <ul
                   className={cn(
-                    "space-y-2 text-sm text-muted-foreground",
-                    lang === "ar"
-                      ? "list-disc pr-5"
-                      : "list-disc pl-5"
+                    "list-disc space-y-2 ps-5 text-sm text-muted-foreground",
                   )}
                 >
                   <li>

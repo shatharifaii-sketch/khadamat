@@ -3,16 +3,13 @@ import { useServices } from '@/hooks/useServices';
 import { useSubscription } from '@/hooks/useSubscription';
 import { usePendingService } from '@/hooks/usePendingService';
 import { ServiceFormData } from '@/types/service';
-import { toast } from 'sonner';
 import { Service } from './useAdminFunctionality';
 import { formatWhatsappNumber } from '@/utils/formValidation';
-import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
-import { ServiceLink } from '@/components/PostService/ServiceLinks';
 
 export const useServiceFormSubmission = (serviceToEdit?: Service | null) => {
   const navigate = useNavigate();
-  const { createService, updateService, isCreating, isUpdating, saveImages, setProviderAvailability, isError: errorSettingProviderAvailability } = useServices();
+  const { createService, updateService, isCreating, isUpdating, saveImages, setProviderAvailability } = useServices();
   const { canPostService } = useSubscription();
   const { savePendingService, clearPendingService } = usePendingService();
   const { user } = useAuth();
@@ -69,7 +66,6 @@ export const useServiceFormSubmission = (serviceToEdit?: Service | null) => {
     }
 
     try {
-      console.log("FORMDATA: ", formData);
 
       const result = await createService.mutateAsync({
         title: formData.title,
@@ -89,7 +85,7 @@ export const useServiceFormSubmission = (serviceToEdit?: Service | null) => {
         with_appointments: formData.with_appointments
       });
 
-      const res = await setProviderAvailability({
+      await setProviderAvailability({
         availability: formData.availability,
         userId: user?.id,
         serviceId: result.id

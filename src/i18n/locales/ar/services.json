@@ -85,7 +85,11 @@
         "service_email_note": "هذا البريد متاح لأي مستخدم على الموقع!",
         "with_appointments": "افتح حجز المواعيد للخدمة...",
         "edit_availability": "حدث أوقات العمل في صفحة الحجوزات",
-        "services_pending": "خدماتك المنشورة قيد المراجعة"
+        "services_pending": "خدماتك المنشورة قيد المراجعة",
+        "section_basics": "المعلومات الأساسية",
+        "section_pricing": "السعر والخبرة",
+        "section_contact": "الموقع ووسائل التواصل",
+        "section_media": "الصور والفيديو"
     },
     "find_service": {
         "find_the_right_service": "ابحث عن الخدمة المناسبة",
@@ -98,6 +102,7 @@
         "all_locations": "جميع المواقع",
         "filter": "فلتر",
         "no_results": "لا توجد نتائج",
+        "no_results_description": "جرّب كلمة بحث أو قسماً أو مدينة مختلفة.",
         "search_placeholder": "ابحث عن الخدمات، مقدمي الخدمات، أو المواقع...",
         "results_count": "عدد النتائج: {{count}}",
         "clear_filters": "مسح الفلاتر",
@@ -119,7 +124,17 @@
             "whatsapp_contact": "تواصل معنا عبر واتساب",
             "email_contact": "إرسال إيميل",
             "phone_contact": "اتصال هاتفي",
-            "be_first_to_review": "اترك أول تقييم!"
+            "be_first_to_review": "اترك أول تقييم!",
+            "copy_email": "نسخ البريد الإلكتروني",
+            "copy_phone": "نسخ رقم الهاتف"
+        },
+        "search": "بحث",
+        "sort": {
+            "label": "ترتيب حسب",
+            "recommended": "المقترحة",
+            "newest": "الأحدث",
+            "most_viewed": "الأكثر مشاهدة",
+            "top_rated": "الأعلى تقييماً"
         }
     },
     "service": {
@@ -178,11 +193,29 @@
                 "create_dialog_title": "انشر تقييمك للخدمة",
                 "create_dialog_rating": "التقييم",
                 "create_dialog_review": "نص التقييم",
-                "create_dialog_submit": "أضف التقييم"
-            }
-        }
+                "create_dialog_submit": "أضف التقييم",
+                "delete_review": "حذف التقييم"
+            },
+            "show_more": "عرض {{count}} تقييمات أخرى"
+        },
+        "about": "عن الخدمة",
+        "details": "التفاصيل",
+        "provider": "مقدم الخدمة",
+        "view_profile": "عرض الملف الشخصي",
+        "updated": "آخر تحديث {{date}}",
+        "related": "خدمات من نفس القسم",
+        "booking_available": "حجز المواعيد متاح",
+        "previous": "السابق",
+        "next": "التالي"
     },
     "save_service": "حفظ الخدمة",
     "save": "حفظ",
-    "saved": "محفوظ"
+    "saved": "محفوظ",
+    "pagination": {
+        "label": "التنقل بين الصفحات",
+        "showing": "{{from}}–{{to}} من {{total}}",
+        "previous": "الصفحة السابقة",
+        "next": "الصفحة التالية",
+        "page": "صفحة {{page}}"
+    }
 }

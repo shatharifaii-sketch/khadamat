@@ -1,7 +1,7 @@
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { useServiceImages } from '@/hooks/useServices';
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 
 interface Props {
@@ -14,8 +14,6 @@ const ServiceImages = ({ serviceId }: Props) => {
     const [api, setApi] = useState<CarouselApi>(null);
     const [current, setCurrent] = useState(0);
     const [count, setCount] = useState(0);
-
-    console.log('ServiceImages component rendered with serviceId:', images);
 
     useEffect(() => {
         if (!api) {

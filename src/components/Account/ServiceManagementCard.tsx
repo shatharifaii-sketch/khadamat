@@ -1,11 +1,10 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { MapPin, Phone, Calendar, Edit, Eye, TrendingUp } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import ServiceStatusIndicator from './ServiceStatusIndicator';
-import { useServiceAnalytics } from '@/hooks/useServiceAnalytics';
-import { useTranslation } from 'react-i18next';
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { MapPin, Calendar, Pencil, Eye, MessagesSquare } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import ServiceStatusIndicator from "./ServiceStatusIndicator";
+import { useServiceAnalytics } from "@/hooks/useServiceAnalytics";
+import { useTranslation } from "react-i18next";
 
 interface Service {
   id: string;
@@ -25,93 +24,88 @@ interface ServiceManagementCardProps {
 }
 
 const ServiceManagementCard = ({ service, canPost }: ServiceManagementCardProps) => {
-  const { t } = useTranslation("account");
-  const lang = localStorage.getItem('language') || 'en';
+  const { t, i18n } = useTranslation("account");
   const navigate = useNavigate();
 
-  // Fetch accurate analytics data for this service
-  const { data: analyticsData, isLoading: analyticsLoading } = useServiceAnalytics(service.id);
+  const { data: analyticsData, isLoading: analyticsLoading } =
+    useServiceAnalytics(service.id);
 
-  const handleEditService = () => {
-    navigate(`/post-service?edit=${service.id}`);
-  };
-
-  // Check if service was recently created (within last 24 hours)
   const isNewlyPublished = () => {
-    const now = new Date();
-    const serviceDate = new Date(service.created_at);
-    const timeDiff = now.getTime() - serviceDate.getTime();
-    const hoursDiff = timeDiff / (1000 * 3600);
-    return hoursDiff <= 24 && service.status === 'published';
+    const hours =
+      (Date.now() - new Date(service.created_at).getTime()) / (1000 * 3600);
+    return hours <= 24 && service.status === "published";
   };
+
+  const views = analyticsLoading ? "…" : analyticsData?.totalViews || service.views;
+  const contacts = analyticsLoading ? "…" : analyticsData?.totalContacts || 0;
+  const isPublished = service.status === "published";
 
   return (
-    <Card className="hover:shadow-md transition-shadow" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <CardTitle className="text-lg mb-1 text-start">
-              <Link to={service.status === 'published' ? `/find-service/${service.id}` : '#'}>
-                {service.title}
-              </Link>
-            </CardTitle>
-            <p className="text-sm text-muted-foreground line-clamp-2 mb-2 text-start">
-              {service.description}
-            </p>
-            <ServiceStatusIndicator 
-              status={service.status}
-              views={analyticsData?.totalViews || service.views}
-              isNewlyPublished={isNewlyPublished()}
-            />
-            
-            {/* Enhanced analytics display */}
-            <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1 text-start">
-                <Eye size={14} />
-                <span>
-                  {analyticsLoading ? '...' : (analyticsData?.totalViews || service.views)} {t("service_card.views")}
-                </span>
-              </div>
-              <div className="flex items-center gap-1">
-                <TrendingUp size={14} />
-                <span>
-                  {analyticsLoading ? '...' : (analyticsData?.totalContacts || 0)} {t("service_card.contact")}
-                </span>
-              </div>
-            </div>
-          </div>
+    <Card className="flex flex-col gap-4 p-4 shadow-none transition-colors hover:border-primary/25">
+      <div className="space-y-2">
+        <ServiceStatusIndicator
+          status={service.status}
+          views={analyticsData?.totalViews || service.views}
+          isNewlyPublished={isNewlyPublished()}
+        />
+        <h3 className="font-semibold leading-snug">
+          {isPublished ? (
+            <Link
+              to={`/find-service/${service.id}`}
+              className="transition-colors hover:text-primary-ink"
+            >
+              {service.title}
+            </Link>
+          ) : (
+            service.title
+          )}
+        </h3>
+        <p className="line-clamp-2 text-sm text-muted-foreground">
+          {service.description}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-md bg-muted/60 px-3 py-2">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Eye className="size-3.5" />
+            {t("service_card.views")}
+          </p>
+          <p className="font-semibold">{views}</p>
         </div>
-      </CardHeader>
-      
-      <CardContent className="pt-0 text-start">
-        <div className="space-y-2 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <MapPin size={14} />
-            <span>{t(service.location)}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Phone size={14} />
-            <span>{service.phone}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Calendar size={14} />
-            <span>{t("service_card.published_at")} {new Date(service.created_at).toLocaleDateString(lang === 'ar' ? 'ar' : 'en-US')}</span>
-          </div>
+        <div className="rounded-md bg-muted/60 px-3 py-2">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MessagesSquare className="size-3.5" />
+            {t("service_card.contact")}
+          </p>
+          <p className="font-semibold">{contacts}</p>
         </div>
-        
-        <div className="mt-4 text-start">
-          <Button 
-            onClick={handleEditService}
-            variant="outline" 
-            size="sm" 
-            className="w-full"
-            disabled={!canPost}
-          >
-            <Edit size={16} className="mr-2" />
-            {t("service_card.edit_service")}
-          </Button>
-        </div>
-      </CardContent>
+      </div>
+
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <MapPin className="size-3.5" />
+          {t(service.location)}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Calendar className="size-3.5" />
+          {t("service_card.published_at")}{" "}
+          {new Date(service.created_at).toLocaleDateString(
+            i18n.language === "ar" ? "ar" : "en-US",
+          )}
+        </span>
+      </div>
+
+      <Button
+        onClick={() => navigate(`/post-service?edit=${service.id}`)}
+        variant="outline"
+        size="sm"
+        className="mt-auto w-full"
+        disabled={!canPost}
+      >
+        <Pencil />
+        {t("service_card.edit_service")}
+      </Button>
     </Card>
   );
 };

@@ -1,7 +1,6 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { AvailabilityType } from "@/contexts/ReservationsContext";
-import React from "react";
 import { useTranslation } from "react-i18next";
 import ReservationTimePicker from "../ReservationTimePicker";
 

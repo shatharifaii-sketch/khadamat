@@ -88,9 +88,12 @@
         "service_email_note": "This email is available for anyone to see!",
         "with_appointments": "Open appointment reservations...",
         "edit_availability": "Edit Availability in the Calendar page",
-        "services_pending": "Your services are pending approval"
+        "services_pending": "Your services are pending approval",
+        "section_basics": "Basic information",
+        "section_pricing": "Price & experience",
+        "section_contact": "Location & contact",
+        "section_media": "Photos & videos"
     },
-
     "find_service": {
         "find_the_right_service": "Find the Right Service",
         "discover_top_services": "Discover top professional services in your area and get the best offers",
@@ -102,6 +105,7 @@
         "all_locations": "All Locations",
         "filter": "Filter",
         "no_results": "No Results",
+        "no_results_description": "Try a different search term, category or city.",
         "search_placeholder": "Search for services, providers, or locations...",
         "results_count": "Results: {{count}}",
         "clear_filters": "Clear Filters",
@@ -123,10 +127,19 @@
             "whatsapp_contact": "Contact via WhatsApp",
             "email_contact": "Send Email",
             "phone_contact": "Call",
-            "be_first_to_review": "Leave the first review"
+            "be_first_to_review": "Leave the first review",
+            "copy_email": "Copy email",
+            "copy_phone": "Copy phone number"
+        },
+        "search": "Search",
+        "sort": {
+            "label": "Sort by",
+            "recommended": "Recommended",
+            "newest": "Newest",
+            "most_viewed": "Most viewed",
+            "top_rated": "Top rated"
         }
     },
-
     "service": {
         "top_title": "Service Information",
         "conversation": "Conversation",
@@ -183,8 +196,26 @@
                 "create_dialog_title": "Post a Review",
                 "create_dialog_rating": "Rating",
                 "create_dialog_review": "Review Text",
-                "create_dialog_submit": "Add Review"
-            }
-        }
+                "create_dialog_submit": "Add Review",
+                "delete_review": "Delete review"
+            },
+            "show_more": "Show {{count}} more"
+        },
+        "about": "About this service",
+        "details": "Details",
+        "provider": "Service provider",
+        "view_profile": "View profile",
+        "updated": "Updated {{date}}",
+        "related": "More in this category",
+        "booking_available": "Online booking",
+        "previous": "Previous",
+        "next": "Next"
+    },
+    "pagination": {
+        "label": "Pagination",
+        "showing": "{{from}}–{{to}} of {{total}}",
+        "previous": "Previous page",
+        "next": "Next page",
+        "page": "Page {{page}}"
     }
 }

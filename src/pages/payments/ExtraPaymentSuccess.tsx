@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import useStripe from "@/hooks/use-stripe";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, Home, LoaderCircle, PlusCircle } from "lucide-react";
+import { CheckCircle2, LoaderCircle, PlusCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
@@ -16,7 +16,7 @@ const ExtraServicePaymentSuccess = () => {
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get('session_id');
 
-  const { verifyExtraSession, isVerifyExtraSessionSuccess } = useStripe();
+  const { verifyExtraSession } = useStripe();
 
   const [state, setState] = useState<PaymentState>('idle');
 
@@ -45,25 +45,17 @@ const ExtraServicePaymentSuccess = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center bg-gray-100 px-4"
+      className="auth-backdrop flex min-h-dvh flex-col items-center justify-center px-4 py-12"
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       {/* Header */}
       <div className="text-center mb-8">
         <Link
-          to="/"
-          className="inline-flex items-center space-x-4 space-x-reverse mb-6"
-        >
-          <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-            <Home size={24} />
-          </div>
-
-          <img
-            src="/application_logo_cut.png"
-            className="h-12"
-            alt="cut logo"
-          />
-        </Link>
+            to="/"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
+          </Link>
       </div>
 
       {/* LOADING */}
@@ -119,7 +111,7 @@ const ExtraServicePaymentSuccess = () => {
           <CardContent className="space-y-5">
             <div className="border rounded-lg p-4 bg-muted/30">
               <div className="flex items-start gap-3">
-                <PlusCircle className="size-5 mt-1 text-primary" />
+                <PlusCircle className="size-5 mt-1 text-primary-ink" />
 
                 <div>
                   <p className="font-semibold mb-1">
