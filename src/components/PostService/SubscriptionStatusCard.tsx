@@ -50,8 +50,8 @@ const SubscriptionStatusCard = ({ subscription }: SubscriptionStatusCardProps) =
     <Card className="bg-primary/5 border-primary/20 mb-8">
       <CardContent className="p-6">
         <div className="flex items-center justify-center gap-3 mb-4">
-          <CreditCard className="text-primary" size={24} />
-          <span className="text-xl font-semibold text-primary">اختر خطة الاشتراك</span>
+          <CreditCard className="text-primary-ink" size={24} />
+          <span className="text-xl font-semibold text-primary-ink">اختر خطة الاشتراك</span>
         </div>
         <p className="text-muted-foreground text-large mb-4">
           اختر بين الاشتراك الشهري (10 شيكل) أو السنوي (100 شيكل) ووفر 20 شيكل

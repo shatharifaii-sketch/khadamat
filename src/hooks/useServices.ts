@@ -423,6 +423,12 @@ export const useServices = () => {
               id,
               full_name,
               profile_image_url
+            ),
+            media:service_media (
+              url,
+              type,
+              thumbnail_url,
+              display_order
             )
           `,
       ).eq("status", "published").order("views", { ascending: false }).limit(10)
@@ -467,6 +473,12 @@ export const useCategoryServices = (category: string, serviceId: string) => {
       id,
       full_name,
       profile_image_url
+    ),
+    media:service_media (
+      url,
+      type,
+      thumbnail_url,
+      display_order
     )
   `)
       .eq('category', category)
@@ -482,7 +494,7 @@ export const useCategoryServices = (category: string, serviceId: string) => {
 
 export const useServiceImages = (serviceId: string) => {
   const { data: images } = useSuspenseQuery({
-    queryKey: ['service-media'],
+    queryKey: ['service-media', serviceId],
     queryFn: async () => {
       if (!serviceId) {
         console.log('No service id found when trying to fetch service images');

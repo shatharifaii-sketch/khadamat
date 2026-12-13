@@ -48,7 +48,7 @@ const StarterWrapper = ({ tier_id, cycle }: Props) => {
           <h1 className="text-2xl font-semibold">{t("starter.description")}</h1>
           <div>
             <p className="text-muted-foreground">
-              <span className="font-bold text-primary">-</span> {t("starter.description_text", {
+              <span className="font-bold text-primary-ink">-</span> {t("starter.description_text", {
                 amount,
                 cycle: cycle === "yearly"
                   ? t("year")
@@ -56,7 +56,7 @@ const StarterWrapper = ({ tier_id, cycle }: Props) => {
               })}
             </p>
             <p className="text-muted-foreground">
-              <span className="font-bold text-primary">-</span> {t("starter.description_text_2")}
+              <span className="font-bold text-primary-ink">-</span> {t("starter.description_text_2")}
             </p>
           </div>
         </div>

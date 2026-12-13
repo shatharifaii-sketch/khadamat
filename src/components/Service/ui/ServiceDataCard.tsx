@@ -112,7 +112,7 @@ const ServiceDataCard = ({ service, userId }: Props) => {
               <h3 className="text-lg font-semibold text-nowrap">
                 {t("service.price")}
               </h3>
-              <h2 className="text-xl font-semibold text-primary text-nowrap">
+              <h2 className="text-xl font-semibold text-primary-ink text-nowrap">
                 {service?.price_range}
               </h2>
             </div>
@@ -125,7 +125,7 @@ const ServiceDataCard = ({ service, userId }: Props) => {
               <h3 className="text-lg font-semibold text-nowrap">
                 {t("service.experience")}
               </h3>
-              <h2 className="text-xl font-semibold text-primary text-nowrap">
+              <h2 className="text-xl font-semibold text-primary-ink text-nowrap">
                 {service?.experience}
               </h2>
             </div>
@@ -137,7 +137,7 @@ const ServiceDataCard = ({ service, userId }: Props) => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               {service?.is_online ? (
                 <>
-                  <h2 className="text-xl font-semibold text-primary text-nowrap">
+                  <h2 className="text-xl font-semibold text-primary-ink text-nowrap">
                     {t("service.online")}
                   </h2>
                 </>
@@ -146,7 +146,7 @@ const ServiceDataCard = ({ service, userId }: Props) => {
                   <h3 className="text-lg font-semibold mt-4 text-nowrap">
                     {t("service.location")}
                   </h3>
-                  <h2 className="text-xl font-semibold text-primary text-nowrap">
+                  <h2 className="text-xl font-semibold text-primary-ink text-nowrap">
                     {service?.location}
                   </h2>
                 </>

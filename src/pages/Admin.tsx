@@ -15,7 +15,7 @@ return (
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-3">
-            <Shield className="h-8 w-8 text-primary" />
+            <Shield className="h-8 w-8 text-primary-ink" />
             {t("title")}
           </h1>
           <p className="text-muted-foreground text-lg text-start">

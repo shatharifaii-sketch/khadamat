@@ -49,7 +49,7 @@ const StatsSection = ({ serviceProvidersCount, publishedServicesCount, isLoading
       <div className="max-w-6xl mx-auto">
         {showEncouragingMessage && (
           <div className="text-center mb-8">
-            <TrendingUp size={32} className="text-primary mx-auto mb-4" />
+            <TrendingUp size={32} className="text-primary-ink mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-foreground mb-2">
               {t("stats.encouraging_message.title")}
             </h3>

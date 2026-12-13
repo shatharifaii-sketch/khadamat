@@ -4,6 +4,8 @@ import { useServices } from "@/hooks/useServices";
 import { cn } from "@/lib/utils";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Sparkles } from "lucide-react";
 
 const PopularServicesList = () => {
   const { t } = useTranslation("home");
@@ -18,22 +20,31 @@ const PopularServicesList = () => {
         <div
           dir={lang === "ar" ? "rtl" : "ltr"}
           className={cn(
-            "flex flex-row gap-2 overflow-x-auto scrollbar-hide py-5",
+            "flex flex-row items-stretch gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-px-5 py-5",
             lang === "ar"
               ? isMobile
-                ? "px-5 gap-1"
+                ? "px-5 gap-3"
                 : "px-16"
               : isMobile
-                ? "px-5 gap-1"
+                ? "px-5 gap-3"
                 : "px-16",
           )}
         >
           {popularServices.map((service) => (
-            <EnhancedServiceCard key={service.id} service={service} />
+            <EnhancedServiceCard
+              key={service.id}
+              service={service}
+              className="w-72 shrink-0 snap-start"
+            />
           ))}
         </div>
       ) : (
-        <p>{t("popular_services.empty")}</p>
+        <EmptyState
+          size="inline"
+          icon={Sparkles}
+          title={t("popular_services.empty")}
+          className="my-5"
+        />
       )}
     </div>
   );

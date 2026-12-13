@@ -103,7 +103,7 @@ const DateDialog = ({
                 className={cn(
                   "shrink-0",
                   timeFormat === "12h"
-                    ? "text-primary"
+                    ? "text-primary-ink"
                     : "text-muted-foreground",
                 )}
               >
@@ -123,7 +123,7 @@ const DateDialog = ({
                 className={cn(
                   "shrink-0",
                   timeFormat === "24h"
-                    ? "text-primary"
+                    ? "text-primary-ink"
                     : "text-muted-foreground",
                 )}
               >

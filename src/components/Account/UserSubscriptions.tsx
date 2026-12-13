@@ -89,7 +89,7 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                 <div className="flex items-center justify-between">
                     <div className='flex flex-col gap-2'>
                         <CardTitle className="flex items-center gap-2">
-                            <Star className="h-5 w-5 text-primary" />
+                            <Star className="h-5 w-5 text-primary-ink" />
                             <div>{t("subscriptions.subscriptions_info")}</div>
                         </CardTitle>
                         <CardDescription>
@@ -121,7 +121,7 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                                                     <div className='flex items-center gap-2'>
                                                         <Badge className='flex items-center gap-2 justify-start py-2 text-sm' variant='secondary'>
                                                             <span>{activeSubscription.is_in_trial}</span>
-                                                            <Clock className='h-4 w-4 text-primary' />
+                                                            <Clock className='h-4 w-4 text-primary-ink' />
                                                             {t("subscriptions.trial_period")}
                                                         </Badge>
                                                         <p className='text-xs text-muted-foreground'>
@@ -130,7 +130,7 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                                                     </div>
                                                 )
                                             }
-                                            <span className='text-sm flex items-center gap-2 justify-start px-2'><span className='text-primary'>{usedServices}/{totalServiceSlots}</span> {t("subscriptions.services_used")}</span>
+                                            <span className='text-sm flex items-center gap-2 justify-start px-2'><span className='text-primary-ink'>{usedServices}/{totalServiceSlots}</span> {t("subscriptions.services_used")}</span>
                                         </div>
                                         <Separator />
                                         <div className='flex flex-col text-sm'>
@@ -317,9 +317,9 @@ const UserSubscriptions = ({ user }: UserSubscriptionsProps) => {
                                                 <p className='flex items-center gap-2 justify-start'>
                                                     {new Date(subscription.created_at).toLocaleDateString(lang)}
                                                     {lang === "ar" ? (
-                                                        <ArrowLeft className='h-4 w-4 text-primary' />
+                                                        <ArrowLeft className='h-4 w-4 text-primary-ink' />
                                                     ) : (
-                                                        <ArrowRight className='h-4 w-4 text-primary' />
+                                                        <ArrowRight className='h-4 w-4 text-primary-ink' />
                                                     )}
                                                     {new Date(subscription.subscription_ended_at).toLocaleDateString(lang)}
                                                 </p>

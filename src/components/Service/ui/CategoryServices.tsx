@@ -18,9 +18,9 @@ const CategoryServices = ({ category, serviceId }: Props) => {
         <div className='space-y-4'>
             <h1 className='text-lg font-bold'>خدمات من نفس القسم</h1>
             {data.length > 0 ? (
-                <ul className='h-fit flex gap-5 overflow-auto py-8 px-5'>
+                <ul className='flex items-stretch gap-4 overflow-x-auto scrollbar-hide py-4 px-1'>
                 {data?.map((service) => (
-                    <li key={service.id}>
+                    <li key={service.id} className='flex'>
                         <ServiceCard service={service} />
                     </li>
                 ))}

@@ -1,5 +1,5 @@
 {
-    "about": "about",
+    "about": "About",
     "add_service": "Add Service",
     "find_service": "Find Service",
     "login": "Login",
@@ -7,5 +7,9 @@
     "account": "Account",
     "conversations": "Conversations",
     "admin_panel": "Admin Panel",
-    "reservations": "Reservations"
+    "reservations": "Reservations",
+    "home": "Home",
+    "search": "Search",
+    "chats": "Chats",
+    "menu": "Menu"
 }

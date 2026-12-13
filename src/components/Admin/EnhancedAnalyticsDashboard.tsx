@@ -65,7 +65,7 @@ const EnhancedAnalyticsDashboard = () => {
           color === 'success' ? 'text-green-600' :
           color === 'warning' ? 'text-yellow-600' :
           color === 'danger' ? 'text-red-600' :
-          'text-primary'
+          'text-primary-ink'
         }`} />
       </CardHeader>
       <CardContent>
@@ -225,7 +225,7 @@ const EnhancedAnalyticsDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="text-center">
-                  <div className="text-4xl font-bold text-primary">{analyticsSummary?.totalConversations || 0}</div>
+                  <div className="text-4xl font-bold text-primary-ink">{analyticsSummary?.totalConversations || 0}</div>
                   <p className="text-sm text-muted-foreground">إجمالي المحادثات</p>
                 </div>
                 <div className="space-y-2">
@@ -266,7 +266,7 @@ const EnhancedAnalyticsDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-primary">{conversationAnalytics?.length || 0}</div>
+                  <div className="text-3xl font-bold text-primary-ink">{conversationAnalytics?.length || 0}</div>
                   <p className="text-sm text-muted-foreground">إجمالي المحادثات</p>
                 </div>
                 <div className="space-y-2">

@@ -16,7 +16,7 @@ const AiChat = () => {
         ? isMobile 
           ? "bottom-1/3 w-[90%] h-[45%] rounded-lg right-0 left-0 mx-auto shadow-2xl" 
           : "bottom-0 w-[400px] h-[500px] rounded-t-lg"
-        : "bottom-5 size-16 cursor-pointer rounded-full hover:shadow-md hover:shadow-primary p-1 hover:text-primary transition-all duration-300"
+        : "bottom-5 size-16 cursor-pointer rounded-full hover:shadow-md hover:shadow-primary p-1 hover:text-primary-ink transition-all duration-300"
         )}>
         <div className={cn("flex items-center justify-center size-16", open ? "hidden" : "w-full")} onClick={() => setOpen(true)}>
           <BotMessageSquare className="size-10" />

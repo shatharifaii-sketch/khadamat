@@ -102,6 +102,7 @@
         "all_locations": "All Locations",
         "filter": "Filter",
         "no_results": "No Results",
+        "no_results_description": "Try a different search term, category or city.",
         "search_placeholder": "Search for services, providers, or locations...",
         "results_count": "Results: {{count}}",
         "clear_filters": "Clear Filters",

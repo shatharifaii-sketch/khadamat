@@ -61,9 +61,9 @@ const WebAnalytics = ({
           <CardHeader className="flex flex-row items-center justify-between" dir="rtl">
             <CardTitle>{t("table.analytics.platforms_used.title")}</CardTitle>
             <div className="flex items-center gap-2 flex-row-reverse">
-              <Hash size={16} className={cn(!showPercent ? "text-primary" : "text-muted-foreground")} />
+              <Hash size={16} className={cn(!showPercent ? "text-primary-ink" : "text-muted-foreground")} />
               <Switch checked={showPercent} onCheckedChange={setShowPercent} dir="ltr" />
-              <Percent size={16} className={cn(showPercent ? "text-primary" : "text-muted-foreground")} />
+              <Percent size={16} className={cn(showPercent ? "text-primary-ink" : "text-muted-foreground")} />
             </div>
           </CardHeader>
           <CardContent>

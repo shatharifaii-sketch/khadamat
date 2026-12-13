@@ -35,7 +35,7 @@ const TopProviderCardComponent = ({ provider }: Props) => {
           mx-auto mb-3
           flex
           items-center justify-center
-          text-primary
+          text-primary-ink
           transition-colors
           group-hover:bg-primary/15
         "

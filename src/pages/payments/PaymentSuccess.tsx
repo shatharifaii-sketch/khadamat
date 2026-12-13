@@ -80,7 +80,7 @@ const ExtraServicePaymentSuccess = () => {
       {/* LOADING */}
       {state === "loading" && (
         <div className="flex flex-col items-center gap-4">
-          <LoaderCircle className="size-10 animate-spin text-primary" />
+          <LoaderCircle className="size-10 animate-spin text-primary-ink" />
 
           <p className="text-muted-foreground">
             {t("payment_success.loading")}
@@ -141,7 +141,7 @@ const ExtraServicePaymentSuccess = () => {
               {/* PRODUCT INFO */}
               <div className="border rounded-2xl p-5 bg-muted/40">
                 <div className="flex items-center gap-2 mb-4">
-                  <Sparkles className="size-5 text-primary" />
+                  <Sparkles className="size-5 text-primary-ink" />
 
                   <h2 className="font-semibold text-lg">
                     {t("payment_success.extra_service_title")}

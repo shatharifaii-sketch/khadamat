@@ -44,7 +44,7 @@ const CouponInput = ({
       <CardContent className="p-4">
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <Ticket className="text-primary" size={20} />
+            <Ticket className="text-primary-ink" size={20} />
             <Label className="text-sm font-medium">كود الخصم (اختياري)</Label>
           </div>
           

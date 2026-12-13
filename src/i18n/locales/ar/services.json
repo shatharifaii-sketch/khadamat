@@ -98,6 +98,7 @@
         "all_locations": "جميع المواقع",
         "filter": "فلتر",
         "no_results": "لا توجد نتائج",
+        "no_results_description": "جرّب كلمة بحث أو قسماً أو مدينة مختلفة.",
         "search_placeholder": "ابحث عن الخدمات، مقدمي الخدمات، أو المواقع...",
         "results_count": "عدد النتائج: {{count}}",
         "clear_filters": "مسح الفلاتر",

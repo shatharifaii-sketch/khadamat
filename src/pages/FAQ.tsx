@@ -44,7 +44,7 @@ const FAQ = () => {
           </p>
           <a 
             href="/contact" 
-            className="text-primary hover:underline font-medium"
+            className="text-primary-ink hover:underline font-medium"
           >
             {t("contact.action")}
           </a>

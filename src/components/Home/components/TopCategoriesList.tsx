@@ -90,7 +90,7 @@ const TopCategoriesList = () => {
           items-center justify-center
           rounded-xl
           bg-primary/10
-          text-primary
+          text-primary-ink
           transition-colors
           group-hover:bg-primary/15
         "

@@ -15,16 +15,16 @@ const Footer = () => {
           {t("description")}
         </p>
         <div className="flex flex-wrap justify-center gap-6 text-large mb-6">
-          <Link to="/about" className="text-muted-foreground hover:text-primary">{t("about")}</Link>
-          <Link to="/contact" className="text-muted-foreground hover:text-primary">{t("contact")}</Link>
-          <Link to="/faq" className="text-muted-foreground hover:text-primary">{t("faqs")}</Link>
+          <Link to="/about" className="text-muted-foreground hover:text-primary-ink">{t("about")}</Link>
+          <Link to="/contact" className="text-muted-foreground hover:text-primary-ink">{t("contact")}</Link>
+          <Link to="/faq" className="text-muted-foreground hover:text-primary-ink">{t("faqs")}</Link>
         </div>
         <div className="flex justify-center gap-4 mb-6">
           <a 
             href="https://www.facebook.com/profile.php?id=61578182502625" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-primary transition-colors"
+            className="text-muted-foreground hover:text-primary-ink transition-colors"
             aria-label="Facebook"
           >
             <FaFacebook size={24} />
@@ -33,7 +33,7 @@ const Footer = () => {
             href="https://www.instagram.com/khedemtak/?utm_source=ig_web_button_share_sheet" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-primary transition-colors"
+            className="text-muted-foreground hover:text-primary-ink transition-colors"
             aria-label="Instagram"
           >
             <FaInstagram size={24} />

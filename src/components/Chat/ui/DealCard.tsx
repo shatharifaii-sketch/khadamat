@@ -205,7 +205,7 @@ const DealCard = ({
           disabled={isAcceptingDeal}
         >
           <ThumbsUp
-            className={cn("text-primary", userAccepted ? "fill-primary" : "")}
+            className={cn("text-primary-ink", userAccepted ? "fill-primary" : "")}
           />
         </Button>
 

@@ -33,7 +33,7 @@ const ServiceDataCard = ({
             <CardHeader>
                 <div className="flex items-start justify-between">
                     <div className="flex-1">
-                        <CardTitle className="text-lg mb-1 hover:text-primary transition-colors">
+                        <CardTitle className="text-lg mb-1 hover:text-primary-ink transition-colors">
                             <NavLink to={`/find-service/${service.id}`}>
                                 {service.title}
                             </NavLink>

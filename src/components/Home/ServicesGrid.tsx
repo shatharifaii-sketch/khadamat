@@ -90,7 +90,7 @@ const ServicesGrid = ({ categoriesWithServices, isLoading }: ServicesGridProps) 
                 <Card className="hover:shadow-lg transition-shadow cursor-pointer group h-full">
                   <CardHeader className="text-center">
                     <div className="inline-flex items-center justify-center w-10 h-10 md:w-16 md:h-16 bg-primary/10 rounded-full mb-1 md:mb-4 mx-auto group-hover:bg-primary/20 transition-colors">
-                      <Icon className="size-6 md:size-8 text-primary" />
+                      <Icon className="size-6 md:size-8 text-primary-ink" />
                     </div>
                     <CardTitle className="text-sm md:text-xl">{t(displayName)}</CardTitle>
                     <CardDescription className="text-xs md:text-large">

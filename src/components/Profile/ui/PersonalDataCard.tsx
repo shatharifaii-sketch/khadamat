@@ -31,7 +31,7 @@ const PersonalDataCard = ({
                     <div className='flex justify-start items-center gap-5'>
                         <div className='flex items-center justify-start gap-5'>
                             <CardTitle className='text-md'>{t("location")}:</CardTitle>
-                            <CardDescription className={cn(location && 'text-primary text-lg', !location && 'text-muted-foreground')}>
+                            <CardDescription className={cn(location && 'text-primary-ink text-lg', !location && 'text-muted-foreground')}>
                                 {t(location) || t("not_specified")}
                             </CardDescription>
                         </div>
@@ -41,14 +41,14 @@ const PersonalDataCard = ({
                             >
                                 {t("experience_years")}:
                             </CardTitle>
-                            <CardDescription className={cn(location && 'text-primary text-lg', !location && 'text-muted-foreground')}>
+                            <CardDescription className={cn(location && 'text-primary-ink text-lg', !location && 'text-muted-foreground')}>
                                 {experienceYears || t("not_specified")}
                             </CardDescription>
                         </div>
                     </div>
                     <div className='flex items-center justify-start gap-5'>
                             <CardTitle className='text-sm text-muted-foreground/70'>{t("joined_at")}:</CardTitle>
-                            <CardDescription className='text-primary text-md'>
+                            <CardDescription className='text-primary-ink text-md'>
                                 {joinedAt.split('T')[0]}
                             </CardDescription>
                         </div>

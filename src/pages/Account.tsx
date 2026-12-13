@@ -120,7 +120,7 @@ const Account = () => {
           <Button
             onClick={scrollToEdit}
             variant="secondary"
-            className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary mx-auto w-full"
+            className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary-ink mx-auto w-full"
           >
             <Pen className="size-4" />
             <p>{t("edit_profile_button")}</p>
@@ -128,7 +128,7 @@ const Account = () => {
           <Button
             onClick={() => scrollToSection("subscriptions")}
             variant="secondary"
-            className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary mx-auto w-full"
+            className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary-ink mx-auto w-full"
           >
             <Star className="size-4" />
             <p>{t("check_subscription")}</p>
@@ -137,7 +137,7 @@ const Account = () => {
           <Button
             onClick={() => scrollToSection("transaction-history")}
             variant="secondary"
-            className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary mx-auto w-full"
+            className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary-ink mx-auto w-full"
           >
             <ReceiptText className="size-4" />
             <p>{t("check_transactions")}</p>
@@ -145,7 +145,7 @@ const Account = () => {
           <Button
             onClick={() => scrollToSection("login-data")}
             variant="secondary"
-            className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary mx-auto w-full"
+            className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary-ink mx-auto w-full"
           >
             <User className="size-4" />
             <p>{t("manage_account")}</p>

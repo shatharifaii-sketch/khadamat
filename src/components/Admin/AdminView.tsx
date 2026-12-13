@@ -235,7 +235,7 @@ const AdminView = ({
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Search className="h-5 w-5 text-primary" />
+                  <Search className="h-5 w-5 text-primary-ink" />
                   {t("table.analytics.top_search_terms")}
                 </CardTitle>
               </CardHeader>
@@ -268,7 +268,7 @@ const AdminView = ({
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5 text-primary" />
+                  <TrendingUp className="h-5 w-5 text-primary-ink" />
                   {t("table.analytics.top_viewed_services")}
                 </CardTitle>
               </CardHeader>
@@ -313,14 +313,14 @@ const AdminView = ({
           <Suspense
             fallback={
               <div className="w-full flex items-center justify-center min-h-72">
-                <Users className="size-32 animate-pulse text-primary" />
+                <Users className="size-32 animate-pulse text-primary-ink" />
               </div>
             }
           >
             <ErrorBoundary
               fallback={
                 <div className="w-full flex items-center justify-center min-h-72">
-                  <Users className="size-32 animate-pulse text-primary" />
+                  <Users className="size-32 animate-pulse text-primary-ink" />
                 </div>
               }
             >
@@ -334,14 +334,14 @@ const AdminView = ({
           <Suspense
             fallback={
               <div className="w-full flex items-center justify-center min-h-72">
-                <Settings className="size-32 animate-pulse text-primary" />
+                <Settings className="size-32 animate-pulse text-primary-ink" />
               </div>
             }
           >
             <ErrorBoundary
               fallback={
                 <div className="w-full flex items-center justify-center min-h-72">
-                  <Settings className="size-32 animate-pulse text-primary" />
+                  <Settings className="size-32 animate-pulse text-primary-ink" />
                 </div>
               }
             >
@@ -355,14 +355,14 @@ const AdminView = ({
           <Suspense
             fallback={
               <div className="w-full flex items-center justify-center min-h-72">
-                <Settings className="size-32 animate-pulse text-primary" />
+                <Settings className="size-32 animate-pulse text-primary-ink" />
               </div>
             }
           >
             <ErrorBoundary
               fallback={
                 <div className="w-full flex items-center justify-center min-h-72">
-                  <Settings className="size-32 animate-pulse text-primary" />
+                  <Settings className="size-32 animate-pulse text-primary-ink" />
                 </div>
               }
             >
@@ -376,14 +376,14 @@ const AdminView = ({
           <Suspense
             fallback={
               <div className="w-full min-h-72 flex items-center justify-center">
-                <BadgePercent className="size-32 animate-pulse text-primary" />
+                <BadgePercent className="size-32 animate-pulse text-primary-ink" />
               </div>
             }
           >
             <ErrorBoundary
               fallback={
                 <div className="w-full flex items-center justify-center">
-                  <BadgePercent className="size-30 animate-pulse text-primary" />
+                  <BadgePercent className="size-30 animate-pulse text-primary-ink" />
                 </div>
               }
             >

@@ -334,7 +334,7 @@ const Auth = () => {
                 className={cn(
                   "p-2 rounded-full flex items-center justify-center w-1/2 transition-all",
                   isLogin ? "cursor-pointer" : "disabled opacity-60",
-                  usePhone ? "bg-white text-primary shadow-md" : "",
+                  usePhone ? "bg-white text-primary-ink shadow-md" : "",
                 )}
               >
                 <Phone />
@@ -343,7 +343,7 @@ const Auth = () => {
                 onClick={() => setUsePhone(false)}
                 className={cn(
                   "p-2 rounded-full flex items-center justify-center w-1/2 hover:cursor-pointer transition-all",
-                  !usePhone ? "bg-white text-primary shadow-md" : "",
+                  !usePhone ? "bg-white text-primary-ink shadow-md" : "",
                 )}
               >
                 <Mail />
@@ -523,7 +523,7 @@ const Auth = () => {
               {isLogin && !usePhone && (
                 <Link
                   to="/forgot-password"
-                  className="text-sm text-primary hover:underline text-end"
+                  className="text-sm text-primary-ink hover:underline text-end"
                 >
                   {t("forgot_password")}
                 </Link>
@@ -551,7 +551,7 @@ const Auth = () => {
                 <button
                   type="button"
                   onClick={() => setIsLogin(!isLogin)}
-                  className="text-primary hover:underline mr-2"
+                  className="text-primary-ink hover:underline mr-2"
                   disabled={loading}
                 >
                   {isLogin ? t("switch_to_signup") : t("switch_to_login")}

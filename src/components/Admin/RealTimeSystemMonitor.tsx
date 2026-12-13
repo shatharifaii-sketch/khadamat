@@ -94,7 +94,7 @@ const RealTimeSystemMonitor = () => {
         {/* Real-time metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="text-center">
-            <div className="text-2xl font-bold text-primary">{metrics.activeUsers}</div>
+            <div className="text-2xl font-bold text-primary-ink">{metrics.activeUsers}</div>
             <div className="text-xs text-muted-foreground flex items-center justify-center gap-1">
               <Users className="h-3 w-3" />
               مستخدمين نشطين

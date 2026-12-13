@@ -29,7 +29,7 @@ const Reviews = ({
             </h2>
 
             <Dialog open={creatingReview} onOpenChange={setCreatingReview}>
-                <DialogTrigger disabled={!userAllowed}  className='text-primary flex items-center gap-2'>
+                <DialogTrigger disabled={!userAllowed}  className='text-primary-ink flex items-center gap-2'>
                     {t("service.reviews.add_review")}<Plus />
                 </DialogTrigger>
                 <DialogContent className={cn(

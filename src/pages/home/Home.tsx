@@ -31,7 +31,7 @@ const Home = () => {
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl md:text-6xl font-bold text-foreground mb-2 md:mb-6">
             {t("hero.title")}
-            <span className="text-primary block mt-2">
+            <span className="text-primary-ink block mt-2">
               {t("hero.subtitle")}
             </span>
           </h1>
@@ -97,7 +97,7 @@ const Home = () => {
             {/* For Service Seekers */}
             <Card className="px-2 md:p-8">
               <CardHeader className="text-center">
-                <Search className="text-primary mx-auto mb-2 md:mb-4 size-8 md:size-16" />
+                <Search className="text-primary-ink mx-auto mb-2 md:mb-4 size-8 md:size-16" />
                 <CardTitle className="text-lg md:text-2xl mb-4">
                   {t("how_it_works.for_seekers")}
                 </CardTitle>
@@ -150,7 +150,7 @@ const Home = () => {
             {/* For Service Providers */}
             <Card className="px-2 md:p-8">
               <CardHeader className="text-center">
-                <Plus className="text-primary mx-auto mb-2 md:mb-4 size-8 md:size-16" />
+                <Plus className="text-primary-ink mx-auto mb-2 md:mb-4 size-8 md:size-16" />
                 <CardTitle className="text-lg md:text-2xl mb-4">
                   {t("how_it_works.for_providers")}
                 </CardTitle>
@@ -204,15 +204,27 @@ const Home = () => {
       </section>
 
       {/* CTA Section */}
+      {/* Orange call-to-action for subscribers; the plans get a light
+          background so the plan cards and prices stay easy to read. */}
       <section
-        className="py-8 md:py-14 px-1 md:px-4 bg-primary text-primary-foreground"
+        className={
+          user && hasSubscription
+            ? "py-8 md:py-14 px-1 md:px-4 bg-primary text-primary-foreground"
+            : "py-8 md:py-14 px-1 md:px-4 bg-brand-soft text-foreground"
+        }
         dir={lang === "ar" ? "rtl" : "ltr"}
       >
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-2xl md:text-4xl font-bold mb-3 md:mb-6">
             {t("cta.title")}
           </h2>
-          <p className="text-xl mb-4 md:mb-8 opacity-90">
+          <p
+            className={
+              user && hasSubscription
+                ? "text-xl mb-4 md:mb-8 opacity-90"
+                : "text-xl mb-4 md:mb-8 text-muted-foreground"
+            }
+          >
             {homeStats?.serviceProvidersCount &&
             homeStats.serviceProvidersCount > 0
               ? t("cta.subtitle_1", { count: homeStats.serviceProvidersCount })
@@ -233,7 +245,7 @@ const Home = () => {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="text-xl py-6 px-8 bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary"
+                  className="text-xl py-6 px-8 bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary-ink"
                 >
                   {t("cta.find_service")}
                 </Button>

@@ -81,7 +81,7 @@ const About = () => {
           <Card className="bg-primary/5 border-primary/20">
             <CardHeader>
               <CardTitle className="flex items-center gap-3 text-xl md:text-2xl">
-                <Target className="text-primary" size={32} />
+                <Target className="text-primary-ink" size={32} />
                 {t("about.mission.title")}
               </CardTitle>
             </CardHeader>
@@ -95,7 +95,7 @@ const About = () => {
           <Card className="bg-secondary/50">
             <CardHeader>
               <CardTitle className="flex items-center gap-3 text-xl md:text-2xl">
-                <Heart className="text-primary" size={32} />
+                <Heart className="text-primary-ink" size={32} />
                 {t("about.vision.title")}
               </CardTitle>
             </CardHeader>
@@ -122,7 +122,7 @@ const About = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {stats.map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-primary mb-2">
+                <div className="text-3xl md:text-4xl font-bold text-primary-ink mb-2">
                   {stat.number}
                 </div>
                 <div className="text-large text-muted-foreground">
@@ -145,7 +145,7 @@ const About = () => {
                 <Card key={index} className="p-6">
                   <div className="flex items-start gap-4">
                     <div className="bg-primary/10 p-3 rounded-lg">
-                      <Icon size={32} className="text-primary" />
+                      <Icon size={32} className="text-primary-ink" />
                     </div>
                     <div>
                       <h3 className="text-xl font-semibold mb-2 text-start">{feature.title}</h3>

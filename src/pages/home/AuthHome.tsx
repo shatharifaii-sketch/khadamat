@@ -46,7 +46,7 @@ const AuthHome = () => {
 
               <Button
                 variant="outline"
-                className={cn("text-primary text-xs")}
+                className={cn("text-primary-ink text-xs")}
                 size="sm"
                 onClick={() => setOpenSubscribeModal(true)}
               >

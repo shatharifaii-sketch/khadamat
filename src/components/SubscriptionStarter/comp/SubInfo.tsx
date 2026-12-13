@@ -19,7 +19,7 @@ const SubInfo = ({subscription, cycle}: Props) => {
               dir={lang === "ar" ? "rtl" : "ltr"}>
               <h1 className="text-2xl font-semibold">{t("starter.tier_data")}</h1>
               <div className='flex flex-col gap-4'>
-                <h1 className='text-xl font-semibold border-4 border-dotted rounded-lg p-2 border-primary text-primary text-center px-5'>{subscription.title}</h1>
+                <h1 className='text-xl font-semibold border-4 border-dotted rounded-lg p-2 border-primary text-primary-ink text-center px-5'>{subscription.title}</h1>
                 <div>
                   <div className={cn('border-2 border-dashed rounded-lg p-2', subscription.class_name)}>
                     <span className={cn('flex items-center gap-2', subscription.class_name)}>

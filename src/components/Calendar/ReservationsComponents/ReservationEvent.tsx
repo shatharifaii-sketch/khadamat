@@ -131,7 +131,7 @@ const ReservationEvent = ({
             <FieldLabel
               className={cn(
                 "shrink-0",
-                timeFormat === "12h" ? "text-primary" : "text-muted-foreground",
+                timeFormat === "12h" ? "text-primary-ink" : "text-muted-foreground",
               )}
             >
               {t("create_reservation.12_format")}
@@ -149,7 +149,7 @@ const ReservationEvent = ({
             <FieldLabel
               className={cn(
                 "shrink-0",
-                timeFormat === "24h" ? "text-primary" : "text-muted-foreground",
+                timeFormat === "24h" ? "text-primary-ink" : "text-muted-foreground",
               )}
             >
               {t("create_reservation.24_format")}

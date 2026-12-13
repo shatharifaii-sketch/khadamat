@@ -148,10 +148,10 @@ const PendingServiceHandler = () => {
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center gap-3">
             {processingStatus === "checking" && (
-              <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              <Loader2 className="h-5 w-5 animate-spin text-primary-ink" />
             )}
             {processingStatus === "creating" && (
-              <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              <Loader2 className="h-5 w-5 animate-spin text-primary-ink" />
             )}
             {processingStatus === "success" && (
               <CheckCircle className="h-5 w-5 text-green-500" />

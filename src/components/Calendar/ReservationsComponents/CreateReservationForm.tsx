@@ -152,7 +152,7 @@ const CreateReservationForm = ({
                 <FieldLabel
                   className={cn(
                     timeFormat === "12h"
-                      ? "text-primary"
+                      ? "text-primary-ink"
                       : "text-muted-foreground",
                   )}
                 >
@@ -169,7 +169,7 @@ const CreateReservationForm = ({
                 <FieldLabel
                   className={cn(
                     timeFormat === "24h"
-                      ? "text-primary"
+                      ? "text-primary-ink"
                       : "text-muted-foreground",
                   )}
                 >

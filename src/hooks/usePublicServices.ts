@@ -37,6 +37,15 @@ export interface PublicService {
   average_rating: number;
   review_count: number;
   with_appointments: boolean;
+  /** Optional: only present when the query selects `media:service_media(...)`. */
+  media?: ServiceCoverMedia[];
+}
+
+export interface ServiceCoverMedia {
+  url: string;
+  type: string | null;
+  thumbnail_url: string | null;
+  display_order: number | null;
 }
 
 export const usePublicServices = ({
@@ -89,6 +98,12 @@ export const usePublicServices = ({
               id,
               full_name,
               profile_image_url
+            ),
+            media:service_media (
+              url,
+              type,
+              thumbnail_url,
+              display_order
             )
           `,
         )

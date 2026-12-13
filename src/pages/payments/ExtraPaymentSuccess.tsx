@@ -119,7 +119,7 @@ const ExtraServicePaymentSuccess = () => {
           <CardContent className="space-y-5">
             <div className="border rounded-lg p-4 bg-muted/30">
               <div className="flex items-start gap-3">
-                <PlusCircle className="size-5 mt-1 text-primary" />
+                <PlusCircle className="size-5 mt-1 text-primary-ink" />
 
                 <div>
                   <p className="font-semibold mb-1">
