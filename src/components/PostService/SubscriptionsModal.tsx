@@ -104,8 +104,7 @@ const SubscriptionCard = ({
           <Badge
             className={cn(
               "rounded-full px-4 py-1.5 text-sm font-semibold",
-              "shadow-xs",
-              subscription.badge_class_name,
+              "shadow-xs bg-primary/10 text-primary-ink",
             )}
           >
             <Star className="h-4 w-4 fill-current" />
@@ -190,8 +189,7 @@ const SubscriptionCard = ({
 
         <Badge
           className={cn(
-            "rounded-full",
-            selectedSubscription.badge_class_name,
+            "rounded-full bg-primary/10 text-primary-ink"
           )}
         >
           <Star className="h-4 w-4 fill-current" />
