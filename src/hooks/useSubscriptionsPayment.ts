@@ -1,5 +1,6 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { billingRelations, billingTables } from '@/lib/billing';
 import { useSuspenseQuery } from "@tanstack/react-query"
 
 export interface SubscriptionTransaction {
@@ -9,6 +10,7 @@ export interface SubscriptionTransaction {
     coupon_used: boolean;
     payment_status: string;
     invoice_url: string;
+    billing_reason: string;
     coupon?: {
         code: string;
         type: string;
@@ -33,18 +35,18 @@ export const useSubscriptionsPayment = () => {
         queryKey: ['subscriptions-transactions'],
         queryFn: async () => {
             const { data, error } = await supabase
-                .from('subscription_transactions')
+                .from(billingTables.transactions)
                 .select(`
                     *,
-                    subscription: subscription_transactions_subscription_id_fkey (
-                        tier: subscriptions_tier_id_fkey (title),
+                    subscription: ${billingRelations.transactionSubscription} (
+                        tier: ${billingRelations.subscriptionTier} (title),
                         billing_cycle,
                         started_at,
                         expires_at,
                         services_allowed,
                         services_used
                     ),
-                    coupon: subscription_transactions_coupon_id_fkey (
+                    coupon: ${billingRelations.transactionCoupon} (
                         code,
                         type
                     )
@@ -57,8 +59,8 @@ export const useSubscriptionsPayment = () => {
             return data as SubscriptionTransaction[];
         }
     });
-
+    
     return {
-        paymentTransactions: getUserTransactions.data || [],
+        paymentTransactions: getUserTransactions?.data || [],
     }
 }

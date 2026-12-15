@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Loader2, Save, X } from 'lucide-react';
+import { categories } from '../FindService/ServiceCategories';
 
 interface Service {
   id: string;
@@ -34,18 +35,6 @@ interface ServiceEditModalProps {
   onServiceUpdated: () => void;
 }
 
-const SERVICE_CATEGORIES = [
-  'تكنولوجيا المعلومات',
-  'التصميم والإبداع',
-  'التسويق',
-  'الترجمة',
-  'الكتابة والتحرير',
-  'الاستشارات',
-  'التدريب والتعليم',
-  'المحاسبة والمالية',
-  'الخدمات القانونية',
-  'أخرى'
-];
 
 const SERVICE_STATUSES = [
   { value: 'draft', label: 'مسودة', color: 'bg-gray-100 text-gray-800' },
@@ -101,7 +90,7 @@ export const ServiceEditModal = ({ service, isOpen, onClose, onServiceUpdated }:
       toast.success('تم تحديث الخدمة بنجاح');
       onServiceUpdated();
       onClose();
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error updating service:', error);
       toast.error('حدث خطأ في تحديث الخدمة');
     } finally {
@@ -151,9 +140,9 @@ export const ServiceEditModal = ({ service, isOpen, onClose, onServiceUpdated }:
                   <SelectValue placeholder="اختر الفئة" />
                 </SelectTrigger>
                 <SelectContent>
-                  {SERVICE_CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {category}
+                  {categories.map((category) => (
+                    <SelectItem key={category.value} value={category.value}>
+                      {category.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -259,14 +248,14 @@ export const ServiceEditModal = ({ service, isOpen, onClose, onServiceUpdated }:
 
           <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
-              <X className="h-4 w-4 mr-2" />
+              <X className="h-4 w-4" />
               إلغاء
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Save className="h-4 w-4 mr-2" />
+                <Save className="h-4 w-4" />
               )}
               حفظ التغييرات
             </Button>

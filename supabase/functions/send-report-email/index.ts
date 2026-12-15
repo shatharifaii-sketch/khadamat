@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: reportError
+          error: "server_error"
         }),
         {
           status: 400,
@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
 
     const { data, error } = await resend.emails.send({
       from: "Khedemtak <support@mail.khedemtak.com>",
-      to: "support@khedemtak.com",
+      to: Deno.env.get("APP_SUPPORT_EMAIL"),
       template: {
         id: "report",
         variables: {
@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: error
+          error: "email_error"
         }),
         {
           status: 400,
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

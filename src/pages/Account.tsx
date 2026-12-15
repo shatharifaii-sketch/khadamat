@@ -1,391 +1,353 @@
+import { useEffect, Suspense } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  Bookmark,
+  CreditCard,
+  Eye,
+  LayoutGrid,
+  Plus,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 
-import { useState, useEffect, useRef, Suspense } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { User, Settings, CreditCard, MessageCircle, TrendingUp, Eye, Calendar, Loader2, Search, Pen } from 'lucide-react';
-import Navigation from '@/components/Navigation';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { locations } from '@/components/FindService/ServiceCategories';
+import { useAuth } from "@/contexts/AuthContext";
+import { useProfile } from "@/hooks/useProfile";
+import { useServices } from "@/hooks/useServices";
+import { useSubscription } from "@/hooks/useSubscription";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 
-import { useAuth } from '@/contexts/AuthContext';
-import { useProfile } from '@/hooks/useProfile';
-import { useServices } from '@/hooks/useServices';
-import { useSubscription } from '@/hooks/useSubscription';
-import { Link, useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import ServiceManagementCard from "@/components/Account/ServiceManagementCard";
+import PaymentSuccessCard from "@/components/Account/PaymentSuccessCard";
+import MainUserDetails from "@/components/Account/MainUserDetails";
+import UploadProfileImage from "@/components/Account/UploadProfileImage";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import SubscriptionsLoading from "@/components/Account/SubscriptionsLoading";
+import UserSubscriptions from "@/components/Account/UserSubscriptions";
+import UserTransactions from "@/components/Account/UserTransactions";
+import ChangeEmailComponent from "@/components/Account/ChangeEmailComponent";
+import ChangePasswordComponent from "@/components/Account/ChangePasswordComponent";
+import { useTranslation } from "react-i18next";
+import DeleteProfileComponent from "@/components/Account/DeleteProfileComponent";
+import UpdateUserDetails from "@/components/Account/UpdateUserDetails";
+import SavedServices from "@/components/Account/SavedServices";
 
-import ServiceManagementCard from '@/components/Account/ServiceManagementCard';
-import SubscriptionHistoryTable from '@/components/Account/SubscriptionHistoryTable';
-import PaymentSuccessCard from '@/components/Account/PaymentSuccessCard';
-import MainUserDetails from '@/components/Account/MainUserDetails';
-import UploadProfileImage from '@/components/Account/UploadProfileImage';
-import ErrorBoundary from '@/components/ErrorBoundary';
-import SubscriptionsLoading from '@/components/Account/SubscriptionsLoading';
-import UserSubscriptions from '@/components/Account/UserSubscriptions';
-import UserTransactions from '@/components/Account/UserTransactions';
+const TABS = ["services", "billing", "settings"] as const;
+type Tab = (typeof TABS)[number];
+
+/** Old in-page anchors still land on the right tab. */
+const HASH_TO_TAB: Record<string, Tab> = {
+  "#my-services": "services",
+  "#saved-services": "services",
+  "#subscriptions": "billing",
+  "#transaction-history": "billing",
+  "#login-data": "settings",
+};
+
+const SectionCard = ({
+  icon: Icon,
+  title,
+  description,
+  action,
+  children,
+  id,
+}: {
+  icon: React.ElementType;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  id?: string;
+}) => (
+  <Card id={id} className="scroll-mt-24">
+    <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0 p-5 md:p-6">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+          <Icon className="size-[18px]" />
+        </span>
+        <div className="min-w-0 space-y-1">
+          <CardTitle className="text-lg">{title}</CardTitle>
+          {description && <CardDescription>{description}</CardDescription>}
+        </div>
+      </div>
+      {action}
+    </CardHeader>
+    <CardContent className="p-5 pt-0 md:p-6 md:pt-0">{children}</CardContent>
+  </Card>
+);
+
+const Stat = ({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: React.ReactNode;
+  hint?: string;
+}) => (
+  <div className="rounded-lg border bg-card px-4 py-3">
+    <p className="text-xs text-muted-foreground">{label}</p>
+    <p className="text-xl font-bold">{value}</p>
+    {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+  </div>
+);
+
+const AccountLoading = () => (
+  <div className="mx-auto max-w-5xl space-y-6 px-4 py-8" role="status" aria-busy="true">
+    <div className="flex items-center gap-4">
+      <Skeleton className="size-20 rounded-full" />
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-4 w-64" />
+      </div>
+    </div>
+    <Skeleton className="h-10 w-full max-w-md rounded-lg" />
+    <Skeleton className="h-64 w-full rounded-xl" />
+  </div>
+);
 
 const Account = () => {
+  const { t } = useTranslation("account");
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const servicePending = (location.state?.servicePending as boolean) ?? false;
+
+  useEffect(() => {
+    if (servicePending) {
+      toast.success(t("service_pending"));
+    }
+  }, [servicePending, t]);
+
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const { profile, updateProfile, isLoading: profileLoading } = useProfile();
+  const {
+    profile,
+    updateProfile,
+    isLoading: profileLoading,
+    deleteProfile,
+    isDeleting,
+  } = useProfile();
   const { getUserServices } = useServices();
   const { getUserSubscription, getUserSubscriptions } = useSubscription();
 
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  const [formData, setFormData] = useState({
-    full_name: '',
-    bio: '',
-    location: '',
-    phone: '',
-    experience_years: 0
-  });
-
-  const [isUpdating, setIsUpdating] = useState(false);
-
-  // Get services and subscription data
   const { data: services = [], isLoading: servicesLoading } = getUserServices;
   const { data: subscription } = getUserSubscription;
 
+  const fromParam = searchParams.get("tab") as Tab | null;
+  const tab: Tab =
+    fromParam && TABS.includes(fromParam)
+      ? fromParam
+      : HASH_TO_TAB[location.hash] ?? "services";
+
+  const setTab = (value: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", value);
+    setSearchParams(next, { replace: true });
+  };
+
   useEffect(() => {
-    if (profile) {
-      setFormData({
-        full_name: profile.full_name || '',
-        bio: profile.bio || '',
-        location: profile.location || '',
-        phone: profile.phone || '',
-        experience_years: profile.experience_years || 0
-      });
-    }
-  }, [profile]);
+    if (!loading && !user) navigate("/auth");
+  }, [loading, user, navigate]);
 
-  const handleInputChange = (field: string, value: string | number) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsUpdating(true);
-
-    try {
-      await updateProfile.mutateAsync(formData);
-      toast.success('تم تحديث الملف الشخصي بنجاح');
-    } catch (error) {
-      toast.error('فشل في تحديث الملف الشخصي');
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  if (loading || profileLoading) {
-    return (
-      <div className="min-h-screen bg-background arabic">
-        <div className="max-w-4xl mx-auto py-12 px-4">
-          <div className="text-center">
-            <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4" />
-            <p className="text-muted-foreground">جاري التحميل...</p>
-          </div>
-        </div>
-      </div>
-    );
+  if (loading || profileLoading || !profile) {
+    return <AccountLoading />;
   }
+  if (!user) return null;
 
-  if (!user) {
-    navigate('/auth');
-    return null;
-  }
-
-  const activeServices = services?.filter(service => service.status === 'published').length || 0;
+  const activeServices =
+    services?.filter((service) => service.status === "published").length || 0;
   const isServiceProvider = activeServices > 0;
+  const totalViews =
+    services?.reduce((sum, s) => sum + (s.views ?? 0), 0) ?? 0;
+  const canPost = subscription?.status === "active";
 
-  const scrollToEdit = () => {
-    if (cardRef.current) {
-      cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
+  const postLabel = (
+    <>
+      <Plus />
+      <span className="hidden sm:inline">{t("post_new_service")}</span>
+    </>
+  );
+  const postButton = canPost ? (
+    <Button asChild size="sm" className="shrink-0">
+      <Link to="/post-service">{postLabel}</Link>
+    </Button>
+  ) : (
+    <Button size="sm" className="shrink-0" disabled>
+      {postLabel}
+    </Button>
+  );
 
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4">
-      <div className="text-center mb-8">
-        <MainUserDetails user={profile} />
-        <Button
-          onClick={scrollToEdit}
-          variant='ghost'
-          className="text-muted-foreground justify-center flex items-center gap-2 hover:text-primary mx-auto">
-          <Pen className='size-4' />
-          <p>إدارة ملفك الشخصي</p>
-        </Button>
-      </div>
-
-      <div className="grid gap-8">
-        {/* Payment Success Notification */}
-        <PaymentSuccessCard />
-
-        {/* Interactive Statistics Cards - Updated to 2 columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card
-            className="cursor-pointer hover:shadow-md transition-shadow"
-            onClick={() => scrollToSection('my-services')}
-          >
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">الخدمات المنشورة</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{activeServices}</div>
-              <p className="text-xs text-muted-foreground">
-                من إجمالي {services?.length || 0} خدمة
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card
-            className="cursor-pointer hover:shadow-md transition-shadow"
-            onClick={() => scrollToSection('subscription-history')}
-          >
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">الاشتراك</CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {subscription?.services_allowed || 0}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                خدمة متاحة
-              </p>
-            </CardContent>
-          </Card>
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 md:py-10">
+      {/* Profile header */}
+      <section className="space-y-5">
+        <MainUserDetails user={profile} onEdit={() => setTab("settings")} />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Stat
+            label={t("my_services")}
+            value={activeServices}
+            hint={t("of_total_services", { count: services?.length || 0 })}
+          />
+          <Stat
+            label={t("subscription")}
+            value={subscription?.services_allowed || 0}
+            hint={t("available_services")}
+          />
+          <div className="col-span-2 sm:col-span-1">
+            <Stat
+              label={t("total_views")}
+              value={
+                <span className="flex items-center gap-1.5">
+                  <Eye className="size-4 text-muted-foreground" />
+                  {totalViews}
+                </span>
+              }
+            />
+          </div>
         </div>
+      </section>
 
-        {/* My Published Services Section */}
-        <div id="my-services">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5" />
-                    خدماتي المنشورة
-                  </CardTitle>
-                  <CardDescription className='mt-2'>
-                    إدارة ومتابعة أداء خدماتك
-                  </CardDescription>
-                </div>
-                <Link to="/post-service">
-                  <Button>
-                    إضافة خدمة جديدة
+      <PaymentSuccessCard />
+
+      <Tabs value={tab} onValueChange={setTab} className="space-y-6">
+        <TabsList className="h-11 w-full justify-start overflow-x-auto scrollbar-hide sm:w-fit">
+          <TabsTrigger value="services" className="h-9 gap-2 px-4">
+            <LayoutGrid className="size-4" />
+            {t("tab_services")}
+          </TabsTrigger>
+          <TabsTrigger value="billing" className="h-9 gap-2 px-4">
+            <CreditCard className="size-4" />
+            {t("tab_billing")}
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="h-9 gap-2 px-4">
+            <Settings className="size-4" />
+            {t("tab_settings")}
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Services */}
+        <TabsContent value="services" className="mt-0 space-y-6">
+          <SectionCard
+            id="my-services"
+            icon={LayoutGrid}
+            title={t("my_published_services")}
+            description={t("manage_your_services")}
+            action={postButton}
+          >
+            {servicesLoading ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                <Skeleton className="h-56 rounded-xl" />
+                <Skeleton className="h-56 rounded-xl" />
+              </div>
+            ) : services && services.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                {services.map((service) => (
+                  <ServiceManagementCard
+                    key={service.id}
+                    service={service}
+                    canPost={canPost}
+                  />
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                size="inline"
+                icon={LayoutGrid}
+                title={t("no_published_services")}
+                description={t("start_publishing_services")}
+                action={
+                  <Button asChild>
+                    <Link to="/post-service">{t("post_new_service")}</Link>
                   </Button>
-                </Link>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {servicesLoading ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader2 className="h-8 w-8 animate-spin" />
-                </div>
-              ) : services && services.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {services.map((service) => (
-                    <ServiceManagementCard key={service.id} service={service} />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <TrendingUp className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-medium mb-2">لا توجد خدمات منشورة</h3>
-                  <p className="text-muted-foreground mb-4">
-                    ابدأ بنشر خدمتك الأولى للوصول إلى العملاء
-                  </p>
-                  <Link to="/post-service">
-                    <Button>
-                      نشر خدمة جديدة
-                    </Button>
-                  </Link>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                }
+              />
+            )}
+          </SectionCard>
 
-        {/* Subscription History Section */}
-        {getUserSubscriptions.data && (
-          <div>
-          <Suspense fallback={<>
-            <p>تحميل الاشتراكات</p></>}>
-            <ErrorBoundary fallback={<div>فشل في تحميل  الاشتراكات</div>}>
-              <UserSubscriptions user={user} />
-            </ErrorBoundary>
-          </Suspense>
-        </div>
-        )}
+          <SectionCard id="saved-services" icon={Bookmark} title={t("saved_services")}>
+            <SavedServices userId={user?.id} />
+          </SectionCard>
+        </TabsContent>
 
-        <div id="subscription-history">
-          <Suspense fallback={<SubscriptionsLoading />}>
-            <ErrorBoundary fallback={<div>فشل في تحميل تاريخ الاشتراكات</div>}>
-              {/*<SubscriptionHistoryTable /> */}
-              <UserTransactions />
-            </ErrorBoundary>
-          </Suspense>
-        </div>
-
-        {/* Account Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5" />
-              إعدادات الحساب
-            </CardTitle>
-            <CardDescription>
-              إدارة معلومات حسابك وكلمة المرور
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>البريد الإلكتروني</Label>
-                <div className="p-3 bg-muted rounded-md">
-                  <span className="text-sm">{user?.email}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  لا يمكن تغيير البريد الإلكتروني حالياً
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label>كلمة المرور</Label>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    // This would typically open a password change modal or navigate to a password change page
-                    alert('سيتم إضافة وظيفة تغيير كلمة المرور قريباً');
-                  }}
-                  className="w-full"
+        {/* Subscription & billing */}
+        <TabsContent value="billing" className="mt-0 space-y-6">
+          {getUserSubscriptions.data && (
+            <div id="subscriptions" className="scroll-mt-24">
+              <Suspense fallback={<SubscriptionsLoading />}>
+                <ErrorBoundary
+                  fallback={
+                    <p className="text-sm text-destructive">
+                      {t("error_loading_subscriptions")}
+                    </p>
+                  }
                 >
-                  تغيير كلمة المرور
-                </Button>
-              </div>
+                  <UserSubscriptions user={user} />
+                </ErrorBoundary>
+              </Suspense>
             </div>
-          </CardContent>
-        </Card>
+          )}
+          <div id="transaction-history" className="scroll-mt-24">
+            <Suspense fallback={<SubscriptionsLoading />}>
+              <ErrorBoundary
+                fallback={
+                  <p className="text-sm text-destructive">
+                    {t("error_loading_transactions")}
+                  </p>
+                }
+              >
+                <UserTransactions />
+              </ErrorBoundary>
+            </Suspense>
+          </div>
+        </TabsContent>
 
-        {/* Profile Settings */}
-        <Card ref={cardRef}>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5" />
-              الملف الشخصي
-            </CardTitle>
-            <CardDescription>
-              تحديث معلوماتك الشخصية
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <UploadProfileImage userId={profile?.id} userName={profile?.full_name} userImage={profile?.profile_image_url} />
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="full_name">الاسم الكامل</Label>
-                  <Input
-                    id="full_name"
-                    value={formData.full_name}
-                    onChange={(e) => handleInputChange('full_name', e.target.value)}
-                    placeholder="الاسم الكامل"
-                  />
-                </div>
+        {/* Settings */}
+        <TabsContent value="settings" className="mt-0 space-y-6">
+          <SectionCard
+            icon={UserRound}
+            title={t("profile_settings")}
+            description={t("update_profile_info")}
+          >
+            <div className="space-y-6">
+              <UploadProfileImage
+                userId={profile?.id}
+                userName={profile?.full_name}
+                userImage={profile?.profile_image_url}
+              />
+              <UpdateUserDetails
+                isServiceProvider={isServiceProvider}
+                profile={profile}
+                rawPhone={profile?.phone}
+                updateProfile={updateProfile}
+              />
+            </div>
+          </SectionCard>
 
-                <div className="space-y-2">
-                  <Label htmlFor="phone">رقم الهاتف</Label>
-                  <Input
-                    id="phone"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange('phone', e.target.value)}
-                    placeholder="رقم الهاتف"
-                  />
-                </div>
-              </div>
+          <SectionCard
+            id="login-data"
+            icon={ShieldCheck}
+            title={t("account_settings")}
+            description={t("manage_account_info")}
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <ChangeEmailComponent user={user} />
+              <ChangePasswordComponent />
+            </div>
+          </SectionCard>
 
-              <div className="space-y-2">
-                <Label htmlFor="location">المنطقة/المحافظة</Label>
-                <Select
-                  value={formData.location}
-                  onValueChange={(value) => handleInputChange('location', value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="اختر المنطقة أو المحافظة" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {locations.map((location) => (
-                      <SelectItem key={location} value={location}>
-                        {location}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="bio">نبذة عنك</Label>
-                <Textarea
-                  id="bio"
-                  value={formData.bio}
-                  onChange={(e) => handleInputChange('bio', e.target.value)}
-                  placeholder="اكتب نبذة مختصرة عنك وخبراتك"
-                  rows={3}
-                />
-              </div>
-
-              {isServiceProvider && (
-                <>
-                  <Separator />
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Badge variant="secondary">مقدم خدمة</Badge>
-                        <span className="text-sm text-muted-foreground">
-                          تم تفعيل هذا تلقائياً لأن لديك خدمات منشورة
-                        </span>
-                      </div>
-                      <Label htmlFor="experience_years">سنوات الخبرة</Label>
-                      <Input
-                        id="experience_years"
-                        type="number"
-                        min="0"
-                        value={formData.experience_years}
-                        onChange={(e) => handleInputChange('experience_years', parseInt(e.target.value) || 0)}
-                        placeholder="عدد سنوات الخبرة"
-                      />
-                    </div>
-                  </div>
-                </>
-              )}
-
-              <Button type="submit" disabled={isUpdating}>
-                {isUpdating ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    جاري التحديث...
-                  </>
-                ) : (
-                  'حفظ التغييرات'
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+          <div className="flex justify-end border-t pt-4">
+            <DeleteProfileComponent
+              deleteProfile={deleteProfile}
+              isDeleting={isDeleting}
+            />
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

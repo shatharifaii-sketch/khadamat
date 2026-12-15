@@ -1,4 +1,6 @@
 
+import { ServiceLink } from '@/components/PostService/ServiceLinks';
+import { Json } from '@/integrations/supabase/types';
 import { useState, useEffect } from 'react';
 
 export interface PendingServiceData {
@@ -10,7 +12,14 @@ export interface PendingServiceData {
   phone: string;
   email: string;
   experience: string;
-  images: { id: string; image_name: string; image_url: string }[];
+  is_online: boolean;
+  links: [] | ServiceLink[] | Json[];
+  whatsapp_number?: {
+    countryCode: string;
+    number: string;
+  };
+  media: { id: string; name: string; url: string; thumbnail?: string, type?: string }[];
+  with_appointments: boolean;
 }
 
 export const PENDING_SERVICE_KEY = 'pending_service_data';
@@ -33,13 +42,11 @@ export const usePendingService = () => {
   }, []);
 
   const savePendingService = (serviceData: PendingServiceData) => {
-    console.log('Saving pending service data:', serviceData);
     localStorage.setItem(PENDING_SERVICE_KEY, JSON.stringify(serviceData));
     setPendingService(serviceData);
   };
 
   const clearPendingService = () => {
-    console.log('Clearing pending service data');
     localStorage.removeItem(PENDING_SERVICE_KEY);
     setPendingService(null);
   };

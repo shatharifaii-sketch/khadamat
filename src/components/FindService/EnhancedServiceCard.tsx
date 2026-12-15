@@ -1,22 +1,33 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { MapPin, Phone, Mail, Eye, Star, MessageCircle, Heart } from 'lucide-react';
-import ContactOptions from '@/components/Chat/ui/ContactOptions';
-import { useServiceViews } from '@/hooks/useServiceViews';
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { MapPin, Eye } from "lucide-react";
+import ContactOptions from "@/components/Chat/ui/ContactOptions";
+import { useServiceViews } from "@/hooks/useServiceViews";
 
-import { categories } from '@/components/FindService/ServiceCategories';
-import type { PublicService } from '@/hooks/usePublicServices';
-import { truncateString } from '@/lib/utils';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { categories } from "@/components/FindService/ServiceCategories";
+import type { PublicService } from "@/hooks/usePublicServices";
+import { cn } from "@/lib/utils";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
+import ReviewsComponent from "../Service/ui/ReviewsComponent";
+import ServiceCover from "../Service/ui/ServiceCover";
 
 interface EnhancedServiceCardProps {
   service: PublicService;
+  /** Hide the contact button (e.g. compact "related services" rows). */
+  showContact?: boolean;
+  className?: string;
 }
 
-const EnhancedServiceCard = ({ service }: EnhancedServiceCardProps) => {
+const EnhancedServiceCard = ({
+  service,
+  showContact = true,
+  className,
+}: EnhancedServiceCardProps) => {
+  const { t } = useTranslation("services");
   const { incrementView } = useServiceViews();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -24,7 +35,11 @@ const EnhancedServiceCard = ({ service }: EnhancedServiceCardProps) => {
   const [isConvo, setIsConvo] = useState<boolean>(false);
   const [convoId, setConvoId] = useState<string>(null);
 
-  const categoryLabel = categories.find(cat => cat.value === service.category)?.label || service.category;
+  const categoryLabel =
+    categories.find((cat) => cat.value === service.category)?.label ||
+    service.category;
+  const categoryName = t(categoryLabel);
+  const publisherName = service.publisher?.full_name ?? "";
 
   const handleViewService = () => {
     incrementView(service.id);
@@ -32,80 +47,117 @@ const EnhancedServiceCard = ({ service }: EnhancedServiceCardProps) => {
   };
 
   return (
-    <Card className="group flex flex-col justify-between hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 border-0 shadow-md hover:scale-105">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex-1 text-right">
-            <div className="flex items-center gap-2 justify-end mb-2">
-              <Badge variant="secondary" className="text-xs font-medium">
-                {categoryLabel}
-              </Badge>
-            </div>
-            <CardTitle className="text-lg leading-tight group-hover:text-primary transition-colors line-clamp-2">
-              <Button 
-              variant='link'
+    <Card
+      className={cn(
+        "group relative flex flex-col overflow-hidden shadow-sm transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lg",
+        className,
+      )}
+    >
+      {/* Cover: the whole area is a link to the service */}
+      <button
+        type="button"
+        onClick={handleViewService}
+        aria-label={service.title}
+        className="relative block w-full text-start focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
+        <ServiceCover
+          media={service.media}
+          category={service.category}
+          categoryName={categoryName}
+          alt={service.title}
+        />
+        <Badge
+          variant="outline"
+          className="absolute start-3 top-3 border-transparent bg-card/90 text-foreground shadow-xs backdrop-blur-sm"
+        >
+          {categoryName}
+        </Badge>
+      </button>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="space-y-1.5">
+          <h3 className="text-base font-semibold leading-snug">
+            <button
+              type="button"
               onClick={handleViewService}
-              className='text-lg hover:no-underline px-0 text-wrap text-start'>
-                {service.title}
-              </Button>
-              <NavLink 
-              to={`/profile/${service.publisher?.id}`} className='text-sm text-muted-foreground flex items-center gap-2 hover:text-primary transition-colors mt-2'
-              >
-              {service.publisher?.full_name}
-              
-              </NavLink>
-            </CardTitle>
-          </div>
-        </div>
-      </CardHeader>
+              className="line-clamp-2 text-start wrap-break-word transition-colors hover:text-primary-ink focus-visible:outline-hidden focus-visible:underline"
+            >
+              {service.title}
+            </button>
+          </h3>
 
-      <CardContent className="space-y-4">
-        {/* Description */}
-        <CardDescription className="text-sm line-clamp-3 text-right leading-relaxed">
-          {truncateString(service.description, 100)}
-        </CardDescription>
-
-        {/* Price and Location */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 justify-end">
-            <span className="font-semibold text-primary">{service.price_range}</span>
-            <Badge variant="outline" className="text-xs">السعر</Badge>
-          </div>
-          <div className="flex items-center gap-2 justify-end text-sm text-muted-foreground">
-            <span>{service.location}</span>
-            <MapPin className="h-4 w-4" />
-          </div>
+          {service.publisher?.id && (
+            <NavLink
+              to={`/profile/${service.publisher.id}`}
+              className="flex w-fit max-w-full items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary-ink"
+            >
+              <Avatar className="size-5">
+                <AvatarImage
+                  src={service.publisher.profile_image_url}
+                  alt=""
+                />
+                <AvatarFallback className="bg-accent text-[10px] font-semibold text-accent-foreground">
+                  {publisherName.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className="truncate">{publisherName}</span>
+            </NavLink>
+          )}
         </div>
 
-        {/* Stats */}
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1">
-              <span>{service.views}</span>
-              <Eye className="h-3 w-3" />
-            </div>
-          </div>
-        </div>
+        {service.description && (
+          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {service.description}
+          </p>
+        )}
 
-        {/* Action Buttons */}
-        <div className="flex gap-2 pt-2">
-          <ContactOptions
-            className='flex-1'
-            serviceId={service.id}
-            providerId={service.user_id}
-            serviceName={service.title}
-            providerName={service.publisher?.full_name || 'مقدم الخدمة'}
-            email={service.email}
-            phone={service.phone}
-            isConvo={isConvo}
-            setIsConvo={setIsConvo}
-            convoId={convoId}
-            setConvoId={setConvoId}
-            userId={user?.id}
-            publisherId={service.publisher?.id}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {service.location && (
+            <span className="flex items-center gap-1">
+              <MapPin className="size-3.5 shrink-0" />
+              {t(service.location)}
+            </span>
+          )}
+          <ReviewsComponent
+            review_count={service.review_count}
+            avg_rating={service.average_rating}
+            className="[&_svg]:size-3.5"
           />
+          <span className="flex items-center gap-1">
+            <Eye className="size-3.5 shrink-0" />
+            {service.views}
+          </span>
         </div>
-      </CardContent>
+
+        {/* Footer pinned to the bottom so cards of different heights align */}
+        <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3">
+          <div className="min-w-0">
+            <p className="text-[11px] text-muted-foreground">
+              {t("find_service.card.price")}
+            </p>
+            <p className="truncate font-semibold text-primary-ink">
+              {service.price_range}
+            </p>
+          </div>
+          {showContact && (
+            <ContactOptions
+              className="shrink-0"
+              serviceId={service.id}
+              providerId={service.user_id}
+              serviceName={service.title}
+              providerName={publisherName || "مقدم الخدمة"}
+              email={service.email}
+              phone={service.phone}
+              isConvo={isConvo}
+              setIsConvo={setIsConvo}
+              convoId={convoId}
+              setConvoId={setConvoId}
+              userId={user?.id}
+              publisherId={service.publisher?.id}
+            />
+          )}
+        </div>
+      </div>
     </Card>
   );
 };

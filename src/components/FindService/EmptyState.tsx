@@ -1,24 +1,26 @@
-
-import { Button } from '@/components/ui/button';
-import { Search, X } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { EmptyState as EmptyStateBase } from "@/components/ui/empty-state";
+import { SearchX, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface EmptyStateProps {
   onClearFilters: () => void;
 }
 
 const EmptyState = ({ onClearFilters }: EmptyStateProps) => {
+  const { t } = useTranslation("services");
   return (
-    <div className="text-center py-12">
-      <Search size={64} className="mx-auto text-muted-foreground mb-4" />
-      <h3 className="text-2xl font-semibold mb-2">لا توجد نتائج</h3>
-      <p className="text-muted-foreground mb-4">
-        لم نجد أي خدمات تطابق البحث الحالي
-      </p>
-      <Button variant="outline" onClick={onClearFilters}>
-        <X className="ml-2 h-4 w-4" />
-        مسح الفلاتر
-      </Button>
-    </div>
+    <EmptyStateBase
+      icon={SearchX}
+      title={t("find_service.no_results")}
+      description={t("find_service.no_results_description")}
+      action={
+        <Button variant="outline" onClick={onClearFilters}>
+          <X />
+          {t("find_service.clear_filters")}
+        </Button>
+      }
+    />
   );
 };
 
