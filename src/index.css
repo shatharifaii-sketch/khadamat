@@ -30,8 +30,8 @@
     --popover-foreground: oklch(0.251 0.010 67.4);
 
     /* Brand orange: vivid fill, plus a deeper shade for orange text */
-    --primary: oklch(0.664 0.173 49.6);
-    --primary-hover: oklch(0.610 0.160 49.2);
+    --primary: oklch(73.165% 0.16837 54.133);
+    --primary-hover: oklch(68.699% 0.16789 51.138);
     --primary-foreground: oklch(1 0 0);
     --primary-ink: oklch(0.525 0.139 47.6);
 
@@ -87,7 +87,7 @@
     --popover: oklch(0.226 0.008 59.2);
     --popover-foreground: oklch(0.951 0.010 72.7);
 
-    --primary: oklch(0.730 0.153 54.5);
+    --primary: oklch(74.072% 0.14793 55.111);
     --primary-hover: oklch(0.772 0.135 57.0);
     --primary-foreground: oklch(0.175 0.031 62.0);
     --primary-ink: oklch(0.730 0.153 54.5);
