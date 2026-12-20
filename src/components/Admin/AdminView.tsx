@@ -9,6 +9,7 @@ import {
   BadgePercent,
   BarChart3,
   Eye,
+  Scale,
   Search,
   Settings,
   TrendingUp,
@@ -18,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { AnalyticsSummary } from "@/types/analytics";
 import ErrorBoundary from "../ErrorBoundary";
+import AdminDataQueryError from "../ErrorViews/AdminDataQueryError";
 import { ServiceManagement } from "./ServiceManagement";
 import { UserManagement } from "./UserManagement";
 import { Json } from "@/integrations/supabase/types";
@@ -26,6 +28,7 @@ import { ServiceEditModal } from "./ServiceEditModal";
 import CouponsManagement from "./CouponsManagement";
 import PendingServicesManagement from "./PendingServicesManagement";
 import WebAnalytics from "./WebAnalytics";
+import LegalManagement from "./LegalManagement";
 import { useTranslation } from "react-i18next";
 import useWebAnalytics from "@/hooks/useWebAnalytics";
 
@@ -177,6 +180,10 @@ const AdminView = ({
           <TabsTrigger value="coupons" className={tabTrigger}>
             <BadgePercent className="h-4 w-4" />
             {t("table.header.coupons")}
+          </TabsTrigger>
+          <TabsTrigger value="legal" className={tabTrigger}>
+            <Scale className="h-4 w-4" />
+            {t("legal.tab")}
           </TabsTrigger>
         </TabsList>
 
@@ -378,6 +385,13 @@ const AdminView = ({
               <CouponsManagement />
             </ErrorBoundary>
           </Suspense>
+        </TabsContent>
+
+        {/** Legal information */}
+        <TabsContent value="legal">
+          <ErrorBoundary fallback={<AdminDataQueryError />}>
+            <LegalManagement />
+          </ErrorBoundary>
         </TabsContent>
       </Tabs>
 

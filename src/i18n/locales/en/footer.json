@@ -3,5 +3,10 @@
     "about": "About Us",
     "contact": "Contact Us",
     "faqs": "FAQs",
-    "rights": "© 2024 Khedemtak. All rights reserved."
+    "rights": "© {{year}} {{name}}. All rights reserved.",
+    "brand": "Khedemtak",
+    "links": "Links",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "operated_by": "{{brand}} is operated by {{name}}."
 }

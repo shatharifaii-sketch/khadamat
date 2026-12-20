@@ -30,10 +30,34 @@
     <meta name="twitter:site" content="" />
     <meta name="twitter:image" content="https://khedemtak.com/og-image.png" />
     <meta name="facebook-domain-verification" content="lv24kzlx9k5lwbmrjg74dp18eazu38" />
+    <!-- Hide the static fallback (inside #root) from visitors whose browser runs JavaScript;
+         crawlers that don't run JavaScript still read it. -->
+    <script>document.documentElement.classList.add("js");</script>
+    <style>.js #static-fallback { display: none; }</style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        Static fallback for crawlers that don't run JavaScript (e.g. Meta's
+        business verification). React replaces this when the app loads.
+        Keep it in sync with the company details in Admin → Legal.
+      -->
+      <main id="static-fallback" style="font-family: Inter, 'IBM Plex Sans Arabic', sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; line-height: 1.6">
+        <h1>خدمتك | Khedemtak</h1>
+        <p>منصة فلسطينية تربط بين مقدمي الخدمات والباحثين عنها.</p>
+        <p dir="ltr">A Palestinian marketplace connecting people with local service providers.</p>
+        <address dir="ltr" style="font-style: normal">
+          <strong>Khedemtak, LLC</strong><br />
+          <!-- TODO street address and suite, TODO city, state ZIP, United States<br /> -->
+          Phone: <a href="tel:+16507403416">+16507403416</a><br />
+          Email: <a href="mailto:support@khedemtak.com">support@khedemtak.com</a>
+        </address>
+        <p dir="ltr">
+          <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/contact">Contact</a>
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -14,6 +14,102 @@ export type Database = {
   }
   public: {
     Tables: {
+      company_info: {
+        Row: {
+          address: string
+          email: string
+          id: boolean
+          legal_name: string
+          office_ar: string
+          office_en: string
+          phone: string
+          show_address: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          address?: string
+          email?: string
+          id?: boolean
+          legal_name: string
+          office_ar?: string
+          office_en?: string
+          phone?: string
+          show_address?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string
+          email?: string
+          id?: boolean
+          legal_name?: string
+          office_ar?: string
+          office_en?: string
+          phone?: string
+          show_address?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      legal_document_versions: {
+        Row: {
+          content: string
+          created_at: string
+          created_by: string | null
+          id: number
+          lang: string
+          slug: string
+          title: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          lang: string
+          slug: string
+          title: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          lang?: string
+          slug?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      legal_documents: {
+        Row: {
+          content: string
+          lang: string
+          slug: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          content: string
+          lang: string
+          slug: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          content?: string
+          lang?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       admin_audit_log: {
         Row: {
           action_type: string

@@ -45,5 +45,7 @@
         "description": "We will get back to you as soon as possible",
         "message": "Your message has been sent successfully",
         "close": "Close"
-    }
+    },
+    "العنوان المسجل للشركة": "Registered company address",
+    "المكتب": "Office"
 }

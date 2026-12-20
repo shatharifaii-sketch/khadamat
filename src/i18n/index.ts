@@ -16,6 +16,7 @@ import enSubscriptions from "./locales/en/subscriptions.json";
 import enAuth from "./locales/en/auth.json";
 import enResponses from "./locales/en/responses.json";
 import enReservations from "./locales/en/reservations.json";
+import enLegal from "./locales/en/legal.json";
 
 import arNavbar from "./locales/ar/navbar.json";
 import arServices from "./locales/ar/services.json";
@@ -32,6 +33,7 @@ import arSubscriptions from "./locales/ar/subscriptions.json";
 import arAuth from "./locales/ar/auth.json";
 import arResponses from "./locales/ar/responses.json";
 import arReservations from "./locales/ar/reservations.json";
+import arLegal from "./locales/ar/legal.json";
 
 const savedLanguage = localStorage.getItem("language") || "ar";
 localStorage.setItem("language", savedLanguage);
@@ -55,7 +57,8 @@ i18n
                 subscriptions: enSubscriptions,
                 auth: enAuth,
                 responses: enResponses,
-                reservations: enReservations
+                reservations: enReservations,
+                legal: enLegal
             },
             ar: {
                 navbar: arNavbar,
@@ -72,7 +75,8 @@ i18n
                 subscriptions: arSubscriptions,
                 auth: arAuth,
                 responses: arResponses,
-                reservations: arReservations
+                reservations: arReservations,
+                legal: arLegal
             },
         },
 
@@ -94,7 +98,8 @@ i18n
             "subscriptions",
             "auth",
             "responses",
-            "reservations"
+            "reservations",
+            "legal"
         ],
 
         interpolation: {
