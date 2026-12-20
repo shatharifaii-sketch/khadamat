@@ -4,9 +4,17 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import Stripe from "npm:stripe";
+import { requireUser, jsonError } from "../_shared/auth.ts";
+import Stripe from "npm:stripe@18.5.0";
+import { ensureStripeCustomer } from "../_shared/stripe-customer.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const stripe = new Stripe(Deno.env.get("STRIPE_TEST_SEC_KEY")!);
+
+const stripe = new Stripe(Deno.env.get("VITE_STRIPE_LIVE_SEC_KEY")!);
+const supabase = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,13 +39,69 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const { priceId, userId, email, subscriptionTierId } = await req.json();
+    const auth = await requireUser(req, corsHeaders);
+    if (auth.response) return auth.response;
 
-    console.log(priceId);
+    const {
+      priceId,
+      userId: requestedUserId,
+      email: requestedEmail,
+    } = await req.json();
+
+    // The checkout is always for the signed-in user.
+    if (requestedUserId && requestedUserId !== auth.user.id) {
+      return jsonError(403, "forbidden", corsHeaders);
+    }
+
+    const userId = auth.user.id;
+    const email = auth.user.email ?? requestedEmail;
+
+    // Only allow prices that belong to one of our subscription tiers, and take
+    // the tier id from the database rather than the request.
+    if (typeof priceId !== "string" || !/^price_[A-Za-z0-9]+$/.test(priceId)) {
+      return jsonError(400, "invalid_price", corsHeaders);
+    }
+
+    const { data: tier, error: tierError } = await supabase
+      .from("subscription_tiers")
+      .select("id")
+      .or(`stripe_monthly_price_id.eq.${priceId},stripe_yearly_price_id.eq.${priceId}`)
+      .maybeSingle();
+
+    if (tierError) {
+      console.error("tier lookup error: ", tierError);
+      return jsonError(500, "server_error", corsHeaders);
+    }
+
+    if (!tier) {
+      return jsonError(400, "invalid_price", corsHeaders);
+    }
+
+    const subscriptionTierId = tier.id;
+
+    if (!email || email.length < 3) {
+      return new Response(
+      JSON.stringify({
+        success: false,
+        error: "no_email",
+      }),
+      {
+        status: 200,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    }
+
+    // Reuses the stored Stripe customer if it exists in this mode (test and
+    // live share profiles.stripe_customer_id), otherwise creates a new one.
+    const customerId = await ensureStripeCustomer(stripe, { userId, email });
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
-      customer_email: email,
+      customer: customerId,
       line_items: [
         {
           price: priceId,
@@ -46,8 +110,8 @@ Deno.serve(async (req: Request) => {
       ],
       allow_promotion_codes: true,
       success_url:
-        "http://localhost:8080/payment-success?session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: "http://localhost:8080/payment-failed",
+        Deno.env.get("STRIPE_SUCCESS_URL_LIVE"), //"http://localhost:8080/payment-success?session_id={CHECKOUT_SESSION_ID}",
+      cancel_url: Deno.env.get("STRIPE_FAIL_URL_LIVE"),
       client_reference_id: userId,
       metadata: {
         user_id: userId,
@@ -55,13 +119,14 @@ Deno.serve(async (req: Request) => {
         subscription_tier_id: subscriptionTierId
       },
       subscription_data: {
-        trial_period_days: 120,
+        trial_period_days: 180,
         metadata: {
           user_id: userId,
           email: email,
           subscription_tier_id: subscriptionTierId
         }
-      }
+      },
+      payment_method_collection: "if_required"
     });
 
     return new Response(
@@ -83,7 +148,7 @@ Deno.serve(async (req: Request) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

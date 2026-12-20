@@ -1,0 +1,42 @@
+{
+    "رام الله": "Ramallah",
+    "القدس": "Jerusalem",
+    "بيت لحم": "Bethlehem",
+    "الخليل": "Hebron",
+    "نابلس": "Nablus",
+    "جنين": "Jenin",
+    "طولكرم": "Tulkarm",
+    "قلقيلية": "Qalqilya",
+    "سلفيت": "Salfit",
+    "أريحا": "Jericho",
+    "طوباس": "Tubas",
+    "غزة": "Gaza",
+    "رفح": "Rafah",
+    "خان يونس": "Khan Younis",
+    "دير البلح": "Deir al-Balah",
+    "description": "description",
+    "location": "location",
+    "not_specified": "not specified",
+    "experience_years": "experience",
+    "joined_at": "joined at",
+    "services": {
+        "title": "Services",
+        "num": "number of services",
+        "newly_published": "new",
+        "views": "views",
+        "empty": "No published services yet."
+    },
+    "home": "Home",
+    "find_services": "Find Service",
+    "service": "Service",
+    "service_provider": "Service provider",
+    "about": "About",
+    "no_bio": "No description yet.",
+    "experience_value": "{{count}} years of experience",
+    "member_since": "Member since {{date}}",
+    "stats": {
+        "services": "Published services",
+        "views": "Total views",
+        "rating": "Average rating ({{count}} reviews)"
+    }
+}

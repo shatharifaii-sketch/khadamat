@@ -1,45 +1,34 @@
-import React from 'react'
-import { Skeleton } from '../ui/skeleton'
-import { Card, CardContent, CardHeader } from '../ui/card'
+import { Skeleton } from "../ui/skeleton";
+import ServiceCardSkeleton from "../FindService/ServiceCardSkeleton";
 
-const ProfileLoading = () => {
-  return (
-    <div className='flex flex-col gap-5'>
-      <div className='flex flex-col justify-center items-center gap-2'>
-        <Skeleton className='h-36 w-36 rounded-full' />
-        <Skeleton className='h-9 w-44' />
-        <Skeleton className='h-7 w-44' />
-        <Skeleton className='h-7 w-52' />
+const ProfileLoading = () => (
+  <div className="space-y-8" role="status" aria-busy="true">
+    <div className="overflow-hidden rounded-xl border">
+      <Skeleton className="h-24 rounded-none md:h-28" />
+      <div className="flex items-end gap-5 px-5 pb-5 md:px-6">
+        <Skeleton className="-mt-12 size-24 rounded-full border-4 border-card md:size-28" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="h-4 w-64" />
+        </div>
       </div>
-      <Card>
-        <CardHeader>
-          <Skeleton className='h-10 w-1/4' />
-          </CardHeader>
-        <CardContent className=''>
-        <div>
-          <Skeleton className='h-28 border w-full mb-2' />
-          <div className='flex justify-between items-center'>
-            <Skeleton className='h-7 w-80 mb-4' />
-            <Skeleton className='h-7 w-52 mb-2' />
-          </div>
-        </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <Skeleton className='h-10 w-1/4' />
-          <Skeleton className='h-5 w-1/5' />
-          </CardHeader>
-        <CardContent className=''>
-        <div className='flex gap-3'>
-          <Skeleton className='h-28 border w-1/4 mb-2' />
-          <Skeleton className='h-28 border w-1/4 mb-2' />
-          <Skeleton className='h-28 border w-1/4 mb-2' />
-        </div>
-        </CardContent>
-      </Card>
     </div>
-  )
-}
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <Skeleton className="h-16 rounded-lg" />
+      <Skeleton className="h-16 rounded-lg" />
+      <Skeleton className="h-16 rounded-lg" />
+    </div>
+    <div className="space-y-2">
+      <Skeleton className="h-5 w-24" />
+      <Skeleton className="h-4 w-full max-w-3xl" />
+      <Skeleton className="h-4 w-2/3 max-w-3xl" />
+    </div>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ServiceCardSkeleton />
+      <ServiceCardSkeleton />
+      <ServiceCardSkeleton />
+    </div>
+  </div>
+);
 
-export default ProfileLoading
+export default ProfileLoading;

@@ -1,16 +1,49 @@
-import { useMemo, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { useToast } from '@/hooks/use-toast';
-import { UserPlus, Edit, Trash2, Eye } from 'lucide-react';
-import { useAdminFunctionality } from '@/hooks/useAdminFunctionality';
-import { NavLink } from 'react-router-dom';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '../ui/select';
-import UserForm from './ui/UserForm';
+import { ArrowUpDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { UserPlus, Edit, Trash2, Eye, ShieldUser } from "lucide-react";
+import { useAdminFunctionality, useUsers, type AdminSort } from "@/hooks/useAdminFunctionality";
+import { useAdminTableState } from "@/hooks/useAdminTableState";
+import { NavLink } from "react-router-dom";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import UserForm from "./ui/UserForm";
+import { useTranslation } from "react-i18next";
+import TablePagination from "../PagePagination";
+import SearchComponent from "./ui/SearchComponent";
 
 export interface UserProfile {
   id: string;
@@ -24,181 +57,206 @@ export interface UserProfile {
   created_at: string;
   profile_image_url?: string;
   experience_years?: number;
+  is_admin?: boolean;
+  verify_email?: boolean;
+  verify_phone?: boolean;
 }
 
-interface UserManagementProps {
-  users: UserProfile[];
-}
 
-type SortOption = "name-ar" | "name-en" | "date-asc" | "date-desc";
 
-export const UserManagement = ({ users }: UserManagementProps) => {
-  const { toast } = useToast();
+export const UserManagement = () => {
+  const { t } = useTranslation("admin");
+  const lang = localStorage.getItem("language") || "en";
+  const table = useAdminTableState();
+  const { usersList: users, totalCount } = useUsers(table.query);
+  useEffect(() => table.clampPage(totalCount), [totalCount]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserProfile | null>(null);
-  const [sortOption, setSortOption] = useState<SortOption>('date-desc');
-  const [formData, setFormData] = useState({
-    id: editingUser?.id || '',
-    email: '',
-    full_name: '',
-    phone: '',
-    location: '',
-    bio: '',
-    is_service_provider: false,
-    experience_years: 0
-  });
-  const { deleteUser, updateUser } = useAdminFunctionality();
 
-  const sortedUsers = useMemo(() => {
-      if (!users) return [];
-      return [...users].sort((a, b) => {
-        if (sortOption === "date-desc") {
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        } else if (sortOption === "name-ar") {
-          return a.full_name.localeCompare(b.full_name, 'ar', { sensitivity: 'base' });
-        } else if (sortOption === "name-en") {
-          return a.full_name.localeCompare(b.full_name, 'en', { sensitivity: 'base' });
-        } else if (sortOption === "date-asc") {
-          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-        }
-      });
-    }, [users, sortOption]);
+  const { deleteUser } = useAdminFunctionality();
 
-  const handleDeleteUser = async (userId: string) => {
-    try {
-      deleteUser.mutate(userId);
-    } catch (error: any) {
-      toast({
-        title: "خطأ",
-        description: error.message || "حدث خطأ أثناء حذف المستخدم",
-        variant: "destructive",
-      });
-    }
-  };
+
+  // errors are shown by the mutation itself (useAdminFunctionality)
+  const handleDeleteUser = (userId: string) => deleteUser.mutate(userId);
 
   const openEditModal = (user: UserProfile) => {
-    console.log(user, editingUser);
     setEditingUser(user);
-    setFormData({
-      id: editingUser?.id || '',
-      email: editingUser?.email || '',
-      full_name: user.full_name || '',
-      phone: user.phone || '',
-      location: user.location || '',
-      bio: user.bio || '',
-      is_service_provider: user.is_service_provider || false,
-      experience_years: user.experience_years || 0
-    });
   };
 
   return (
     <Card>
-      <CardHeader className='flex flex-col gap-3'>
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            إدارة المستخدمين
+      <CardHeader className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CardTitle className="text-start" dir={lang === "en" ? "ltr" : "rtl"}>
+            {t("table.user_management.title")}
           </CardTitle>
           <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
             <DialogTrigger asChild>
-              <Button className="flex items-center gap-2">
+              <Button className="flex items-center gap-2 text-xs md:text-md">
                 <UserPlus className="h-4 w-4" />
-                إنشاء حساب جديد
+                {t("table.user_management.create_user")}
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md">
+            <DialogContent className="px-5">
               <DialogHeader>
-                <DialogTitle>إنشاء حساب مستخدم جديد</DialogTitle>
+                <DialogTitle>
+                  {t("table.user_management.create_user_title")}
+                </DialogTitle>
               </DialogHeader>
               <UserForm closeForm={() => setIsCreateModalOpen(false)} />
             </DialogContent>
           </Dialog>
         </div>
-        <Select value={sortOption} onValueChange={(value) => setSortOption(value as SortOption)}>
-          <SelectTrigger>
-            <SelectValue placeholder="ترتيب حسب التاريخ" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel className='text-right px-3 text-muted-foreground'>ترتيب حسب</SelectLabel>
-              <SelectItem value="date-desc">الأحدث</SelectItem>
-              <SelectItem value="date-asc">الأقدم</SelectItem>
-              <SelectItem value="name-ar">الاسم عربي</SelectItem> <SelectItem value="name-en">الاسم الانجليزي</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <SearchComponent page={"users"} search={table.search} setSearch={table.setSearch} />
+          <Select value={table.sort} onValueChange={(value) => table.setSort(value as AdminSort)}>
+            <SelectTrigger aria-label={t("table.user_management.sort.label")}>
+              <div className="flex min-w-0 items-center gap-2">
+                <ArrowUpDown className="size-4 shrink-0 text-muted-foreground" />
+                <SelectValue className="min-w-0 truncate" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="date-desc">{t("table.user_management.sort.newest")}</SelectItem>
+              <SelectItem value="date-asc">{t("table.user_management.sort.oldest")}</SelectItem>
+              <SelectItem value="name-asc">{t("table.user_management.sort.name_asc")}</SelectItem>
+              <SelectItem value="name-desc">{t("table.user_management.sort.name_desc")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table aria-busy={table.isStale} className="min-w-[640px] transition-opacity aria-busy:opacity-60 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
-              <TableHead className='text-end'>الاسم</TableHead>
-              <TableHead className='text-end'>الهاتف</TableHead>
-              <TableHead className='text-end'>الموقع</TableHead>
-              <TableHead className='text-end'>النوع</TableHead>
-              <TableHead className='text-end'>تاريخ التسجيل</TableHead>
-              <TableHead className='text-end'>إجراءات</TableHead>
+              <TableHead>
+                {t("table.user_management.table.name")}
+              </TableHead>
+              <TableHead>
+                {t("table.user_management.table.phone")}
+              </TableHead>
+              <TableHead>
+                {t("table.user_management.table.location")}
+              </TableHead>
+              <TableHead>
+                {t("table.user_management.table.type")}
+              </TableHead>
+              <TableHead>
+                {t("table.user_management.table.created_at")}
+              </TableHead>
+              <TableHead className="w-px text-end">
+                {t("table.user_management.table.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedUsers.map((user) => (
+            {!users?.length && (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                  {t("table.empty")}
+                </TableCell>
+              </TableRow>
+            )}
+            {users?.map((user) => (
               <TableRow key={user.id}>
                 <TableCell className="font-medium">
-                  <NavLink to={user.id ? `/profile/${user.id}` : '#'}>
-                    {user.full_name || 'غير محدد'}
+                  <NavLink
+                    className="flex items-center gap-2 hover:text-primary-ink"
+                    to={user.id ? `/profile/${user.id}` : "#"}
+                  >
+                    {user.full_name || t("table.user_management.empty.name")}{" "}
+                    {user.is_admin && (
+                      <span
+                        className="size-2 shrink-0 rounded-full bg-primary"
+                        title="admin"
+                      />
+                    )}
                   </NavLink>
                 </TableCell>
-                <TableCell>{user.phone || '-'}</TableCell>
-                <TableCell>{user.location || '-'}</TableCell>
                 <TableCell>
-                  <Badge variant={user.is_service_provider ? 'default' : 'secondary'}>
-                    {user.is_service_provider ? 'مقدم خدمة' : 'عميل'}
+                  <span dir="ltr">{user.phone || "-"}</span>
+                </TableCell>
+                <TableCell>{user.location ? t(user.location, { ns: "services" }) : "-"}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant={user.is_service_provider ? "default" : "secondary"}
+                  >
+                    {user.is_service_provider
+                      ? t("table.user_management.type.provider")
+                      : t("table.user_management.type.client")}
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  {new Date(user.created_at).toLocaleDateString('ar-SA')}
+                  {new Date(user.created_at).toLocaleDateString(
+                    lang === "en" ? "en-US" : "ar-SA",
+                  )}
                 </TableCell>
-                <TableCell className='flex items-center justify-center'>
-                  <div className="flex gap-2">
-                    <Button variant='link' size='sm' className='outline-primary outline outline-1'>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <Button asChild size="sm" variant="outline" aria-label={user.full_name || "profile"}>
                       <NavLink to={`/profile/${user.id}`}>
-                        <Eye className="size-4" />
+                        {user.is_admin ? (
+                          <ShieldUser className="size-4" />
+                        ) : (
+                          <Eye className="size-4" />
+                        )}
                       </NavLink>
                     </Button>
 
-                    <Dialog open={editingUser?.id === user.id} onOpenChange={(open) => !open && setEditingUser(null)}>
+                    <Dialog
+                      open={editingUser?.id === user.id}
+                      onOpenChange={(open) => !open && setEditingUser(null)}
+                    >
                       <DialogTrigger asChild>
-                        <Button size="sm" variant="outline" onClick={() => openEditModal(user)}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openEditModal(user)}
+                          aria-label={t("table.user_management.dialogs.edit_title")}
+                        >
                           <Edit className="h-4 w-4" />
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="max-w-md">
                         <DialogHeader>
-                          <DialogTitle>تحرير بيانات المستخدم</DialogTitle>
+                          <DialogTitle>
+                            {t("table.user_management.dialogs.edit_title")}
+                          </DialogTitle>
                         </DialogHeader>
-                        <UserForm 
+                        <UserForm
                           editingUser={editingUser}
                           closeForm={() => setEditingUser(null)}
                         />
                       </DialogContent>
                     </Dialog>
-                    
+
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="destructive">
+                        <Button size="sm" variant="destructive" aria-label={t("table.user_management.dialogs.delete_title")}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>تأكيد الحذف</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            {t("table.user_management.dialogs.delete_title")}
+                          </AlertDialogTitle>
                           <AlertDialogDescription>
-                            هل أنت متأكد من حذف المستخدم "{user.full_name}"؟ هذا الإجراء لا يمكن التراجع عنه.
+                            {t(
+                              "table.user_management.dialogs.delete_description",
+                              { name: user.full_name },
+                            )}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>إلغاء</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDeleteUser(user.id)} className="bg-destructive text-destructive-foreground">
-                            حذف
+                          <AlertDialogCancel>
+                            {t("table.user_management.dialogs.cancel")}
+                          </AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDeleteUser(user.id)}
+                            className="bg-destructive text-destructive-foreground"
+                          >
+                            {t("table.user_management.dialogs.confirm_delete")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -209,6 +267,11 @@ export const UserManagement = ({ users }: UserManagementProps) => {
             ))}
           </TableBody>
         </Table>
+        <TablePagination
+          page={table.page}
+          totalCount={totalCount}
+          onPageChange={table.setPage}
+        />
       </CardContent>
     </Card>
   );

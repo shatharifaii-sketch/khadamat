@@ -1,10 +1,21 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { Message, useChat } from "@/contexts/ChatContext";
+import { useChat } from "@/contexts/ChatContext";
 import { supabase } from "@/integrations/supabase/client";
-import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+
+export interface BaseConversation {
+    id: string;
+    service_id: string;
+    client_id: string;
+    provider_id: string;
+    status: 'active' | 'archived' | 'closed' | string;
+    last_message_at: string | null;
+    created_at: string;
+    updated_at: string;
+}
 
 export interface Conversation {
     id: string;
@@ -20,6 +31,11 @@ export interface Conversation {
         full_name: string;
         profile_image_url: string;
     };
+    client: {
+        id: string;
+        full_name: string;
+        profile_image_url: string;
+    };
     service: {
         id: string;
         title: string;
@@ -30,7 +46,7 @@ export interface Conversation {
         email: string;
         created_at: string;
         updated_at: string;
-    }
+    };
 }
 
 export interface EnrichedConversation {
@@ -43,6 +59,11 @@ export interface EnrichedConversation {
     created_at: string;
     updated_at: string;
     provider: {
+        id: string;
+        full_name: string;
+        profile_image_url: string;
+    };
+    client: {
         id: string;
         full_name: string;
         profile_image_url: string;
@@ -64,22 +85,6 @@ export interface EnrichedConversation {
     last_message_sender_name: string | null;
 }
 
-const removeEmptyConvo = async (conversationId: string) => {
-    try {
-        const {error} = await supabase.from('conversations').delete().eq('id', conversationId);
-
-        if (error) {
-            console.error(error);
-            return false;
-        }
-
-
-        return true;
-    } catch (error) {
-        console.error(error);
-        return false;
-    }
-}
 
 const getConvoMessagesData = async (conversationId: string, userId: string) => {
     const { data: messages, error } = await supabase.from('messages').select(
@@ -103,9 +108,99 @@ const getConvoMessagesData = async (conversationId: string, userId: string) => {
     return { lastMessage, unreadMessagesCount };
 }
 
+/**
+ * Starting (or reopening) a conversation only needs a mutation. Kept separate
+ * from useConversations so contact buttons on service cards don't load the
+ * whole conversation list with a suspense query (which made the find-service
+ * grid suspend when results changed).
+ */
+export const useStartConversation = () => {
+    const { user } = useAuth();
+    const { t } = useTranslation("responses");
+
+    const startConversation = useMutation({
+        mutationKey: ['start-conversation'],
+        mutationFn: async ({ serviceId, providerId, providerName }: { serviceId: string; providerId: string; providerName: string }) => {
+            if (!user) throw new Error('User not authenticated');
+
+            const query = supabase
+                .from('conversations')
+                .select('id')
+                .eq('client_id', user.id)
+                .eq('provider_id', providerId);
+
+            if (serviceId) {
+                query.eq('service_id', serviceId);
+            } else {
+                query.is('service_id', null);
+            }
+
+            const { data: existingConvo, error: existingConvoError } =
+                await query.maybeSingle();
+
+            if (existingConvoError && existingConvoError.code !== 'PGRST116') {
+                toast.error(t("conversation_start_error"));
+                console.error(existingConvoError);
+
+                throw existingConvoError;
+            }
+
+            if (existingConvo) {
+                return {
+                    id: existingConvo.id
+                }
+            }
+
+            const { data, error } = await supabase.from('conversations')
+                .insert([{
+                    service_id: serviceId || null,
+                    client_id: user?.id,
+                    provider_id: providerId,
+                }])
+                .select('id')
+                .single();
+
+            if (error) {
+                console.error(error);
+
+                if (error?.code === "23505") {
+                    let query = supabase
+                        .from("conversations")
+                        .select("id")
+                        .eq("client_id", user.id)
+                        .eq("provider_id", providerId);
+
+                    if (serviceId) {
+                        query = query.eq("service_id", serviceId);
+                    } else {
+                        query = query.is("service_id", null);
+                    }
+
+                    const { data: existing } = await query.single();
+
+                    return existing;
+                }
+
+                throw error;
+            }
+
+            toast.success(t("conversation_started", { providerName }));
+
+            return {
+                id: data.id
+            }
+        }
+    });
+
+    return {
+        startConversation,
+        startConversationSuccess: startConversation.isSuccess
+    }
+}
+
 export const useConversations = () => {
     const { user } = useAuth();
-    const navigate = useNavigate();
+    const { t } = useTranslation("responses")
 
     const getConversations = useSuspenseQuery({
         queryKey: ['get-conversations', user?.id],
@@ -115,6 +210,11 @@ export const useConversations = () => {
                 .select(`
                 *,
                 provider:conversations_provider_id_fkey (
+                    id,
+                    full_name,
+                    profile_image_url
+                ),
+                client:conversations_client_id_fkey (
                     id,
                     full_name,
                     profile_image_url
@@ -132,24 +232,20 @@ export const useConversations = () => {
                 )
                 `)
                 .or(`client_id.eq.${user.id},provider_id.eq.${user.id}`)
-                .order('last_message_at', { ascending: false });
+                .order('last_message_at', { ascending: false })
+                .returns<Conversation[]>();
 
             if (error) {
                 console.error(error);
                 throw error;
             }
 
-            console.log(conversations);
-
             const enrichedConversations = await Promise.all(
                 conversations.map(async (convo) => {
                     const { lastMessage, unreadMessagesCount } = await getConvoMessagesData(convo.id, user!.id);
 
-                    console.log(lastMessage, unreadMessagesCount);
-
                     if (!lastMessage) {
-                        return await removeEmptyConvo(convo.id);
-                        
+                        return null;
                     }
 
                     return {
@@ -162,54 +258,11 @@ export const useConversations = () => {
                 })
             )
 
-            return enrichedConversations as EnrichedConversation[];
+            return enrichedConversations.filter(Boolean) as EnrichedConversation[];
         }
     })
 
-    const startConversation = useMutation({
-        mutationKey: ['start-conversation'],
-        mutationFn: async ({ serviceId, providerId, providerName }: { serviceId: string; providerId: string; providerName: string }) => {
-            if (!user) throw new Error('User not authenticated');
-
-            const { data: existingConvo, error: existingConvoError } = await supabase.from('conversations')
-                .select('id')
-                .eq('service_id', serviceId)
-                .eq('client_id', user.id)
-                .eq('provider_id', providerId)
-                .single();
-            
-            if (existingConvoError && existingConvoError.code !== 'PGRST116') {
-                toast.error('حدث خطأ أثناء بدء المحادثة');
-                console.error(existingConvoError);
-            }
-
-            if (existingConvo) {
-                return {
-                    id: existingConvo.id
-                }
-            }
-
-            const { data, error } = await supabase.from('conversations')
-                .insert([{
-                    service_id: serviceId,
-                    client_id: user.id,
-                    provider_id: providerId,
-                }])
-                .select('id')
-                .single();
-
-            if (error) {
-                console.error(error);
-                throw error;
-            }
-
-            toast.success(`تم بدء المحادثة مع ${providerName}`);
-
-            return {
-                id: data.id
-            }
-        }
-    });
+    const { startConversation } = useStartConversation();
 
     return {
         conversations: getConversations.data,
@@ -233,6 +286,11 @@ export const useConversationData = ({ conversationId }: { conversationId: string
                     full_name,
                     profile_image_url
                 ),
+                client:conversations_client_id_fkey (
+                    id,
+                    full_name,
+                    profile_image_url
+                ),
                 service:conversations_service_id_fkey (
                     id,
                     title,
@@ -246,7 +304,8 @@ export const useConversationData = ({ conversationId }: { conversationId: string
                 )
                 `)
                 .eq('id', conversationId)
-                .single();
+                .single()
+                .returns<Conversation>();
 
             if (error) {
                 console.error(error);
@@ -257,8 +316,6 @@ export const useConversationData = ({ conversationId }: { conversationId: string
         }
     });
 
-    if (!getConversation.data) return { conversation: null };
-
     useEffect(() => {
         if (!conversationId) return;
 
@@ -266,7 +323,7 @@ export const useConversationData = ({ conversationId }: { conversationId: string
             setActiveConversation(getConversation.data);
         }
 
-    }, [conversationId, getConversation.data]);
+    }, [conversationId, getConversation.data, setActiveConversation]);
 
     return {
         conversation: getConversation.data,

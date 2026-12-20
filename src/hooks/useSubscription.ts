@@ -1,11 +1,11 @@
-import { useQuery, useMutation, useQueryClient, useSuspenseQuery, UseMutateFunction } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import { json } from 'react-router-dom';
-import { useCoupon } from './useCoupon';
-import { useState } from 'react';
-import { usePaymentLogic } from './usePaymentLogic';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { billingFunction, billingTables, subscriptionWithTierSelect } from '@/lib/billing';
+import { EdgeFunctionError, edgeErrorMessage, invokeEdge } from '@/lib/edgeFunctions';
 
 export interface Subscription {
   id: string;
@@ -44,6 +44,10 @@ export interface Subscription {
     free_trial_period_text: string;
     notes: string[];
   }
+  stripe_customer_id: string;
+  /** Set while a failed renewal payment is in its 7-day grace period. */
+  past_due_since?: string | null;
+  grace_ends_at?: string | null;
 }
 
 type CancelSubscriptionInput = {
@@ -53,41 +57,23 @@ type CancelSubscriptionInput = {
   stripe_sub_id: string;
 }
 
-export interface PaymentTransaction {
-  id?: string;
-  user_id: string;
-  amount: number;
-  currency: string;
-  payment_method: string;
-  transaction_id?: string;
-  services_quota: number;
-  status: string;
-  payment_data?: any;
-  subscription_tier?: string;
-  discount_applied?: number;
-  original_amount?: number;
-}
-
 async function cancelSubscription({
   sub_id,
   email,
   name,
   stripe_sub_id
 }: CancelSubscriptionInput) {
-  const { data, error } = await supabase.functions.invoke(
-    'cancel-subscription', {
-    body: JSON.stringify({
-      sub_id,
-      email,
-      name,
-      stripe_sub_id
-    })
-  }
-  )
+  // The server checks that this subscription belongs to the signed-in user.
+  const { data, error, details } = await invokeEdge(billingFunction('cancel-subscription'), {
+    sub_id,
+    email,
+    name,
+    stripe_sub_id
+  });
 
   if (error) {
-    console.log(error);
-    throw error;
+    console.error('Error cancelling subscription:', error);
+    throw new EdgeFunctionError(error, details);
   }
 
   return {
@@ -99,8 +85,8 @@ async function cancelSubscription({
 export const useSubscription = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { appliedCoupon } = useCoupon();
-  const [token, setToken] = useState<string | null>(null);
+  const { t } = useTranslation("responses");
+  const navigate = useNavigate();
 
   // Get user's current subscription
   const getUserSubscription = useSuspenseQuery({
@@ -109,31 +95,18 @@ export const useSubscription = () => {
       if (!user) return null;
 
       const { data, error } = await supabase
-        .from('subscriptions')
-        .select(`*, 
-          subscription_tier:subscriptions_tier_id_fkey (
-            id,
-            title,
-            allowed_services,
-            price_monthly_title,
-            price_yearly_title,
-            price_monthly_value,
-            price_yearly_value,
-            class_name,
-badge_class_name,
-free_trial_period_text,
-notes
-          )`)
+        .from(billingTables.subscriptions)
+        .select(subscriptionWithTierSelect)
         .eq('user_id', user.id)
         .eq('status', 'active')
-        .single();
+        .maybeSingle();
 
       if (error && error.code !== 'PGRST116') {
         console.error('Error fetching subscription:', error);
         throw error;
       }
 
-      return data as Subscription | null;
+      return data as unknown as Subscription | null;
     },
   });
 
@@ -142,47 +115,23 @@ notes
     queryFn: async () => {
       if (!user) return null;
 
-      const { data: activeSubscription, error: activeSubscriptionError } = await supabase
-        .from('subscriptions')
-        .select(`*, 
-          subscription_tier:subscriptions_tier_id_fkey (
-            id,
-            title,
-            allowed_services,
-            price_monthly_title,
-            price_yearly_title,
-            price_monthly_value,
-            price_yearly_value,
-            class_name,
-badge_class_name,
-free_trial_period_text,
-notes
-          )`)
+      const { data: activeSubscriptionData, error: activeSubscriptionError } = await supabase
+        .from(billingTables.subscriptions)
+        .select(subscriptionWithTierSelect)
         .eq('user_id', user.id)
         .eq('status', 'active')
-        .single();
+        .maybeSingle();
 
       if (activeSubscriptionError && activeSubscriptionError.code !== 'PGRST116') {
         console.error('Error fetching subscription:', activeSubscriptionError);
         throw activeSubscriptionError;
       }
 
+      const activeSubscription = activeSubscriptionData as unknown as Subscription | null;
+
       const { data: inactiveSubscriptions, error: inactiveSubscriptionsError } = await supabase
-        .from('subscriptions')
-        .select(`*, 
-          subscription_tier:subscriptions_tier_id_fkey (
-            id,
-            title,
-            allowed_services,
-            price_monthly_title,
-            price_yearly_title,
-            price_monthly_value,
-            price_yearly_value,
-            class_name,
-badge_class_name,
-free_trial_period_text,
-notes
-          )`)
+        .from(billingTables.subscriptions)
+        .select(subscriptionWithTierSelect)
         .eq('user_id', user.id)
         .eq('status', 'inactive');
 
@@ -191,133 +140,48 @@ notes
         throw inactiveSubscriptionsError;
       }
 
+      const { data: userExtraProducts, error: userExtraProductsError } = await supabase
+        .from('users_with_extra_products')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (userExtraProductsError && userExtraProductsError.code !== 'PGRST116') {
+        console.error('Error fetching subscription:', userExtraProductsError);
+      }
+
+      const { count: pendingServicesCount, error: pendingServicesCountError } = await supabase.from("services").select("*", { count: 'exact', head: true }).eq("user_id", user?.id);
+
+      if (pendingServicesCountError && pendingServicesCountError.code !== 'PGRST116') {
+        console.error('Error pending services data:', pendingServicesCountError);
+      }
+
+      const extraProductsCount = userExtraProducts?.extra_products_count || 0;
+      const usedServices = pendingServicesCount ?? 0;
+      const totalServiceSlots = activeSubscription
+        ? (activeSubscription.services_allowed ?? 0) + extraProductsCount
+        : 0;
+
       return {
         activeSubscription,
-        inactiveSubscriptions
-      } as {
+        inactiveSubscriptions,
+        extraProductsCount,
+        usedServices,
+        totalServiceSlots,
+        // Same rule as the server: an extra slot can be bought once every
+        // slot (plan + earlier extras) is in use.
+        isEligibleForExtraProduct: !!activeSubscription && usedServices >= totalServiceSlots,
+      } as unknown as {
         activeSubscription: Subscription;
         inactiveSubscriptions: Subscription[];
+        extraProductsCount: number;
+        usedServices: number;
+        totalServiceSlots: number;
+        isEligibleForExtraProduct: boolean;
       };
     },
   });
 
-  /*
-  // Create payment transaction
-  const createPaymentTransaction = useMutation({
-    mutationFn: async (transactionData: Omit<PaymentTransaction, 'id' | 'user_id'>) => {
-      if (!user) throw new Error('User must be authenticated');
-      
-      console.log('Creating payment transaction:', transactionData);
-      
-      const { data, error } = await supabase
-        .from('payment_transactions')
-        .insert({
-          ...transactionData,
-          user_id: user.id
-        })
-        .select()
-        .single();
-
-      if (error) {
-        console.error('Error creating payment transaction:', error);
-        throw error;
-      }
-      
-      console.log('Payment transaction created:', data);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user-subscription'] });
-      queryClient.invalidateQueries({ queryKey: ['payment-transactions'] });
-    },
-    onError: (error: any) => {
-      console.error('Error creating payment transaction:', error);
-      toast.error('حدث خطأ في معالجة الدفع: ' + error.message);
-    }
-  });
-
-  // Complete payment (update status to completed)
-  const completePayment = useMutation({
-    mutationFn: async ({ transactionId, externalTransactionId }: { transactionId: string, externalTransactionId?: string }) => {
-      console.log('Completing payment:', transactionId);
-      
-      // Get transaction details to check for coupon info
-      const { data: transaction, error: transactionError } = await supabase
-        .from('payment_transactions')
-        .select('*')
-        .eq('id', transactionId)
-        .single();
-
-      if (transactionError) {
-        console.error('Error fetching transaction:', transactionError);
-        throw transactionError;
-      }
-
-      // Update transaction status
-      const { data, error } = await supabase
-        .from('payment_transactions')
-        .update({ 
-          status: 'completed',
-          transaction_id: externalTransactionId,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', transactionId)
-        .select()
-        .single();
-
-      if (error) {
-        console.error('Error completing payment:', error);
-        throw error;
-      }
-
-      // Create or update subscription after successful payment
-      console.log('Creating subscription for completed payment:', transaction);
-      
-      const paymentData = transaction.payment_data as any;
-      const subscriptionMonths = paymentData?.subscription_months || 1;
-      
-      // Calculate expiration date
-      const expiresAt = new Date();
-      expiresAt.setMonth(expiresAt.getMonth() + subscriptionMonths);
-      
-      // Create or update subscription
-      const { error: subscriptionError } = await supabase
-        .from('subscriptions')
-        .upsert({
-          user_id: user?.id,
-          services_allowed: transaction.services_quota,
-          services_used: 0, // Reset to 0 for new subscription
-          amount: transaction.amount,
-          currency: transaction.currency,
-          payment_method: transaction.payment_method,
-          status: 'active',
-          expires_at: expiresAt.toISOString(),
-          updated_at: new Date().toISOString()
-        }, { 
-          onConflict: 'user_id' 
-        });
-
-      if (subscriptionError) {
-        console.error('Error creating subscription:', subscriptionError);
-        throw subscriptionError;
-      }
-
-      console.log('Subscription created successfully for user:', user?.id);
-      
-      console.log('Payment completed:', data);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user-subscription'] });
-      queryClient.invalidateQueries({ queryKey: ['payment-transactions'] });
-      toast.success('تم الدفع بنجاح! يمكنك الآن نشر خدماتك.');
-    },
-    onError: (error: any) => {
-      console.error('Error completing payment:', error);
-      toast.error('حدث خطأ في إتمام الدفع: ' + error.message);
-    }
-  });
-  */
 
   // Check if user can post more services
   const { data: canPostService } = useQuery({
@@ -333,8 +197,10 @@ notes
       // Get actual count of user's services
       const { data: userServices, error } = await supabase
         .from('services')
-        .select('id')
+        .select('id, status')
         .eq('user_id', user.id);
+
+      const pendingServices = userServices.filter((s) => s.status === "pending-approval")
 
       if (error) {
         console.error('Error checking user services for quota:', error);
@@ -345,54 +211,23 @@ notes
         };
       }
 
+      const { data: userExtraProducts, error: extraProductsError } = await supabase.from("users_with_extra_products").select("*").eq("user_id", user.id).maybeSingle();
+
+      if (extraProductsError) {
+        console.error('Error checking user extra products for quota:', extraProductsError);
+      }
+
       const currentServiceCount = userServices?.length || 0;
+
+      const canPost = currentServiceCount < (subscription.services_allowed + (userExtraProducts?.extra_products_count || 0));
 
       return {
         user: true,
         subscription: true,
-        canPost: currentServiceCount < subscription.services_allowed
+        canPost,
+        allServicesPending: pendingServices.length > 0 && pendingServices.length === userServices.length
       };
     }
-  })
-
-  const createNewSubscription = useMutation({
-    mutationKey: ['create-new-subscription'],
-    mutationFn: async ({ subscriptionTierId, billingCycle, finalAmount }: { subscriptionTierId: string, billingCycle: string, finalAmount: number }) => {
-      const { data: { session } } = await supabase.auth.getSession();
-
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-subscription`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
-        },
-        body: JSON.stringify({
-          user_id: user?.id,
-          subscription_tier_id: subscriptionTierId,
-          billing_cycle: billingCycle,
-          used_coupon_on_start: !!appliedCoupon?.valid,
-          coupon_id: appliedCoupon?.valid ? appliedCoupon.coupon_id : null,
-          final_amount: finalAmount
-        })
-      });
-
-      if (response.status !== 200) {
-        console.log('Error creating new subscription:', response);
-        throw new Error('error');
-      }
-
-      const data = await response.json();
-
-      return data.subscription;
-    },
-    onSuccess() {
-      queryClient.invalidateQueries({ queryKey: ['user-subscription'] });
-      toast.success('تم انشاء الاشتراك بنجاح! يمكنك الآن نشر خدماتك.');
-    },
-    onError(error: any) {
-      console.error('Error creating new subscription:', error);
-      toast.error('حدث خطاء في انشاء الاشتراك: ' + error.message);
-    },
   })
 
   const deactivateSubscription = useMutation({
@@ -401,11 +236,15 @@ notes
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-subscription', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['user-subscriptions', user?.id] });
-      toast.success('تم انهاء الاشتراك بنجاح!.');
+      toast.success(t("subscription_deactivation_success") || 'تم انهاء الاشتراك بنجاح!.');
     },
-    onError(error: any) {
+    onError(error: unknown) {
       console.error('Error deactivating subscription:', error);
-      toast.error('حدث خطاء في انهاء الاشتراك: ' + error.message);
+      if (error instanceof EdgeFunctionError && error.code !== 'server_error') {
+        toast.error(edgeErrorMessage(error.code));
+      } else {
+        toast.error(t("subscription_deactivation_error"));
+      }
     },
   })
 
@@ -415,13 +254,9 @@ notes
     //createPaymentTransaction,
     //completePayment,
     canPostService,
-    canPost: getUserSubscription.data?.status === 'active' || getUserSubscription.data,
+    hasSubscription: getUserSubscription.data?.status === 'active' || getUserSubscription.data,
     //isCreatingTransaction: createPaymentTransaction.isPending,
     //isCompletingPayment: completePayment.isPending,
-    createNewSubscription,
-    creatingNewSubscription: createNewSubscription.isPending,
-    createNewSubscriptionError: createNewSubscription.error,
-    createnNewSubscriptionSuccess: createNewSubscription.isSuccess,
     deactivateSubscription,
     deactivatingSubscription: deactivateSubscription.isPending,
     deactivatingSubscriptionError: deactivateSubscription.error,

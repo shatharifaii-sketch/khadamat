@@ -4,12 +4,13 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
+import { requireUser, jsonError } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe";
 import { Resend } from "npm:resend@latest";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY")!);
-const stripe = new Stripe(Deno.env.get("STRIPE_TEST_SEC_KEY")!);
+const stripe = new Stripe(Deno.env.get("VITE_STRIPE_LIVE_SEC_KEY")!);
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
@@ -91,7 +92,36 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const auth = await requireUser(req, corsHeaders);
+    if (auth.response) return auth.response;
+
     const { sub_id, email, name, stripe_sub_id } = await req.json();
+
+    // Users may only cancel their own subscription, and the Stripe id is taken
+    // from our database, never from the request body.
+    const { data: ownSub, error: ownSubError } = await supabase
+      .from('subscriptions')
+      .select('id, stripe_subscription_id')
+      .eq('id', sub_id)
+      .eq('user_id', auth.user.id)
+      .maybeSingle();
+
+    if (ownSubError) {
+      console.error("subscription ownership lookup error: ", ownSubError);
+      return jsonError(500, "server_error", corsHeaders);
+    }
+
+    if (!ownSub) {
+      return jsonError(404, "subscription_not_found", corsHeaders);
+    }
+
+    if (!ownSub.stripe_subscription_id) {
+      return jsonError(400, "no_stripe_subscription", corsHeaders);
+    }
+
+    if (stripe_sub_id && stripe_sub_id !== ownSub.stripe_subscription_id) {
+      return jsonError(403, "forbidden", corsHeaders);
+    }
 
     const res = await deactivateSubInSupabase(sub_id);
 
@@ -113,7 +143,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const response = await cancelStripeSubscription(stripe_sub_id);
+    const response = await cancelStripeSubscription(ownSub.stripe_subscription_id);
 
     if (!response.success) {
       console.error("subscription deactivation on supabase error");
@@ -135,7 +165,7 @@ Deno.serve(async (req: Request) => {
 
     const { data, error } = await resend.emails.send({
       from: "Khedemtak <support@mail.khedemtak.com>",
-      to: email,
+      to: auth.user.email ?? email,
       template: {
         id: "subscription-cancel",
         variables: {
@@ -143,7 +173,7 @@ Deno.serve(async (req: Request) => {
           subscription_date: formatDate(res.data.started_at),
           last_payment_date: formatDate(res.data.last_payment_date),
           subscription_cancel_date: formatDate(res.data.ended_at),
-          help_url: Deno.env.get('APP_HELP_URL'),
+          help_url: Deno.env.get('APP_HELP_URL_LIVE'),
         }
       }
     })
@@ -154,7 +184,7 @@ Deno.serve(async (req: Request) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: error
+          error: "email_error"
         }),
         {
           status: 400,
@@ -184,7 +214,7 @@ Deno.serve(async (req: Request) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "server_error",
       }),
       {
         status: 400,

@@ -1,35 +1,31 @@
-import { useCategoryServices } from '@/hooks/useServices'
-import ServiceCard from './ServiceCard';
-import { useNavigate } from 'react-router-dom';
-import { useServiceViews } from '@/hooks/useServiceViews';
+import { useCategoryServices } from "@/hooks/useServices";
+import { useTranslation } from "react-i18next";
+import ServiceCard from "./ServiceCard";
 
 interface Props {
-    category: string,
-    serviceId: string
+  category: string;
+  serviceId: string;
 }
 
+/** "More in this category" row under a service. Hidden when there's nothing. */
 const CategoryServices = ({ category, serviceId }: Props) => {
-    const data = useCategoryServices(category, serviceId);
-    const navigate = useNavigate();
-    const { incrementView } = useServiceViews();
+  const { t } = useTranslation("services");
+  const data = useCategoryServices(category, serviceId);
 
-    console.log(data);
-    return (
-        <div className='space-y-4'>
-            <h1 className='text-lg font-bold'>خدمات من نفس القسم</h1>
-            {data.length > 0 ? (
-                <ul className='h-fit flex gap-5 overflow-auto py-8 px-5'>
-                {data?.map((service) => (
-                    <li key={service.id}>
-                        <ServiceCard service={service} />
-                    </li>
-                ))}
-            </ul>
-            ) : (
-                <p className='text-muted-foreground'>لا يوجد خدمات اخرى في هذا القسم</p>
-            )}
-        </div>
-    )
-}
+  if (!data?.length) return null;
 
-export default CategoryServices
+  return (
+    <section className="space-y-4 border-t pt-10">
+      <h2 className="text-xl font-semibold">{t("service.related")}</h2>
+      <ul className="-mx-1 flex items-stretch gap-4 overflow-x-auto scrollbar-hide snap-x px-1 pb-4">
+        {data.slice(0, 12).map((service) => (
+          <li key={service.id} className="flex snap-start">
+            <ServiceCard service={service} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+export default CategoryServices;

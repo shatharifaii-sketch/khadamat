@@ -1,0 +1,87 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useEmail } from "@/hooks/useEmail";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom"
+import { toast } from "sonner";
+
+
+const ForgotPassword = () => {
+  const { t } = useTranslation("auth");
+
+  const [email, setEmail] = useState('');
+
+  const { sendPasswordUpdateEmail } = useEmail();
+
+
+  const handleResetPassword = async () => {
+    // Perform password reset logic here
+
+    try {
+      await sendPasswordUpdateEmail.mutateAsync({ email });
+    } catch (e) {
+      // optionally log internally
+    } finally {
+      toast.success(t("forgot_password_page.success_message"));
+    }
+  };
+
+  return (
+    <div className="auth-backdrop flex min-h-dvh items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <Link
+            to="/"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
+          </Link>
+        </div>
+
+        <Card>
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">
+              {t("forgot_password_page.title")}
+            </CardTitle>
+            <CardDescription>
+              {t("forgot_password_page.description")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground text-center mb-3">
+              {t("forgot_password_page.helper_text")}
+            </p>
+            <div className="space-y-2 mb-3">
+              <Label htmlFor="email">{t("forgot_password_page.email")}</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="info@khedemtak.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full"
+              size="lg"
+              onClick={handleResetPassword}
+              disabled={sendPasswordUpdateEmail.isPending}
+            >
+              {t("forgot_password_page.submit_button")}
+            </Button>
+
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+export default ForgotPassword

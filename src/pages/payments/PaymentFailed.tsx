@@ -1,39 +1,66 @@
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Home } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { AlertTriangle, Home, RefreshCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 const PaymentFailed = () => {
+  const { t } = useTranslation("subscriptions");
+
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 arabic">
-      <div className="w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center space-x-2 space-x-reverse mb-6">
-            <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-              <Home size={24} />
-            </div>
-            <span className="text-2xl font-bold text-primary">خدمتك</span>
+    <div className="auth-backdrop flex min-h-dvh flex-col items-center justify-center px-4 py-12">
+      {/* HEADER */}
+      <div className="text-center mb-8">
+        <Link
+            to="/"
+            className="mb-6 inline-block rounded-lg p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src="/application_logo_cut.png" className="h-10" alt="Khedemtak" />
           </Link>
+      </div>
+
+      {/* CARD */}
+      <Card className="w-full max-w-md border-red-200 shadow-xl overflow-hidden">
+        {/* TOP SECTION */}
+        <div className="bg-linear-to-r from-red-500 to-rose-500 p-6 text-white text-center">
+          <div className="flex justify-center mb-4">
+            <div className="bg-white/20 backdrop-blur-xs rounded-full p-4">
+              <AlertTriangle className="size-14" />
+            </div>
+          </div>
+
+          <h1 className="text-2xl font-bold mb-2">
+            {t("payment_failed.title")}
+          </h1>
+
+          <p className="text-white/90">
+            {t("payment_failed.description")}
+          </p>
         </div>
 
-        <Card>
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">
-              حدث خطأ في عملية الدفع
-            </CardTitle>
-            <CardDescription>
-              لم نتمكن من إكمال عملية الدفع, الرجاء إعادة المحاولة
-            </CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Link to={'/'} className="flex-1">
-              العودة الى الصفحة الرئيسية
-            </Link>
-          </CardFooter>
-        </Card>
-      </div>
-    </div>
-  )
-}
+        {/* CONTENT */}
+        <CardContent className="p-6 space-y-6">
 
-export default PaymentFailed
+          {/* ACTIONS */}
+          <div className="flex flex-col gap-3">
+            <Link to="/" className="w-full">
+              <Button className="w-full">
+                <Home className="size-4" />
+                {t("payment_failed.back_home")}
+              </Button>
+            </Link>
+
+            <Link to="/pricing" className="w-full">
+              <Button variant="outline" className="w-full">
+                <RefreshCcw className="size-4" />
+                {t("payment_failed.try_again")}
+              </Button>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default PaymentFailed;

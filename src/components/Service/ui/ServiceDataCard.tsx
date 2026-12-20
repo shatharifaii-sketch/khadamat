@@ -1,70 +1,128 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator';
-import { Eye } from 'lucide-react';
-import ServiceImages from './ServiceImages';
-import { PublicService } from '@/hooks/usePublicServices';
-import { cn } from '@/lib/utils';
+import { Award, ExternalLink, Globe, MapPin } from "lucide-react";
+import { useServiceReservation } from "@/hooks/usePublicServices";
+import { platforms } from "@/lib/utils";
+import { ServiceViewProps } from "../ServiceView";
+import { useTranslation } from "react-i18next";
+import { ServiceLink } from "@/components/PostService/ServiceLinks";
+import ServiceReservations from "@/components/Calendar/ReservationsComponents/ServiceReservations";
 
 interface Props {
-    service: PublicService
+  service: ServiceViewProps;
+  userId: string;
 }
 
-const ServiceDataCard = ({
-    service
-}: Props) => {
-    return (
-        <Card>
-            <CardHeader>
-                <CardContent>
-                    <div className='space-y-2'>
-                        <div className='flex items-center justify-between'>
-                            <h3 className='text-xl font-semibold'>وصف الخدمة</h3>
-                            <div className="flex items-center justify-between text-muted-foreground opacity-70">
-                                <div className="flex items-center gap-4">
-                                    <div className="flex items-center gap-1">
-                                        <span className='text-lg'>{service?.views}</span>
-                                        <Eye className="size-6" />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <p className='text-muted-foreground border border-gray-100 rounded-lg p-4 text-lg'>{service?.description}</p>
-                    </div>
-                    <div className='mt-5'>
-                        <h3 className='text-xl font-semibold'>الملحقات</h3>
-                        <div className='mt-3'>
-                            <ServiceImages serviceId={service?.id} />
-                        </div>
-                    </div>
-                    <div className={cn('flex my-5', service?.experience.length > 15 || service?.location.length > 15 || service?.price_range.length > 15 ? 'flex-col' : 'flex-col md:flex-row md:items-center md:gap-8')}>
-                        <div className='flex items-center gap-4'>
-                            <h3 className='text-lg font-semibold mt-4 text-nowrap'>تكلفة الخدمة</h3>
-                            <h2 className='text-xl font-semibold text-primary text-nowrap'>{service?.price_range}</h2>
-                        </div>
-                        <Separator orientation='vertical' className='h-5 mt-3 hidden md:block' />
-                        <div className='flex items-center gap-4'>
-                            <h3 className='text-lg font-semibold mt-4 text-nowrap'>مكان الخدمة</h3>
-                            <h2 className='text-xl font-semibold text-primary text-nowrap'>{service?.location}</h2>
-                        </div>
-                        <Separator orientation='vertical' className='h-5 mt-3 hidden md:block' />
-                        <div className='flex items-center gap-4'>
-                            <h3 className='text-lg font-semibold mt-4 text-nowrap'>الخبرة</h3>
-                            <h2 className='text-xl font-semibold text-primary text-nowrap'>{service?.experience}</h2>
-                        </div>
-                    </div>
-                    <Separator />
-                    <div className='space-y-3'>
-                        <h3 className='text-xl font-semibold mt-4'>معلومات موفر الخدمة</h3>
-                        <div className='space-y-2 text-muted-foreground'>
-                            <p>الاسم الشخصي: {service?.publisher.full_name}</p>
-                            <p>البريد الالكتروني: {service?.email}</p>
-                            <p>رقم الهاتف: {service?.phone}</p>
-                        </div>
-                    </div>
-                </CardContent>
-            </CardHeader>
-        </Card>
-    )
-}
+const Section = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) => (
+  <section className="space-y-3">
+    <h2 className="text-lg font-semibold">{title}</h2>
+    {children}
+  </section>
+);
 
-export default ServiceDataCard
+const Fact = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: React.ReactNode;
+}) => (
+  <div className="flex items-start gap-3 rounded-lg border bg-card p-3">
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+      <Icon className="size-[18px]" />
+    </span>
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="font-semibold wrap-break-word">{value}</p>
+    </div>
+  </div>
+);
+
+/** Main content of the service page: description, facts, links, bookings. */
+const ServiceDataCard = ({ service, userId }: Props) => {
+  const { t } = useTranslation("services");
+  const getPlatform = (type: string) => platforms.find((p) => p.value === type);
+
+  const { latestReservation, reservations, availability } =
+    useServiceReservation(service.id, userId);
+
+  const links = (service?.links ?? []) as ServiceLink[];
+
+  return (
+    <div className="space-y-8">
+      <Section title={t("service.about")}>
+        <p className="whitespace-pre-line text-base leading-relaxed text-foreground/85">
+          {service?.description}
+        </p>
+      </Section>
+
+      <Section title={t("service.details")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {service?.experience && (
+            <Fact
+              icon={Award}
+              label={t("service.experience")}
+              value={service.experience}
+            />
+          )}
+          {service?.is_online ? (
+            <Fact icon={Globe} label={t("service.location")} value={t("service.online")} />
+          ) : (
+            <Fact
+              icon={MapPin}
+              label={t("service.location")}
+              value={t(service?.location)}
+            />
+          )}
+        </div>
+      </Section>
+
+      {links.length > 0 && (
+        <Section title={t("service.links").replace(/[:：]\s*$/, "")}>
+          <div className="flex flex-wrap gap-2">
+            {links.map((link, index) => {
+              const platform = getPlatform(link.type);
+              const Icon = platform?.icon ?? ExternalLink;
+              return (
+                <a
+                  key={index}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2 transition-colors hover:border-primary/30 hover:bg-accent/40"
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span className="text-sm font-medium">
+                    {platform?.label ?? link.type}
+                  </span>
+                  <ExternalLink className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary-ink" />
+                </a>
+              );
+            })}
+          </div>
+        </Section>
+      )}
+
+      {service.with_appointments && (
+        <Section title={t("service.with_appointments")}>
+          <ServiceReservations
+            reservations={reservations}
+            latestReservation={latestReservation}
+            canReserve={availability.canReserve}
+            serviceId={service.id}
+            providerId={service.user_id}
+            userId={userId}
+          />
+        </Section>
+      )}
+    </div>
+  );
+};
+
+export default ServiceDataCard;
