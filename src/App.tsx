@@ -15,6 +15,7 @@ import Admin from "./pages/Admin";
 import Account from "./pages/Account";
 import NotFound from "./pages/NotFound";
 import FAQ from "./pages/FAQ";
+import { PrivacyPolicy, Terms } from "./pages/LegalPages";
 import ServicePage from "./pages/ServicePage";
 import UserProfilePage from "./pages/UserProfilePage";
 import UserLayout from "./layouts/UserLayout";
@@ -66,6 +67,8 @@ function App() {
                       />
                       <Route path="convos" element={<ConversationsPage />} />
                       <Route path="faq" element={<FAQ />} />
+                      <Route path="privacy" element={<PrivacyPolicy />} />
+                      <Route path="terms" element={<Terms />} />
                       <Route path="account" element={<Account />} />
                       <Route
                         path="reservations-calendar"

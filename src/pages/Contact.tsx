@@ -7,15 +7,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-import { Mail, Phone, MapPin, Clock, Send, MailCheck } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, Send, MailCheck, Building2 } from 'lucide-react';
 import { useEmail } from '@/hooks/useEmail';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { useCompanyInfo } from '@/hooks/useLegalContent';
 
 const Contact = () => {
   const { t } = useTranslation("contact");
   const lang = localStorage.getItem("language") || "en";
+  const company = useCompanyInfo();
+  const office = company.office[lang === "ar" ? "ar" : "en"];
 
   const [formData, setFormData] = useState({
     name: '',
@@ -44,31 +47,43 @@ const Contact = () => {
     }
   };
 
+  // Email, phone, address and office are edited in Admin → Legal and shown
+  // as-is (raw). Address and office only appear when they are set there.
   const contactInfo = [
     {
       icon: Mail,
       title: 'البريد الإلكتروني',
-      content: 'support@khedmatak.com',
+      content: company.email,
+      href: `mailto:${company.email}`,
+      raw: true,
       description: 'راسلنا في أي وقت'
     },
     {
       icon: Phone,
       title: 'الهاتف',
-      content: '02-2345678',
+      content: company.phone,
+      href: `tel:${company.phone}`,
+      raw: true,
       description: 'اتصل بنا للدعم الفوري'
     },
-    {
-      icon: Phone,
-      title: 'الهاتف',
-      content: '+16507403416',
-      description: 'اتصل بنا للدعم الفوري'
-    },
-    {
-      icon: MapPin,
-      title: 'العنوان',
-      content: 'رام الله، فلسطين',
-      description: 'مكتبنا الرئيسي'
-    },
+    ...(company.addressLine
+      ? [{
+          icon: MapPin,
+          title: 'العنوان',
+          content: `${company.legalName}, ${company.addressLine}`,
+          raw: true,
+          description: 'العنوان المسجل للشركة'
+        }]
+      : []),
+    ...(office
+      ? [{
+          icon: Building2,
+          title: 'المكتب',
+          content: office,
+          raw: true,
+          description: 'مكتبنا الرئيسي'
+        }]
+      : []),
     {
       icon: Clock,
       title: 'ساعات العمل',
@@ -133,7 +148,17 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold text-large mb-1 text-start">{t(info.title)}</h3>
-                      <p className="text-foreground font-medium mb-1 text-start">{t(info.content)}</p>
+                      <p className="text-foreground font-medium mb-1 text-start wrap-break-word">
+                        {info.raw ? (
+                          info.href ? (
+                            <a href={info.href} dir="ltr" className="hover:text-primary-ink">{info.content}</a>
+                          ) : (
+                            <span dir="ltr">{info.content}</span>
+                          )
+                        ) : (
+                          t(info.content)
+                        )}
+                      </p>
                       <p className="text-muted-foreground text-start">{t(info.description)}</p>
                     </div>
                   </div>
@@ -173,7 +198,7 @@ const Contact = () => {
                     <Input
                       id="email"
                       type="email"
-                      placeholder="info@khedemtak.com"
+                      placeholder="name@example.com"
                       value={formData.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}
                       className="text-large"

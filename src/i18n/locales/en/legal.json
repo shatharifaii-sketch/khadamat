@@ -1,0 +1,276 @@
+{
+  "last_updated": "Last updated: {{date}}",
+  "contents": "Contents",
+  "see_terms": "Read our Terms of Service",
+  "see_privacy": "Read our Privacy Policy",
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": [
+      "This Privacy Policy explains how {{legalName}} (\"we\", \"us\") collects, uses and protects personal data when you use {{brand}} at {{website}} (the \"Platform\").",
+      "By using the Platform you agree to the practices described here. If you do not agree, please do not use the Platform."
+    ],
+    "sections": [
+      {
+        "id": "who-we-are",
+        "heading": "Who we are",
+        "paragraphs": [
+          "{{brand}} is operated by {{legalName}}, a limited liability company organized in {{jurisdiction}}. We are responsible for the personal data processed through the Platform. You can reach us at {{email}}."
+        ]
+      },
+      {
+        "id": "data-we-collect",
+        "heading": "Data we collect",
+        "bullets": [
+          "Account data: your name, email address, phone number and password (passwords are stored only in hashed form by our authentication provider).",
+          "Profile data: profile photo, description, location and years of experience, if you add them.",
+          "Service listings: titles, descriptions, prices, categories, locations, contact details, links, photos, videos and availability that providers publish.",
+          "Communications: messages, offers (deals), reservations, reviews and reports exchanged on the Platform.",
+          "Subscription and payment data: your plan, subscription status, invoices and payment history. Card payments are processed by Stripe; we never receive or store full card numbers.",
+          "Verification data: one-time codes sent to your email address or WhatsApp number to confirm your account.",
+          "Usage data: pages visited, searches, service views and contact clicks, device type and language, used to run and improve the Platform.",
+          "Messages you send us through the contact form, reports or email."
+        ]
+      },
+      {
+        "id": "how-we-use",
+        "heading": "How we use your data",
+        "bullets": [
+          "To create and secure your account, including verifying your email address and phone number.",
+          "To publish service listings and let users find, contact and book providers.",
+          "To deliver messages, offers, reservations and notifications.",
+          "To process subscriptions and payments and send receipts.",
+          "To keep the Platform safe, prevent fraud and abuse, and review reported content.",
+          "To answer your questions and provide support.",
+          "To understand how the Platform is used and improve it.",
+          "To comply with legal, tax and accounting obligations."
+        ],
+        "paragraphs": [
+          "We do not sell your personal data."
+        ]
+      },
+      {
+        "id": "sharing",
+        "heading": "How we share data",
+        "paragraphs": [
+          "Information you choose to publish, such as service listings, provider names and photos, and reviews, is visible to other users and visitors. We share personal data with service providers that help us run the Platform, only for that purpose:"
+        ],
+        "bullets": [
+          "Supabase: hosting, database, authentication and file storage.",
+          "Stripe: subscription billing and payment processing.",
+          "Meta Platforms (WhatsApp Business Platform): sending verification codes and service messages to your WhatsApp number.",
+          "Resend: sending emails such as verification codes and receipts.",
+          "Google: only if you choose to sign in with Google.",
+          "Authorities or other parties when required by law, or to protect the rights and safety of users and the Platform.",
+          "A buyer or successor, if the business is merged or sold, under this same policy."
+        ]
+      },
+      {
+        "id": "whatsapp",
+        "heading": "WhatsApp messages",
+        "paragraphs": [
+          "If you give us your phone number, we may send you verification codes and messages about your account, listings, messages and reservations through WhatsApp. These messages are delivered by Meta under its own terms and privacy policy.",
+          "We do not send marketing messages on WhatsApp without your consent. To stop non-essential WhatsApp messages, contact us at {{email}}."
+        ]
+      },
+      {
+        "id": "retention",
+        "heading": "How long we keep data",
+        "paragraphs": [
+          "We keep your data while your account is active. When you delete your account, we delete or anonymize your personal data within 30 days, except records we must keep by law (for example invoices and payment records for tax purposes) and data needed to resolve disputes or prevent abuse. Verification codes expire within minutes and request logs are deleted on a rolling basis."
+        ]
+      },
+      {
+        "id": "data-deletion",
+        "heading": "How to delete your data",
+        "paragraphs": [
+          "You can delete your account and personal data at any time:"
+        ],
+        "bullets": [
+          "In the app: open Account, go to the Settings tab and choose \"Delete profile\".",
+          "By email: write to {{email}} from the email address on your account with the subject \"Delete my account\". We will confirm the deletion within 30 days.",
+          "Deleting your account removes your profile, listings, photos, saved services and reservations. Payment records we are legally required to keep are retained, and active subscriptions should be cancelled first so you are not charged again."
+        ]
+      },
+      {
+        "id": "your-rights",
+        "heading": "Your rights",
+        "paragraphs": [
+          "Depending on where you live, you may have the right to access, correct, export or delete your personal data, to object to or restrict certain processing, and to withdraw consent. To use these rights, contact us at {{email}}; we may need to confirm your identity first. You may also complain to your local data protection authority."
+        ]
+      },
+      {
+        "id": "storage",
+        "heading": "Cookies and local storage",
+        "paragraphs": [
+          "We use your browser's local storage to keep you signed in and to remember your language. We do not use advertising cookies. Usage statistics are collected by the Platform itself and are not shared with advertisers."
+        ]
+      },
+      {
+        "id": "security",
+        "heading": "Security",
+        "paragraphs": [
+          "We use encrypted connections (HTTPS), access controls and reputable infrastructure providers to protect your data. No system is completely secure, so please use a strong password and keep it private."
+        ]
+      },
+      {
+        "id": "transfers",
+        "heading": "International transfers",
+        "paragraphs": [
+          "Our service providers may process data in the United States and other countries. When data is transferred, we rely on their contractual and security commitments to protect it."
+        ]
+      },
+      {
+        "id": "children",
+        "heading": "Children",
+        "paragraphs": [
+          "The Platform is not intended for people under 18, and we do not knowingly collect data from children. If you believe a child has given us personal data, contact us and we will delete it."
+        ]
+      },
+      {
+        "id": "changes",
+        "heading": "Changes to this policy",
+        "paragraphs": [
+          "We may update this policy. We will change the \"Last updated\" date above and, for significant changes, notify you on the Platform or by email."
+        ]
+      },
+      {
+        "id": "contact",
+        "heading": "Contact us",
+        "paragraphs": [
+          "Questions about this policy or your data: {{email}}, {{phone}}."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "intro": [
+      "These Terms govern your use of {{brand}} at {{website}} (the \"Platform\"), operated by {{legalName}} (\"we\", \"us\"). By creating an account or using the Platform you agree to these Terms and to our Privacy Policy."
+    ],
+    "sections": [
+      {
+        "id": "service",
+        "heading": "The service",
+        "paragraphs": [
+          "{{brand}} is an online marketplace that connects people looking for services with independent service providers. We provide the tools to publish listings, communicate, make offers and book appointments. We are not a party to agreements between users, we do not employ providers, and we do not guarantee the quality, safety or legality of the services offered."
+        ]
+      },
+      {
+        "id": "accounts",
+        "heading": "Accounts and eligibility",
+        "bullets": [
+          "You must be at least 18 years old to use the Platform.",
+          "You must give accurate information and keep it up to date.",
+          "You are responsible for keeping your password safe and for all activity on your account.",
+          "Accounts are personal and may not be shared, sold or transferred."
+        ]
+      },
+      {
+        "id": "listings",
+        "heading": "Service listings",
+        "bullets": [
+          "Providers are responsible for their listings, prices and the services they deliver, and for holding any licences or permits their work requires.",
+          "Listings must be accurate and must not be misleading.",
+          "New listings are reviewed before they are published. We may reject, edit for formatting, or remove any listing that breaks these Terms."
+        ]
+      },
+      {
+        "id": "subscriptions",
+        "heading": "Subscriptions and payments",
+        "bullets": [
+          "Publishing services requires a paid subscription. Plans, prices, currency and the number of services included are shown before you pay.",
+          "Payments are processed by Stripe. Subscriptions renew automatically at the end of each billing period until you cancel.",
+          "You can cancel at any time from your Account page or the billing portal. Cancellation takes effect at the end of the current billing period.",
+          "If a renewal payment fails, your subscription stays active for a 7-day grace period while payment is retried. If it is still unpaid after that, the subscription ends and your listings may be hidden.",
+          "Additional service slots are one-time purchases linked to your active subscription.",
+          "Except where required by law, fees already paid are not refundable."
+        ]
+      },
+      {
+        "id": "acceptable-use",
+        "heading": "Acceptable use",
+        "paragraphs": [
+          "You must not:"
+        ],
+        "bullets": [
+          "Post illegal, fraudulent, misleading, hateful, sexual or violent content.",
+          "Offer services that are illegal or that you are not qualified to provide.",
+          "Harass, threaten or deceive other users, or ask for payment outside agreed terms in order to defraud them.",
+          "Send spam or unsolicited advertising through messages.",
+          "Collect other users' data, or copy or scrape the Platform.",
+          "Interfere with the Platform's security or operation."
+        ]
+      },
+      {
+        "id": "communications",
+        "heading": "Messages, offers and reservations",
+        "paragraphs": [
+          "Messaging, offers and reservations are provided for convenience. Any agreement about a service is between the client and the provider. We recommend agreeing on terms through the offers feature so both sides have a clear record."
+        ]
+      },
+      {
+        "id": "reviews",
+        "heading": "Reviews",
+        "paragraphs": [
+          "Reviews must reflect a genuine experience. We may remove reviews that are fake, abusive or unrelated to the service."
+        ]
+      },
+      {
+        "id": "content",
+        "heading": "Your content",
+        "paragraphs": [
+          "You keep ownership of the content you post. You give us a non-exclusive, worldwide, royalty-free licence to host, display and distribute it on the Platform and in promoting the Platform, for as long as it remains on the Platform. You confirm you have the rights to the content you post."
+        ]
+      },
+      {
+        "id": "termination",
+        "heading": "Reports, suspension and termination",
+        "paragraphs": [
+          "You can report listings or users that break these Terms. We may suspend or close accounts and remove content that breaks these Terms or the law. You can delete your account at any time as described in our Privacy Policy."
+        ]
+      },
+      {
+        "id": "disclaimers",
+        "heading": "Disclaimers",
+        "paragraphs": [
+          "The Platform is provided \"as is\" and \"as available\". To the extent permitted by law, we make no warranties about the Platform or about any service, user or content on it."
+        ]
+      },
+      {
+        "id": "liability",
+        "heading": "Limitation of liability",
+        "paragraphs": [
+          "To the extent permitted by law, {{legalName}} is not liable for indirect, incidental or consequential damages, or for losses arising from services provided by users or from dealings between users. Our total liability for any claim is limited to the amount you paid us in the 12 months before the claim."
+        ]
+      },
+      {
+        "id": "indemnity",
+        "heading": "Indemnity",
+        "paragraphs": [
+          "You agree to compensate us for claims and costs arising from your content, your services or your breach of these Terms."
+        ]
+      },
+      {
+        "id": "law",
+        "heading": "Governing law",
+        "paragraphs": [
+          "These Terms are governed by the laws of the State of Delaware, United States, without regard to its conflict-of-law rules. This does not take away any mandatory consumer protections you have under the laws of your country."
+        ]
+      },
+      {
+        "id": "changes",
+        "heading": "Changes to these Terms",
+        "paragraphs": [
+          "We may update these Terms. We will change the \"Last updated\" date above and, for significant changes, notify you on the Platform or by email. Continuing to use the Platform after changes take effect means you accept them."
+        ]
+      },
+      {
+        "id": "contact",
+        "heading": "Contact",
+        "paragraphs": [
+          "Questions about these Terms: {{email}}, {{phone}}."
+        ]
+      }
+    ]
+  }
+}
